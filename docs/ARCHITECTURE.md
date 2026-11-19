@@ -341,7 +341,7 @@ Every easter egg, interaction and small live detail is listed here. Small detail
 | AI feature (non-chatbot): scope it during dev, add details as ideas come up | site | later | idea |
 | Sound (opt-in) | site | later | idea |
 | 404 drawing and copy | site | 3.1 | to check |
-| Mat decals (rulers, diagonals, angle fan, `CUTTING MAT · A1`) | site | 3.1 | to check |
+| Mat decals (rulers, angle lines, protractor, `CUTTING MAT · A1`) | site | 3.1 | edited (2026-11-19, Rey's reference mat): prototype colours kept (board `#14382E`, lines `--grid2`, labels `--dim`); ruler band on the top and left only; 15–75° lines and a 10 cm protractor from the bottom-left corner; 45° pair into the bottom-right corner with a 5 cm arc; arc + angle at each crossing; paper-size corner marks A3–A7 (hidden on phones); label stays home only |
 | Hero: draw-on, tour, settle, card (KEEP, ×, NEXT UP), REVERSE tag, Pause, gear covers, finished-sheet click, drag pan, VIEW IN 3D nudge | hero | 4.1 | to check |
 | Feed It → patent sheet (PNG, SEND IT TO REY), the idea following the visitor | hero, work, contact, footer | 4.1 | to check |
 | E-stop / jam banner | hero | 4.1 | to check |

@@ -22,7 +22,6 @@
   html{background:var(--bg)}
   body{background-color:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px}
   :root[data-view="mt"] body{background-image:none}
-  :root[data-view="pp"] body{background-image:repeating-linear-gradient(30deg,var(--grid) 0 1px,transparent 1px 24px),repeating-linear-gradient(150deg,var(--grid) 0 1px,transparent 1px 24px),repeating-linear-gradient(90deg,var(--grid) 0 1px,transparent 1px 24px);background-size:auto}
   body{min-height:100svh;color:var(--ink);font:400 16px/1.5 var(--f-body);overflow-x:hidden;-webkit-font-smoothing:antialiased}
   body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:60;background:var(--bg)}
   a{color:var(--spot)}a:hover{opacity:.8}
@@ -89,23 +88,41 @@
   /* a drawing sheet with the page grid */
   .sheetbg{background-color:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px}
   :root[data-view="mt"] .sheetbg{background-image:linear-gradient(var(--grid2) 1px,transparent 1px),linear-gradient(90deg,var(--grid2) 1px,transparent 1px),linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:120px 120px,120px 120px,24px 24px,24px 24px}
-  :root[data-view="pp"] .sheetbg{background-image:repeating-linear-gradient(30deg,var(--grid) 0 1px,transparent 1px 24px),repeating-linear-gradient(150deg,var(--grid) 0 1px,transparent 1px 24px),repeating-linear-gradient(90deg,var(--grid) 0 1px,transparent 1px 24px);background-size:auto}
+  /* paper: isometric grid. One tile is 2 columns wide and its two diagonals are the 30° lines, so all lines meet at the same points */
+  :root[data-view="pp"] body,:root[data-view="pp"] .sheetbg{background-image:linear-gradient(to top right,transparent calc(50% - .9px),var(--grid) calc(50% - .3px) calc(50% + .3px),transparent calc(50% + .9px)),linear-gradient(to bottom right,transparent calc(50% - .9px),var(--grid) calc(50% - .3px) calc(50% + .3px),transparent calc(50% + .9px)),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:48px 27.713px,48px 27.713px,24px 24px}
 
-  /* cutting mat decals (mat view only): the mat stays in place and the page moves over it */
+  /* cutting mat (mat view only): a fixed layer the page moves over */
   #mat{display:none;position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
-  :root[data-view="mt"] #mat{display:block;background-image:linear-gradient(to top right,transparent calc(50% - 1px),var(--grid2) 50%,transparent calc(50% + 1px)),linear-gradient(to bottom right,transparent calc(50% - 1px),var(--grid2) 50%,transparent calc(50% + 1px)),linear-gradient(var(--grid2) 1px,transparent 1px),linear-gradient(90deg,var(--grid2) 1px,transparent 1px),linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:100% 100%,100% 100%,120px 120px,120px 120px,24px 24px,24px 24px}
+  :root[data-view="mt"] #mat{display:block;background-image:linear-gradient(var(--grid2) 1px,transparent 1px),linear-gradient(90deg,var(--grid2) 1px,transparent 1px),linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:120px 120px,120px 120px,24px 24px,24px 24px}
   .mat-rx{position:absolute;left:0;right:0;top:var(--top);height:14px;background-color:var(--bg2);border-bottom:1px solid var(--grid2);background-image:linear-gradient(90deg,var(--ink) 1px,transparent 1px),linear-gradient(90deg,var(--dim) 1px,transparent 1px);background-size:120px 14px,24px 5px;background-repeat:repeat-x;background-position:0 0,0 9px}
   .mat-ry{position:absolute;left:0;top:calc(var(--top) + 14px);bottom:var(--bot);width:14px;background-color:var(--bg2);border-right:1px solid var(--grid2);background-image:linear-gradient(var(--ink) 1px,transparent 1px),linear-gradient(var(--dim) 1px,transparent 1px);background-size:14px 120px,5px 24px;background-repeat:repeat-y;background-position:0 58px,9px 10px}
   .mat-n{position:absolute;font:600 8px/12px var(--f-mono);color:var(--ink)}
-  .mat-fan{position:absolute;left:calc(var(--gl) + 8px);top:47%;width:0;height:0}
-  .mat-fan i{position:absolute;left:0;top:0;width:120px;height:1px;background:var(--grid2);transform-origin:0 0}
-  .mat-fan u{position:absolute;left:0;top:-90px;width:90px;height:90px;border:solid var(--grid2);border-width:1px 1px 0 0;border-top-right-radius:100%}
-  .mat-fan b{position:absolute;font:600 8px/1 var(--f-mono);color:var(--dim);white-space:nowrap}
-  .mat-lab{position:absolute;left:calc(var(--gl) + 8px);top:calc(47% + 16px);font:600 9.5px/1.6 var(--f-mono);letter-spacing:.06em;color:var(--dim);white-space:nowrap}
-  /* the fan and the label only show on the home page: on the other pages text sits there */
-  .mat-fan,.mat-lab{display:none}
-  :root[data-route="home"] .mat-fan,:root[data-route="home"] .mat-lab{display:block}
-  .mat-cross{position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;border:1px solid var(--grid2);border-radius:50%}
+  /* the field inside the rulers: every mark below is placed from its corners */
+  .mat-f{position:absolute;left:14px;top:calc(var(--top) + 14px);right:0;bottom:var(--bot);overflow:hidden;container-type:size}
+  .mat-f *{position:absolute}
+  .mat-f b{font:600 7.5px/10px var(--f-mono);color:var(--dim);text-align:center}
+  .mat-fan,.mat-x,.mat-c,.mat-a{width:0;height:0}
+  /* 15–75° lines and a 10 cm protractor from the bottom-left corner */
+  .mat-fan{left:0;bottom:0}
+  .mat-fan i{left:0;top:0;width:300vmax;height:1px;background:var(--grid2);transform-origin:0 0}
+  .mat-fan u,.mat-fan s{left:-240px;top:-240px;width:480px;height:480px;border-radius:50%}
+  .mat-fan u{background:repeating-conic-gradient(var(--grid2) 0 .3deg,transparent .3deg 5deg);mask:radial-gradient(circle,transparent 225px,#000 226px 240px,transparent 240.5px)}
+  .mat-fan s{border:1px solid var(--grid2);background:repeating-conic-gradient(var(--grid2) 0 .25deg,transparent .25deg 1deg);mask:radial-gradient(circle,transparent 233px,#000 234px)}
+  /* the 45° pair into the bottom-right corner, 2 cm apart, and the 5 cm corner arc */
+  .mat-x{right:0;bottom:0}
+  .mat-x i{right:0;top:0;width:300vmax;height:1px;background:var(--grid2);transform-origin:100% 0;transform:rotate(45deg)}
+  .mat-x i+i{right:48px}
+  .mat-arc{right:-120px;bottom:-120px;width:240px;height:240px;border:1px solid var(--grid2);border-radius:50%}
+  /* crossings: an arc between the two lines, with the angle */
+  .mat-c i{left:-24px;top:-24px;width:48px;height:48px;border:1px solid var(--grid2);border-radius:50%}
+  .mat-fan b,.mat-c b{width:20px}
+  /* paper-size corners */
+  .mat-a i{right:0;top:0;width:8px;height:8px;background:var(--dim);clip-path:polygon(0 0,100% 0,100% 100%)}
+  .mat-a b{left:4px;top:-12px}
+  @media (max-width:720px){.mat-f{left:0}.mat-fan{scale:.6}}
+  .mat-lab{position:absolute;left:calc(var(--gl) + 22px);top:47%;font:600 9.5px/1.6 var(--f-mono);letter-spacing:.06em;color:var(--dim);white-space:nowrap;display:none}
+  /* the label only shows on the home page: on the other pages text sits there */
+  :root[data-route="home"] .mat-lab{display:block}
 
   /* project covers: the image comes from the database; .cv-open is an empty slot */
   .cv{background-size:cover;background-position:center;background-color:var(--bg2)}

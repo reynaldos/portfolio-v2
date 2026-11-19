@@ -122,15 +122,111 @@
   @media (max-width:720px){.mat-f{left:0}.mat-fan{scale:.6}}
   .mat-lab{position:absolute;left:calc(var(--gl) + 22px);top:47%;font:600 9.5px/1.6 var(--f-mono);letter-spacing:.06em;color:var(--dim);white-space:nowrap;display:none}
   /* the label only shows on the home page: on the other pages text sits there */
-  :root[data-route="home"] .mat-lab{display:block}
+  body:has([data-home]) .mat-lab{display:block}
 
   /* project covers: the image comes from the database; .cv-open is an empty slot */
   .cv{background-size:cover;background-position:center;background-color:var(--bg2)}
   .cv-open{background-color:transparent;border-style:dashed!important;background-image:linear-gradient(to top right,transparent calc(50% - 1px),var(--dim) calc(50% - 1px),var(--dim) calc(50% + 1px),transparent calc(50% + 1px)),linear-gradient(to bottom right,transparent calc(50% - 1px),var(--dim) calc(50% - 1px),var(--dim) calc(50% + 1px),transparent calc(50% + 1px))}
 
+  /* site shell: top strip, prompt strip */
+  .skip{position:fixed;left:8px;top:8px;z-index:100;translate:0 -200%}
+  .skip:focus{translate:none}
+  .site{position:relative;min-height:calc(100svh - var(--top));padding-bottom:var(--bot)}
+  #top{position:sticky;top:env(safe-area-inset-top,0px);z-index:50;display:flex;align-items:center;gap:16px;height:var(--top);padding-left:var(--gl);padding-right:var(--gr);background:var(--bg);border-bottom:2px solid var(--ink)}
+  #top .brand{font:800 15px/1 var(--f-any);font-stretch:125%;letter-spacing:.02em;color:var(--ink);text-decoration:none;white-space:nowrap}
+  #top .st{display:flex;align-items:center;gap:8px;font:400 11px/1 var(--f-mono);white-space:nowrap}
+  #top nav{display:flex;align-items:center;gap:16px}
+  .clock{display:inline-block;min-width:7ch;text-align:right;font-variant-numeric:tabular-nums}
+  .nav{font:600 12px/1 var(--f-mono);letter-spacing:.08em;color:var(--ink);padding:8px 2px;text-decoration:none;text-transform:uppercase}
+  .nav:hover,.nav[aria-current="page"]{color:var(--spot);opacity:1}
+  @media (max-width:860px){#top .st{display:none}}
+  @media (max-width:720px){#top{gap:10px}}
+  #prompt{position:fixed;left:0;right:0;bottom:0;z-index:50;display:flex;align-items:center;gap:12px;min-height:var(--bot);padding:0 var(--gr) env(safe-area-inset-bottom,0px) var(--gl);background:var(--bg);border-top:2px solid var(--ink);font:400 13px/1 var(--f-mono)}
+  #prompt label{color:var(--spot);white-space:nowrap}
+  #cmd{flex:0 1 300px;min-height:28px;height:28px;padding:0 8px;background:var(--bg2);border-width:1px;border-color:var(--dim);font:400 13px/1 var(--f-mono)}
+  #prompt .out{flex:1 1 0;min-width:0}
+  #prompt .line{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--dim)}
+  #prompt .panel{position:absolute;left:var(--gl);bottom:calc(100% + 8px);max-width:calc(100% - var(--gl) - var(--gr));max-height:50vh;overflow:auto;margin:0;padding:12px 16px;font:400 12px/1.6 var(--f-mono);white-space:pre}
+  @media (max-width:720px){#prompt{display:none}}
+
+  /* plain pages */
+  .card{display:grid;height:100%;color:var(--ink);text-decoration:none}
+  .card:hover{opacity:1;outline:2px solid var(--spot);outline-offset:2px}
+  .card img{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;border-bottom:2px solid var(--ink)}
+  .parts{overflow-x:auto}
+  .parts table{width:100%;min-width:720px;border-collapse:collapse}
+  .parts caption{padding:10px 12px;text-align:left}
+  .parts th{padding:8px 12px;border-top:2px solid var(--ink);border-bottom:2px solid var(--ink);text-align:left;font:600 11px/1.2 var(--f-mono);letter-spacing:.06em;color:var(--dim)}
+  .parts td{padding:10px 12px;border-bottom:1px solid var(--grid2);vertical-align:top;font-size:15px}
+  .parts td.mono{font-size:12px}
+  .parts .name{font:800 17px/1.2 var(--f-any);font-stretch:110%;color:var(--ink);text-decoration:none}
+  .parts .name:hover{color:var(--spot);opacity:1}
+  .facts{display:grid;border-top:2px solid var(--ink)}
+  .facts>div{display:grid;grid-template-columns:9rem minmax(0,1fr);gap:12px;padding:8px 0;border-bottom:1px solid var(--grid2)}
+
+  /* 404: lost on the floor plan */
+  .lost{display:grid;gap:48px;padding-top:48px;padding-bottom:48px;align-items:start}
+  @media (min-width:1000px){.lost{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}}
+  .lost .big{font:900 clamp(88px,13vw,200px)/.85 var(--f-any);font-stretch:150%;letter-spacing:-.02em}
+  .here-tag{width:fit-content;padding:4px 12px;border:3px solid var(--bad);color:var(--bad);font-size:clamp(18px,2vw,26px);letter-spacing:.08em}
+  .go-in{animation:fin .3s both}
+  .site-plan{position:relative;padding-right:64px;padding-bottom:64px}
+  .plan{position:relative;display:grid;grid-template-columns:3fr 3fr 4fr;grid-template-rows:26fr 14fr 12fr;grid-template-areas:"hall hall ware" "booth intake dock" "cor cor dock";aspect-ratio:600/520;border:6px solid var(--ink)}
+  .plan::after{content:"";position:absolute;right:-6px;top:52%;width:6px;height:17%;background:var(--bg);border-left:2px dashed var(--ink)}
+  .rm{position:relative;display:flex;flex-direction:column;justify-content:flex-end;gap:6px;min-width:0;padding:clamp(8px,1.5vw,16px);border:2px solid var(--ink);background:var(--fill);color:var(--ink)}
+  .rm:hover{background:var(--bg2)}
+  .rm[aria-pressed="true"]{background:var(--bg2);outline:3px solid var(--spot);outline-offset:-7px}
+  .rm .stn{font-size:clamp(13px,1.4vw,19px);line-height:1.05;letter-spacing:.06em}
+  .rm .lamp{position:absolute;right:12px;top:12px;transition:background .2s}
+  .rm-hall{grid-area:hall}.rm-ware{grid-area:ware}.rm-booth{grid-area:booth}.rm-intake{grid-area:intake}.rm-dock{grid-area:dock}
+  .cor{grid-area:cor;display:flex;align-items:center;padding:0 16px;border:2px solid var(--ink);background-image:repeating-linear-gradient(135deg,var(--grid2) 0 6px,transparent 6px 14px)}
+  .yard{position:absolute;right:0;top:0;bottom:0;width:64px}
+  .yard .stn{position:absolute;right:18px;top:28px;writing-mode:vertical-rl;font-size:18px;letter-spacing:.2em;color:var(--dim)}
+  .north{position:absolute;right:23px;top:-40px;border:9px solid transparent;border-top:0;border-bottom:22px solid var(--ink)}
+  .north::after{content:"N";position:absolute;left:-4px;top:24px;font:700 12px/1 var(--f-mono);color:var(--ink)}
+  .steps{position:absolute;left:-8px;top:62%;width:56px;height:28%;overflow:visible}
+  .steps path{fill:none;stroke:var(--bad);stroke-width:2;stroke-dasharray:4 7}
+  .dot{position:absolute;right:16px;bottom:44px;width:22px;height:22px;border-radius:50%;background:var(--bad);border:2px solid var(--ink)}
+  .dot::after{content:"";position:absolute;left:-11px;top:-11px;width:40px;height:40px;border-radius:50%;border:2px solid var(--bad);animation:ping 1.6s ease-out infinite}
+  .you{position:absolute;right:0;bottom:0;text-align:right;font:400 11px/1.5 var(--f-mono);letter-spacing:.06em;color:var(--dim)}
+  .you b{font-size:12px;letter-spacing:.08em;color:var(--bad)}
+  @media (max-width:720px){
+    .site-plan{padding-right:40px}.plan{grid-template-columns:1fr 1fr 1fr}.yard{width:40px}.yard .stn{right:10px}.north{right:11px}.dot{right:8px}
+    .rm{padding:6px}.rm .stn{font-size:11px;letter-spacing:.02em}.rm .lamp{right:6px;top:6px;width:10px;height:10px;border-width:1.5px}
+  }
+  .scale i{display:block;width:240px;max-width:60%;height:8px;margin-bottom:8px;border:2px solid var(--ink);background-image:linear-gradient(90deg,var(--ink) 0 25%,transparent 25% 50%,var(--ink) 50% 75%,transparent 75%)}
+
+  /* VIEW button: the word is a slot reel (view-toggle.tsx spins it) */
+  .vbtn{line-height:14px}
+  .vbtn .reel{display:inline-block;width:calc(9ch + .6em);height:14px;overflow:hidden;vertical-align:middle}
+  .vbtn .reel>span{display:block}
+  .vbtn .reel b{display:block;height:14px;line-height:14px}
+
+  /* view change: the plot sweep. lib/view.ts sets data-plot while it runs. The bar rests off screen on the right. */
+  #plot{display:none;position:fixed;top:0;bottom:0;left:calc(100% + 24px);width:6px;z-index:90;background:var(--spot);pointer-events:none}
+  :root[data-plot] #plot{display:block;view-transition-name:plot}
+  #plot .rd{position:absolute;left:18px;top:calc(var(--top) + 12px);padding:5px 8px;background:var(--bg);border:2px solid var(--spot);color:var(--spot);font:700 11px/1 var(--f-mono);letter-spacing:.1em;white-space:nowrap}
+  #plot .car{position:absolute;left:-17px;top:0;width:40px;height:28px;background:var(--spot);border:2px solid var(--ink);view-transition-name:plotpen}
+  #plot .car::after{content:"";position:absolute;left:16px;top:24px;width:4px;height:10px;background:var(--ink)}
+  :root[data-plot] .vbtn{view-transition-name:vbtn}
+  :root[data-plot] .site img,:root[data-plot] canvas{animation:ink 2s linear both}
+
   /* phone and desktop only */
   @media (max-width:720px){.ph-hide{display:none!important}}
   @media (min-width:721px){.ph-only{display:none!important}}
 }
+
+/* the plot sweep: the old page stays, the new one is uncovered behind the bar, the pen zigzags */
+:root[data-plot]::view-transition-old(root){animation:none;mix-blend-mode:normal}
+:root[data-plot]::view-transition-new(root){animation:plot-in 1.6s cubic-bezier(.45,.05,.55,.95) both;mix-blend-mode:normal}
+:root[data-plot]::view-transition-group(plot),:root[data-plot]::view-transition-group(plotpen){animation:plot-x 1.6s cubic-bezier(.45,.05,.55,.95) both}
+:root[data-plot]::view-transition-new(plot),:root[data-plot]::view-transition-new(vbtn){animation:none}
+:root[data-plot]::view-transition-new(plotpen){animation:plot-y 1.6s linear both}
+@keyframes plot-in{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+@keyframes plot-x{from{translate:calc(-100vw - 27px) 0}to{translate:-27px 0}}
+@keyframes plot-y{0%{translate:0 7vh}16%{translate:0 78vh}33%{translate:0 16vh}50%{translate:0 69vh}66%{translate:0 24vh}83%{translate:0 62vh}to{translate:0 42vh}}
+@keyframes ping{from{transform:scale(.5);opacity:1}to{transform:scale(1.6);opacity:0}}
+@keyframes fin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes ink{0%,80%{filter:grayscale(1) contrast(1.3);opacity:.35}to{filter:none;opacity:1}}
 
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:0s!important;transition-delay:0s!important}}

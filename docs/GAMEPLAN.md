@@ -113,7 +113,7 @@ Update the boxes after each task. Each task names the user story it serves, so c
 **Tests:** passed (logic, logged-out access, signed-in screens) · not run (saves, uploads) · **Result:** 12/12 checks + 7 HTTP checks + signed-in screenshots · **Last run:** 2026-11-19 (edits) · **Notes (edits):** headless Chrome with a test session cookie, read-only: projects, profile, project, password at 375 and 1440 in bp, pp, mt; no page wider than the screen at 375 (was 590 px); preview, section editor and featured dialogs open; `reorder` checked. No save was run (no DB writes by me). **Earlier run:** 11/11 checks + 7 HTTP checks · **Last run:** 2026-11-19 · **Notes:** `tmp-phase2.test.tsx`: session cookie (version, tamper, expiry, old format), password hash, slugify, profile and project zod (publish rules, sections, media, years, JSON), order and featured payloads, `publishable`, `stackBank`. Prod build: every `/admin/*` route redirects to login without a cookie or with a forged one; login renders with `noindex`. `tsc`, `eslint`, `next build` clean. Signed-in pass blocked: the `Admin` table is not in the database yet (a valid cookie gives "table public.Admin does not exist"), and the R2 keys and `ADMIN_PASSWORD_HASH` are empty. Open: 2.9, then Rey's manual pass of each form (2.10).
 
 ## Phase 3 — Site shell and plain pages
-- [ ] 3.1 **Kickoff Q&A.** Ask about:
+- [x] 3.1 **Kickoff Q&A.** Ask about:
   - top strip: `REY SANCHEZ` brand, WORK / ABOUT / CONTACT / RESUME, MAP, `VIEW: BLUEPRINT`, MENU on phones
   - ONLINE lamp + live clock + `ATLANTA, GA`: what does "online" mean (always on, or Rey sets it)?
   - "currently viewing" pill (`14 viewing now`): real count, or cut? Wording, place, what it shows at 1 viewer
@@ -126,14 +126,31 @@ Update the boxes after each task. Each task names the user story it serves, so c
   - the 404: drawing and copy (for example a jam at the gate with CLEAR JAM → work)
   - mat decals: rulers, diagonals, angle fan, the `CUTTING MAT · A1` label on home only
   - **view change animation (new, Rey 2026-11-19):** blueprint ↔ paper ↔ mat must animate. Show 2–3 options, for example a plotter bar that sweeps across and re-inks the page, the new sheet sliding in over the old one, or the lines redrawing station by station. Agree the duration and the reduced-motion version (instant or short crossfade)
-- [ ] 3.2 `(site)/layout.tsx`: mat layer, top strip, footer slot, prompt strip, press layer, GL host; skip link; `aria-current` on nav (US-01, US-16)
-- [ ] 3.3 VIEW toggle + `view` event + the view change animation picked in 3.1 (`document.startViewTransition` snapshots the page, the SVG and the WebGL canvas, so one CSS animation covers all of them; plain swap when the API is missing or motion is reduced); live clock in the profile timezone (US-13)
-- [ ] 3.4 `lib/state.ts` (idea, order in sessionStorage) and `lib/prompt.ts` with the global commands (US-05, US-07)
-- [ ] 3.5 Plain pages from DB data, real HTML only: `/` (name, role, intro, availability, featured links), `/work` (parts-list table with type and stack filters), `/work/[slug]` (cover, facts, links, sections, prev/next; minimal project), `/about` (portrait, bio, specs, résumé), `/contact` (email + COPY, socials), 404 (US-01, US-08, US-09, US-10, US-11, US-25)
-- [ ] 3.6 Root metadata with title template; per-page titles (US-24)
-- [ ] 3.7 Temp test: every route renders with seed data, keyboard path from `/` to a project to contact, screenshots in 3 views at 375 and 1440
 
-**Tests:** not run · **Result:** — · **Last run:** — · **Notes:** —
+  **Kickoff answers (2026-11-19):**
+  - Top strip: as the prototype (brand, clock + `ATLANTA, GA`, WORK / ABOUT / CONTACT / RESUME, MAP, VIEW, MENU on phones). MAP shows when the map exists (Phase 11).
+  - ONLINE lamp: real, from Rey's Mac. A SwiftBar menu-bar toggle pings the site every 2 min while on; no ping for 5 min = OFF SHIFT. Moved to Phase 13b. Until then the lamp is not shown (no fake state).
+  - Viewing count: real, counts only OTHER viewers (own tab and admin tabs never count), hidden at 0, moved to the bottom row on the right. Phase 13b.
+  - Git status: real with a read-only token, private repo names masked (`PRIVATE REPO`, allow-list for portfolio-v2), no commit messages. Rey wants more (last 3 pushes with change counts, or a contribution-grid variation): scope it in Phase 10 with the footer REVISIONS cell.
+  - Prompt: `rey@machine %`, `type help`, hidden on phones; Tab complete, typo help ("did you mean"), ↑/↓ history, `/` focuses it. Output: one line that replaces; multi-line replies (help, ls) open a small panel above the strip.
+  - Commands now: `help home work about contact open <slug> ls view <name> resume email sudo hire rey` (`hire` too), `sudo <other>` ("nice try. this incident will be reported."), `clear`. `map plant dock replay` come with their phases. `phone` and `whoami` cut.
+  - Rey adds text commands in the admin (name → reply text and/or link) and every typed line is saved (line, page, time, tab id; no IP) with an admin "Prompt log" page: Phase 13b. The registry is built so DB commands plug in.
+  - FIG. 1–6 captions: keep all.
+  - Loader: decide in Phase 4.
+  - RESUME: show the button (opens the PDF for now). Later: one résumé themed per view (3 styles), a reveal and download options; scope later.
+  - 404: Rey picked board D "lost on the floor plan" (round-12 canvas, row "11 · 404"): the visitor stands in the yard outside the plant; a room click lights its lamp and shows GO → ROOM; `whereami` command on the 404 only.
+  - Mat decals: as edited on 2026-11-19 (register).
+  - View change: Transition C "plot" from the round-12 canvas: spot plotter bar with pen head sweeps left → right, tag `70 · PLOTTING <VIEW>`, the new view shows behind it, then images and canvas go grey → colour. Reduced motion: instant swap. Rey after the first look: slower, it zoomed across; now 1.6 s with a soft ease, colour over the last 0.4 s (2.0 s in all).
+  - VIEW button: one button cycles; its word is a slot-machine reel (whole words, not letters): runs past all 3 once, slows, lands with a small bounce (≈ 600 ms).
+  - `lib/state.ts` (idea, order) moves to 4.7, where the idea is first used.
+- [x] 3.2 `(site)/layout.tsx`: mat layer, top strip, prompt strip, plot bar; skip link; `aria-current` on nav. Footer, press layer, GL host and MAP join in their phases (US-01, US-16)
+- [x] 3.3 VIEW toggle + `view` event + the view change animation picked in 3.1 (`document.startViewTransition` snapshots the page, the SVG and the WebGL canvas, so one CSS animation covers all of them; plain swap when the API is missing or motion is reduced); live clock in the profile timezone (US-13)
+- [x] 3.4 `lib/prompt.ts` with the global commands, Tab complete, typo help, history, `/` focus (US-07)
+- [x] 3.5 Plain pages from DB data, real HTML only: `/` (name, role, intro, availability, featured links), `/work` (parts-list table with type and stack filters), `/work/[slug]` (cover, facts, links, sections, prev/next; minimal project), `/about` (portrait, bio, specs, résumé), `/contact` (email + COPY, socials), 404 (US-01, US-08, US-09, US-10, US-11, US-25); 404 = board D: root `not-found.tsx` (static, in the shared `Shell`) for unknown URLs, `(site)/not-found.tsx` for `notFound()` inside the site
+- [x] 3.6 Root metadata with title template; per-page titles (US-24)
+- [x] 3.7 Temp test: every route renders with seed data, keyboard path from `/` to a project to contact, screenshots in 3 views at 375 and 1440
+
+**Tests:** passed · **Result:** 118/118 · **Last run:** 2026-11-19 · **Notes:** 404 run: unknown URLs → 404 with the shell, `noindex` and the plan text in the static HTML; `/work/<unknown>` → 404 with the shell and `noindex`, the plan text renders on the client (the route stays open for new projects, so it cannot be fully static); one shell only; 3 views × 375/1440 with no overflow; room click → lamp on, aria-pressed, GO → /about; `whereami` only while on the 404. Fixed: a nested double shell on `/work/<unknown>`; room names cut on phones. Sweep slowed to 1.6 s and retested. Earlier run (104/104): `tmp-phase3.test.tsx` on the prod build with the seeded Neon data (read only). Unit: command registry (run, typo help, Tab complete with shared start, unregister), `years()`. HTTP: every route 200 with h1 + top strip + prompt in the server HTML, type filter in server HTML, `/work/nope` and an unknown path → 404. Headless Chrome: 6 pages × 3 views × 1440/375 with no sideways overflow (screenshots looked at), mat label on home only, prompt hidden and MENU shown on phones, clock in ET; keyboard path skip link → nav → card → case (`aria-current` on WORK) → CONTACT; prompt `/` focus, help panel + Esc, typo help, Tab complete, ↑ history, view, sudo, clear, open, sudo hire rey; plot sweep mid-frame (new view behind the bar, grey images, tag `70 · PLOTTING PAPER`), reel lands, 3 clicks cycle, reduced motion = instant; phone MENU items; no page errors. Fixed on the way: reel window cut BLUEPRINT, reel word 2 px high. The plot sweep is not yet checked in Safari and Firefox (13.5).
 
 ## Phase 4 — Hero D (2D)
 - [ ] 4.1 **Kickoff Q&A.** Ask about:
@@ -156,7 +173,7 @@ Update the boxes after each task. Each task names the user story it serves, so c
 - [ ] 4.4 `line-draw.ts` + `line.ts`: SVG once, frame, springs, resize, theme, unique ids, no CSS 3D code (US-02)
 - [ ] 4.5 `components/hero/`: sticky track, overlays as React HTML, `ui` bridge, `useSyncExternalStore` for discrete events, one rAF loop with Activity-safe cleanup (US-01, US-04, US-16)
 - [ ] 4.6 Draw-on, tour, wait at the tray, card tray → dock, settle with the name move (US-02)
-- [ ] 4.7 Feed It + patent sheet + PNG (`patent.ts`, dynamic import) + SEND IT TO REY → `/contact` with the idea in `lib/state.ts`; press stamp `IDEA FILED` if kept (US-05)
+- [ ] 4.7 `lib/state.ts` (idea, order in sessionStorage); Feed It + patent sheet + PNG (`patent.ts`, dynamic import) + SEND IT TO REY → `/contact` with the idea in `lib/state.ts`; press stamp `IDEA FILED` if kept (US-05)
 - [ ] 4.8 Gear housings, hover and focus highlight, finished-sheet click, drag pan, REVERSE tag, Pause, prompt commands (US-03, US-07)
 - [ ] 4.9 Featured projects from the DB; N = 1–4; empty fallbacks (US-04)
 - [ ] 4.10 Checks: 3 views; 1440×900, 1280×720, 1366×768, 1100×700, 760×900; reduced motion; first-load JS under 200 KB; 60 fps; visually hidden figure description (US-16, US-18)
@@ -312,6 +329,16 @@ Update the boxes after each task. Each task names the user story it serves, so c
 - [ ] 13.5 Safari, Firefox, Chrome at 375 and 1440 in 3 views; real iPad for the sticky hero (US-03)
 - [ ] 13.6 Lighthouse mobile on `/`, `/work`, one `/work/[slug]`: LCP < 2.0 s, CLS < 0.05, first-load JS < 200 KB; 60 fps check in the Performance panel (all)
 - [ ] 13.7 `/impeccable audit` on the production build; fix the findings Rey approves (all)
+
+**Tests:** not run · **Result:** — · **Last run:** — · **Notes:** —
+
+## Phase 13b — Live parts (from kickoff 3.1)
+- [ ] 13b.1 Planned SQL: `Admin.onlineAt`, `Viewer` (tab id, seen at), `PromptLine` (line, page, tab id, found, time), `Command` (name, reply, link) (US-07)
+- [ ] 13b.2 ONLINE lamp: `/api/presence` with a secret key + SwiftBar plugin script for Rey's Mac; OFF SHIFT after 5 min with no ping (US-01)
+- [ ] 13b.3 Others viewing: heartbeat from each visible tab, own and admin tabs not counted, hidden at 0, bottom row right (US-01)
+- [ ] 13b.4 Prompt log (every typed line saved) + admin "Prompt log" page (top commands, not-found lines) (US-07)
+- [ ] 13b.5 Admin "Commands" page: text commands (name → reply and/or link), built-in names blocked, `updateTag('commands')` (US-07)
+- [ ] 13b.6 Rey runs: the planned SQL, `PRESENCE_KEY`, SwiftBar install
 
 **Tests:** not run · **Result:** — · **Last run:** — · **Notes:** —
 

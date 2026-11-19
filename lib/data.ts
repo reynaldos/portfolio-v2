@@ -10,7 +10,7 @@ export async function getProfile() {
   "use cache";
   cacheLife("max");
   cacheTag(TAGS.profile);
-  return db.profile.findUnique({ where: { id: 1 } });
+  return db.profile.findUniqueOrThrow({ where: { id: 1 } }); // the seed makes the one row
 }
 
 // featured 1–4 in slot order; with none featured, the first 4 published projects

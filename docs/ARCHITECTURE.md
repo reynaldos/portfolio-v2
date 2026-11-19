@@ -169,7 +169,7 @@ Notes:
 | `/work/[slug]` | Case study: cover, five layers, panels, parts list, written sections, prev/next | `#p-<id>` (`case.js`) |
 | `/about` | Operator's manual: portrait taken apart by scroll, peel notes, specs, warnings, gauges | `#about` (`about.js`) |
 | `/contact` | Work order, capsule and tube, punch ticket | `#contact` (`contact.js`) |
-| `not-found.tsx` | 404 in the machine idiom (kickoff decides the drawing) | none |
+| `not-found.tsx` | 404: the visitor in the yard outside the floor plan, rooms as links (board N4-Plan) | round-12 canvas |
 | Footer | Loading dock and title block, below every page (site layout) | `#foot` (`footer.js`) |
 | Map | Floor-plan dialog in the site layout (MAP button, `map` command) | `#plant` (`plant.js`) |
 | Résumé | A link to the R2 PDF (opens in a new tab) | `RS.resume()` sheet |
@@ -338,17 +338,20 @@ Every easter egg, interaction and small live detail is listed here. Small detail
 
 | Item | Where | Kickoff | Status |
 |---|---|---|---|
-| View change animation (blueprint ↔ paper ↔ mat), new | site | 3.1 | to check |
-| "Currently viewing" pill (`14 viewing now`, sample in the prototype) | top strip | 3.1 | to check |
-| ONLINE lamp + live clock + `ATLANTA, GA` | top strip, contact | 3.1, 9.1 | to check |
-| Git status (time since last push, +/− lines, branch, short hash; never commit messages), sample in the prototype | top strip / prompt / footer REVISIONS | 3.1, 10.1 | to check |
-| Command-line bar: `rey@machine %`, `type help`, Tab complete, typo help, output style, hidden on phones | site | 3.1 | to check |
+| View change animation (blueprint ↔ paper ↔ mat), new | site | 3.1 | edited: Transition C "plot" (1.6 s soft-eased sweep, tag `70 · PLOTTING <VIEW>`, grey → colour by 2.0 s); VIEW word is a slot reel (≈ 600 ms); reduced motion instant |
+| "Currently viewing" pill (`14 viewing now`, sample in the prototype) | top strip | 3.1 | edited: real, counts others only, hidden at 0, bottom row right; Phase 13b |
+| ONLINE lamp + live clock + `ATLANTA, GA` | top strip, contact | 3.1, 9.1 | edited: clock + place now; lamp real from Rey's Mac (SwiftBar toggle, ping every 2 min, OFF SHIFT after 5 min), Phase 13b |
+| Git status (time since last push, +/− lines, branch, short hash; never commit messages), sample in the prototype | top strip / prompt / footer REVISIONS | 3.1, 10.1 | edited: real with a read-only token, private names masked; shape (last 3 pushes or a grid) scoped in 10.1 |
+| Command-line bar: `rey@machine %`, `type help`, Tab complete, typo help, output style, hidden on phones | site | 3.1 | confirmed + ↑/↓ history, `/` focus; one-line output, panel for multi-line; every line saved + admin log (13b) |
 | Commands, one by one: `help home work about contact open <slug> ls view map plant dock replay` + hero `feed run cover estop jam fix explode` + work `lever` + any new ones (for example `git`, `whoami`, `sudo hire rey`) | site, pages | 3.1, 4.1, 6.1 | to check |
-| Loader + START-UP REPLAY. Leading option: round 12 Loader D "hopper" (each loaded file drops into the hopper as a part, terminal log on the left), then a blank sheet and hero D draws itself in | site, footer | 3.1, 10.1 | to check |
+| Loader + START-UP REPLAY. Leading option: round 12 Loader D "hopper" (each loaded file drops into the hopper as a part, terminal log on the left), then a blank sheet and hero D draws itself in | site, footer | 4.1, 10.1 | moved to 4.1 |
+| Commands now: `help home work about contact open ls view resume email sudo hire rey hire clear`, `sudo <other>`; `phone`, `whoami` cut | site | 3.1 | confirmed |
+| Admin text commands (name → reply / link) + prompt log page | admin | 3.1 | new, Phase 13b |
+| Résumé themed per view (3 styles), reveal + download options | site | later | idea |
 | Phone number unlock (idea): an interactable that reveals the phone number | site | later | idea |
 | AI feature (non-chatbot): scope it during dev, add details as ideas come up | site | later | idea |
 | Sound (opt-in) | site | later | idea |
-| 404 drawing and copy | site | 3.1 | to check |
+| 404 drawing and copy | site | 3.1 | edited: board D "lost on the floor plan" (round-12 canvas, row 11), `whereami` on the 404 |
 | Mat decals (rulers, angle lines, protractor, `CUTTING MAT · A1`) | site | 3.1 | edited (2026-11-19, Rey's reference mat): prototype colours kept (board `#14382E`, lines `--grid2`, labels `--dim`); ruler band on the top and left only; 15–75° lines and a 10 cm protractor from the bottom-left corner; 45° pair into the bottom-right corner with a 5 cm arc; arc + angle at each crossing; paper-size corner marks A3–A7 (hidden on phones); label stays home only |
 | Hero: draw-on, tour, settle, card (KEEP, ×, NEXT UP), REVERSE tag, Pause, gear covers, finished-sheet click, drag pan, VIEW IN 3D nudge | hero | 4.1 | to check |
 | Feed It → patent sheet (PNG, SEND IT TO REY), the idea following the visitor | hero, work, contact, footer | 4.1 | to check |

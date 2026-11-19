@@ -92,6 +92,14 @@ model ContactSubmission {
   @@index([status, createdAt])
 }
 
+// One row, id = 1; the password screen creates it
+model Admin {
+  id             Int      @id @default(1)
+  passwordHash   String? // empty = ADMIN_PASSWORD_HASH from the env
+  sessionVersion Int      @default(0) // in the cookie; a bump ends every session
+  updatedAt      DateTime @updatedAt
+}
+
 model LoginAttempt {
   id        String   @id @default(cuid())
   ipHash    String

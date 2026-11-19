@@ -18,5 +18,12 @@ export async function presignPut(key: string) {
 }
 
 export async function deleteObject(key: string) {
-  await client().fetch(bucketUrl(key), { method: "DELETE" });
+  const res = await client().fetch(bucketUrl(key), { method: "DELETE" });
+  if (!res.ok) throw new Error(`R2 said ${res.status}`);
+}
+
+// Drops files no row points at any more. Keys that start with "/" are public files (seed), so they stay.
+// A failed delete is logged and skipped: the row is already saved.
+export async function dropFiles(keys: (string | null | undefined)[]) {
+  for (const k of keys) if (k && !k.startsWith("/")) await deleteObject(k).catch((e) => console.error(`R2 delete failed for ${k}:`, e));
 }

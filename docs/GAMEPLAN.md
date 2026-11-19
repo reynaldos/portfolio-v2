@@ -78,7 +78,7 @@ Update the boxes after each task. Each task names the user story it serves, so c
 **Tests:** passed (views) · not run (data) · **Result:** 25/25 view checks · **Last run:** 2026-11-19 · **Notes:** prod build; headless Chrome over CDP: `rs-view` none/bp/pp/mt/junk → `data-view` and `--bg` right at the first frame (before paint), `#mat` only in mt, Anybody and the stencil font load; screenshots at 1440 and 375 in each view. `next build`, `tsc`, `eslint` clean. Data reads not run: they need 1.10 (Neon + migrate + seed). In dev, Strict Mode clears `data-view` on remount; the Phase 3 view toggle re-applies it in `useLayoutEffect`. `app/page.tsx` is a token test sheet until Phase 3.
 
 ## Phase 2 — Admin and data
-- [ ] 2.1 **Kickoff Q&A.** Ask about:
+- [x] 2.1 **Kickoff Q&A.** Ask about:
   - the profile field list (ARCHITECTURE §9) and which fields show where on the site
   - taglines: one per line in a textarea, or add/remove rows
   - the 8 skill chips: fixed list in Profile, or picked from the stack bank
@@ -86,17 +86,31 @@ Update the boxes after each task. Each task names the user story it serves, so c
   - case sections: the six kinds, free order, optional media per section
   - media: images only, or short mp4/webm loops too (size limit 25 MB)
   - slug rules (follows title until edited; redirect old slugs later?)
-- [ ] 2.2 Login: `/admin/login` with optional Turnstile and the rate limit, `proxy.ts`, `(panel)/layout.tsx` with `requireAdmin()` under Suspense, nav, logout (US-19)
-- [ ] 2.3 Profile form with portrait and résumé uploads to R2 (US-20)
-- [ ] 2.4 Projects list: Live/Draft toggle, "Set order" dialog (dnd-kit, vertical, keyboard too), one transaction (US-22)
-- [ ] 2.5 Project form: all fields, stack chips with the bank, cover + alt, media list, notes, proof, case sections (US-21)
-- [ ] 2.6 Featured dialog: pick up to 4 published projects, drag to order, one transaction (US-22)
-- [ ] 2.7 Delete project: row, then R2 files; a failed remote delete is logged (US-21)
-- [ ] 2.8 `updateTag('profile' | 'projects')` in every save action; zod in every action (US-20–22)
-- [ ] 2.9 Rey runs: R2 bucket + CORS, R2 keys, `ADMIN_PASSWORD_HASH` (`pnpm exec tsx scripts/hash-password.ts`), `SESSION_SECRET`
+
+  **Kickoff answers (2026-11-19):**
+  - Profile fields: as planned (ARCHITECTURE §9). Phone stored, not shown.
+  - Taglines: one textarea, one tagline per line, line order = display order.
+  - Skills: pick up to 8 from the stack bank (every stack value in use), ordered.
+  - Featured: separate dialog on the Projects list, 1–4 published projects, drag to order.
+  - Case sections: six kinds, free order, a kind can repeat, heading + body + optional media.
+  - Media: images ≤ 10 MB and muted mp4/webm loops ≤ 25 MB.
+  - Slug: follows the title until edited by hand; no redirects for old slugs.
+  - Added: a "View on site" link per published project row.
+  - Added: a password screen. The hash moves to a one-row `Admin` table (hash + session version); `ADMIN_PASSWORD_HASH` works until a password is set on the screen. "Log out everywhere" bumps the session version.
+  - Added: draft preview. No public project page exists before Phase 7, so it is built there (task 7.5b).
+- [x] 2.11 Password screen: change password (current + new + repeat), "log out everywhere" (US-19)
+- [x] 2.12 Edits after Rey's first look (2026-11-19): field colours set apart from the card in each view (blueprint lighter #1F4FB0, paper blue-white #EEF1FB, mat darker kraft #E4DCC5); card titles as folder tabs; drag instead of arrows for stack, skills, media, case sections (sections edit in a modal); Preview button (modal from the form, real page in 7.5b); shadcn inputs, selects, textareas and dialogs everywhere; Profile first in the nav; mat layer in the admin; phone layout fixed (list columns `minmax(0,1fr)`) (US-19–22)
+- [x] 2.2 Login: `/admin/login` with optional Turnstile and the rate limit, `proxy.ts`, `(panel)/layout.tsx` with `requireAdmin()` under Suspense, nav, logout (US-19)
+- [x] 2.3 Profile form with portrait and résumé uploads to R2 (US-20)
+- [x] 2.4 Projects list: Live/Draft toggle, "Set order" dialog (dnd-kit, vertical, keyboard too), one transaction (US-22)
+- [x] 2.5 Project form: all fields, stack chips with the bank, cover + alt, media list, notes, proof, case sections (US-21)
+- [x] 2.6 Featured dialog: pick up to 4 published projects, drag to order, one transaction (US-22)
+- [x] 2.7 Delete project: row, then R2 files; a failed remote delete is logged (US-21)
+- [x] 2.8 `updateTag('profile' | 'projects')` in every save action; zod in every action (US-20–22)
+- [ ] 2.9 Rey runs: R2 bucket + CORS, R2 keys, `ADMIN_PASSWORD_HASH` (`pnpm exec tsx scripts/hash-password.ts`), `SESSION_SECRET`; run `prisma/postgres/migrations/planned/2026-11-19_admin.sql` (the admin fails until the `Admin` table exists)
 - [ ] 2.10 Temp test: zod schemas, slug helper, order payload; manual pass of each form with Rey's keys (no DB write by me)
 
-**Tests:** not run · **Result:** — · **Last run:** — · **Notes:** —
+**Tests:** passed (logic, logged-out access, signed-in screens) · not run (saves, uploads) · **Result:** 12/12 checks + 7 HTTP checks + signed-in screenshots · **Last run:** 2026-11-19 (edits) · **Notes (edits):** headless Chrome with a test session cookie, read-only: projects, profile, project, password at 375 and 1440 in bp, pp, mt; no page wider than the screen at 375 (was 590 px); preview, section editor and featured dialogs open; `reorder` checked. No save was run (no DB writes by me). **Earlier run:** 11/11 checks + 7 HTTP checks · **Last run:** 2026-11-19 · **Notes:** `tmp-phase2.test.tsx`: session cookie (version, tamper, expiry, old format), password hash, slugify, profile and project zod (publish rules, sections, media, years, JSON), order and featured payloads, `publishable`, `stackBank`. Prod build: every `/admin/*` route redirects to login without a cookie or with a forged one; login renders with `noindex`. `tsc`, `eslint`, `next build` clean. Signed-in pass blocked: the `Admin` table is not in the database yet (a valid cookie gives "table public.Admin does not exist"), and the R2 keys and `ADMIN_PASSWORD_HASH` are empty. Open: 2.9, then Rey's manual pass of each form (2.10).
 
 ## Phase 3 — Site shell and plain pages
 - [ ] 3.1 **Kickoff Q&A.** Ask about:
@@ -201,6 +215,7 @@ Update the boxes after each task. Each task names the user story it serves, so c
 - [ ] 7.3 3D layers on the shared canvas (lazy), print sweep, raycast hover and click (US-09)
 - [ ] 7.4 Panels, parts list, sections, proof, media, prev/next; minimal project view (US-09)
 - [ ] 7.5 No WebGL: cover image + a row of five layer buttons (US-18)
+- [ ] 7.5b Draft preview (from the Phase 2 kickoff): the admin opens a draft project page; `draftMode()` from an admin-only route handler, uncached read of drafts (US-21)
 - [ ] 7.6 Checks: 3 views, 375/1440, reduced motion, a 2-section and a 6-section project, a minimal project
 
 **Tests:** not run · **Result:** — · **Last run:** — · **Notes:** —

@@ -31,7 +31,7 @@ Next.js facts below come from `cindy_portfolio/node_modules/next/dist/docs/` (16
 | Rendering | Static shells, `'use cache'` reads with `cacheTag`, `updateTag` after each admin save | Pages come from the CDN; Rey's edits show at once. |
 | Admin auth | Cindy's single password: scrypt hash in an env var, HMAC cookie, `proxy.ts` + `requireAdmin()` | Proven, no auth service, no new package. |
 | Contact | Cindy's server action: zod, honeypot, 3 s time trap, Turnstile, rate limit, save, EmailJS. Returns the work-order number | Message is saved before the email goes. |
-| Reorder | dnd-kit in the admin (Cindy's order dialog and track) | Rey's preferred tool, already written. |
+| Reorder | dnd-kit drag everywhere in the admin (`components/admin/sortable.tsx`): lists, chips, media, case sections; no arrow buttons | Rey's preferred tool, already written. |
 | Tests | Temporary `.tsx` scripts run with `tsx`: pure modules (clock, poses, layouts, zod schemas) and headless Chrome screenshots with `?dbg=` hooks | Rey's rule. The engine stays testable because state → pose is pure. |
 
 Rejected:
@@ -129,6 +129,13 @@ model ContactSubmission {
   @@index([status, createdAt])
 }
 
+model Admin {                  // one row, id = 1; created by the password screen
+  id             Int      @id @default(1)
+  passwordHash   String?            // empty = ADMIN_PASSWORD_HASH from the env
+  sessionVersion Int      @default(0) // in the cookie; a bump logs every session out
+  updatedAt      DateTime @updatedAt
+}
+
 model LoginAttempt {           // as Cindy
   id        String   @id @default(cuid())
   ipHash    String
@@ -181,16 +188,17 @@ app/
   admin/
     login/page.tsx
     (panel)/layout.tsx       requireAdmin() under Suspense, admin nav
-    (panel)/…                page.tsx (new orders), profile/, projects/ (list, new/, [id]/), inbox/
+    (panel)/…                page.tsx (redirect to projects; new orders in Phase 9), profile/, projects/ (list + create, [id]/), password/, inbox/
   sitemap.ts  robots.ts  llms.txt/route.ts  opengraph-image.png
 components/
   site/                      top-strip, view-toggle, clock, prompt, map, dock/ (footer), title-block
   hero/                      hero (mount + overlays), card, patent, bay (phone);  work/  case/  about/  contact/
   fx/press.tsx               the press overlay
-  admin/                     fields, login-form, order-dialog, track, featured-dialog, profile-form, project-form, nav
+  admin/                     fields, login-form, order-dialog (order + featured), sortable, case-preview, profile-form, project-form, password-form, nav
+  ui/                        shadcn parts restyled on the site tokens: input, textarea, select, dialog, label
   seo/json-ld.tsx
 lib/
-  db.ts  data.ts  site.ts  seo.ts  session.ts  auth.ts  human.ts  r2.ts  state.ts  prompt.ts
+  db.ts  data.ts  site.ts  admin-schemas.ts  seo.ts  session.ts  auth.ts  human.ts  r2.ts  state.ts  prompt.ts
   actions/                   auth, upload, profile, projects, contact, inbox
   machine/                   clock, math, line-pose, line-draw, line, line3d, patent, bay
   gl/kit.ts
@@ -379,11 +387,13 @@ Every easter egg, interaction and small live detail is listed here. Small detail
 
 ## 9. Admin panel
 
-- **Login, protection, password change, log out everywhere:** exactly as Cindy (ARCHITECTURE §7 there). Cookie name `rs_admin`, `path=/admin`.
-- **Look:** plain forms on the site tokens (blueprint view). Native `<select>`, no shadcn. Not designed for show.
+- **Login and protection:** as Cindy (ARCHITECTURE §7 there). Cookie name `rs_admin`, `path=/admin`, value `<expiry>.<version>.<hmac>`. The proxy checks the signature and expiry; `requireAdmin()` also checks the version against `Admin.sessionVersion`.
+- **Password screen (Phase 2 kickoff):** change the password (current, new, repeat; min 12 characters); the new hash goes to `Admin.passwordHash` and the version goes up, so other sessions end and this browser gets a new cookie. `ADMIN_PASSWORD_HASH` is the password until the first change. "Log out everywhere" bumps the version. Changing `SESSION_SECRET` still ends every session.
+- **Look:** forms on the site tokens in all three views, with the mat layer in the mat view. Every input, textarea, select and modal is shadcn (`components/ui/`), restyled to the site: square, 2px ink border, `--field` fill, set apart from the card in each view (blueprint #1F4FB0, lighter than the card; paper #EEF1FB, a cool blue-white, not the paper colour; mat #E4DCC5, a darker kraft than the cream card). Native form controls are not used, here or on the public site. Card titles are folder tabs on the top-left edge. The admin has no top strip or footer, so it sets `--top` and `--bot` to 0 and the mat rulers sit at the screen edges. Every reorder is drag (dnd-kit), with keyboard support. Profile is the first tab; `/admin` opens it.
+- **Case-study preview:** a Preview button on the project form shows the form as it is now (saved or not) in a modal. Phase 7 points it at the real page in draft mode (7.5b).
 - **Screens:**
-  - Profile: name, role line, intro, location, timezone, availability, education, short and long bio, taglines (one per line, ordered), skills (the 8 chips, ordered), email, phone, socials, portrait + alt, résumé PDF.
-  - Projects: list with Live/Draft toggle; "Set order" dialog (dnd-kit, vertical list for 50+); "Featured" dialog (pick up to 4 published projects, drag to order, one transaction resets and writes `featured`).
+  - Profile: name, role line, intro, location, timezone, availability, education, short and long bio, taglines (one per line, ordered), skills (up to 8 picked from the stack bank, ordered), email, phone, socials, portrait + alt, résumé PDF.
+  - Projects: list with Live/Draft toggle, "View on site" link on published rows; "Set order" dialog (dnd-kit, vertical list for 50+); "Featured" dialog (pick up to 4 published projects, drag to order, one transaction resets and writes `featured`).
   - Project form: title, slug (follows the title until edited), subtitle, summary, type, role, company, years, stack chips with a bank of every stack item in use, live/repo URLs, link status, proof (one per line), cover + alt (required), media list (images ≤ 10 MB, mp4/webm loops ≤ 25 MB, alt, arrows to order), design note, test note, case sections (add, remove, reorder; kind, heading, body, optional media).
   - Inbox: New / Read / Archived with counts, WO number, idea, Reply link, "email not sent" flag (Cindy's).
 - **Delete project:** row first, then its R2 files. A failed remote delete is logged.
@@ -411,9 +421,9 @@ Every easter egg, interaction and small live detail is listed here. Small detail
 | `app/robots.ts` | Copied; `SITE` comes from `lib/site.ts` |
 | `lib/actions/upload.ts` | Adapted: kinds `portrait`, `resume`, `cover`, `media` (images and mp4/webm); no poster, still or captions |
 | `lib/actions/contact.ts` | Adapted: job type enum, `idea` field, returns `no`, copy says "Rey" |
-| `components/admin/fields.tsx` | Adapted: new token classes; Radix `Select` replaced by a native `<select>` |
+| `components/admin/fields.tsx` | Adapted: new token classes; shadcn `Input`, `Textarea`, `Select` restyled on the site tokens |
 | `components/admin/login-form.tsx` | Adapted: classes and Turnstile theme |
-| `components/admin/order-dialog.tsx`, `components/admin/track.tsx` | Adapted: no category, vertical list, reused by the Featured dialog |
+| `components/admin/order-dialog.tsx` | Adapted: no category, vertical drag list in a shadcn `Dialog`, reused by the Featured dialog; Cindy's `track.tsx` became the shared `sortable.tsx` |
 | `app/sitemap.ts`, `app/llms.txt/route.ts`, `lib/seo.ts` | Adapted: new routes, Person (software engineer, USF, sameAs), ProfessionalService, CreativeWork per project; no VideoObject |
 | `lib/data.ts`, `next.config.ts`, `lib/media.ts` → `lib/site.ts` | Rewritten on the same pattern (cached reads; headers and R2 image host; `SITE`, `mediaUrl`) |
 | Stream, hls.js, tus, peaks, markers, categories, Recent Work, bay, monitor, shadcn | Not copied |
@@ -445,11 +455,12 @@ Versions as in Cindy's `package.json` unless noted.
 | `prisma`, `@prisma/client`, `@prisma/adapter-pg` 7.10.1 (brings `pg`) | Database |
 | `zod` 4 | Validation |
 | `aws4fetch` | R2 presigned URLs |
-| `@dnd-kit/core`, `@dnd-kit/sortable`, `@dnd-kit/utilities` | Admin order and featured |
+| `@dnd-kit/core`, `@dnd-kit/sortable`, `@dnd-kit/utilities` | Every drag reorder in the admin |
+| `radix-ui`, `cn` | shadcn parts in `components/ui/` (added with the Phase 2 edits) |
 | `server-only`, `tsx` (dev) | As Cindy; tsx runs seed, hash and test scripts |
 | `three` + `@types/three` (dev), pinned to the version current at install | Hero 3D view, case layers. Loaded by dynamic import only |
 
-Not taken from Cindy: `hls.js`, `tus-js-client`, `radix-ui`, `shadcn`, `class-variance-authority`, `cn`, `lucide-react`, `tw-animate-css`.
+Not taken from Cindy: `hls.js`, `tus-js-client`, `class-variance-authority`, `lucide-react`, `tw-animate-css`.
 
 ---
 

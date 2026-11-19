@@ -1,0 +1,131 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../lib/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// One row, id = 1
+model Profile {
+  id           Int      @id @default(1)
+  name         String
+  role         String // hero role line
+  intro        String // hero line under the name
+  location     String
+  timezone     String   @default("America/New_York")
+  availability String
+  education    String
+  bio          String   @db.Text // About: the longest bio
+  bioShort     String // meta description, llms.txt
+  taglines     String[] // ordered
+  skills       String[] // the 8 tech chips and the about gauges, ordered
+  email        String
+  phone        String? // stored, not shown
+  githubUrl    String?
+  linkedinUrl  String?
+  xUrl         String?
+  instagramUrl String?
+  portraitKey  String?
+  portraitAlt  String?
+  resumeKey    String?
+  updatedAt    DateTime @updatedAt
+}
+
+model Project {
+  id         String         @id @default(cuid())
+  slug       String         @unique
+  title      String
+  subtitle   String
+  summary    String         @db.Text // 1–3 sentences; also case layer 10 IDEA
+  type       ProjectType
+  role       String?
+  company    String?
+  yearStart  Int?
+  yearEnd    Int? // empty = ongoing
+  stack      String[] // stack[0] = main framework
+  liveUrl    String?
+  repoUrl    String?
+  linkStatus LinkStatus     @default(live)
+  proof      String[] // real numbers only
+  coverKey   String // R2 key; a value that starts with "/" is a public file
+  coverAlt   String
+  designNote String? // case layer 20 DESIGN
+  testNote   String? // case layer 40 TEST
+  sections   Json? // [{ kind, heading, body, mediaKey?, mediaAlt? }]
+  featured   Int?           @unique // 1–4
+  status     PubStatus      @default(draft)
+  sortOrder  Int            @default(0)
+  media      ProjectMedia[]
+  createdAt  DateTime       @default(now())
+  updatedAt  DateTime       @updatedAt
+
+  @@index([status, sortOrder])
+}
+
+model ProjectMedia {
+  id        String    @id @default(cuid())
+  projectId String
+  project   Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  key       String // R2 key
+  alt       String
+  kind      MediaKind
+  sortOrder Int
+
+  @@index([projectId, sortOrder])
+}
+
+model ContactSubmission {
+  id        String      @id @default(cuid())
+  no        Int         @unique @default(autoincrement()) // WO number on the punch ticket
+  name      String
+  email     String
+  jobType   String
+  message   String      @db.Text
+  idea      String? // the idea fed to the machine
+  ipHash    String
+  emailSent Boolean     @default(false)
+  status    InboxStatus @default(new)
+  createdAt DateTime    @default(now())
+
+  @@index([status, createdAt])
+}
+
+model LoginAttempt {
+  id        String   @id @default(cuid())
+  ipHash    String
+  ok        Boolean
+  createdAt DateTime @default(now())
+
+  @@index([ipHash, createdAt])
+}
+
+enum ProjectType {
+  client
+  work
+  personal
+  experiment
+}
+
+enum LinkStatus {
+  live
+  archived
+  offline
+}
+
+enum MediaKind {
+  image
+  video
+}
+
+enum PubStatus {
+  draft
+  published
+}
+
+enum InboxStatus {
+  new
+  read
+  archived
+}

@@ -11,8 +11,8 @@ Update the boxes after each task. Each task names the user story it serves, so c
 ## Working rules
 
 1. One issue at a time. A multi-phase issue: finish and test each phase before the next.
-2. **Kickoff first.** The first task of every phase that builds a page or a feature is a kickoff Q&A with Rey: go through every interaction, easter egg, animation, copy line and detail of that part in the prototype or hero lab, and ask him to confirm, edit or cut each one. Record the answers in the phase (under "Kickoff answers") before any code. No other task of the phase starts before that.
-3. After each phase or fix, write and run a temporary `.tsx` test script (`pnpm exec tsx …`). Never stage or commit it. Delete it when the next issue starts.
+2. **Kickoff first.** The first task of every phase that builds a page or a feature is a kickoff Q&A with Rey: go through every interaction, easter egg, animation, copy line and detail of that part in the prototype or hero lab, and ask him to confirm, edit or cut each one. Small details count as interactables too: status lines, counters, pills, prompt commands, hover and click reactions. Use the register in ARCHITECTURE §8 as the checklist, walk the prototype with Rey item by item, and end with "anything else on this part?". Record the answers in the phase (under "Kickoff answers") and update the Status column of the register before any code. No other task of the phase starts before that.
+3. After each phase or fix, write and run a temporary `.tsx` test script (`pnpm exec tsx …`). Never stage or commit it. Delete it when the next issue starts. Update the **Tests** line at the end of the phase after each run: `not run`, `passed` or `failed`, the date, and a short note (what ran, what failed, what is still open). Never mark `passed` for a test that did not run.
 4. Stage only. Never commit, push or deploy. Run `/ponytail:ponytail-review` on all staged files, apply the safe refinements, retest, review again.
 5. Hand over: a short summary, a one-line commit message with the US id, and an eyeball checklist (page, local URL, what to do, what to see) for every UI change.
 6. Stop and wait for Rey's approval between issues.
@@ -60,18 +60,22 @@ Update the boxes after each task. Each task names the user story it serves, so c
 - [x] 0.3 Machine Hero Lab, rounds 1–7; variation D picked on 2026-11-19
 - [x] 0.4 ARCHITECTURE.md and this gameplan
 
+**Tests:** n/a (design work) · **Result:** — · **Last run:** — · **Notes:** —
+
 ## Phase 1 — Foundations
-- [ ] 1.1 Git is set up (2026-11-19): `design/`, `AGENTS.md` and `CLAUDE.md` are in `.gitignore`; merge the Next.js ignore list into it. Scaffold Next.js 16.4.5 in the repo root next to `design/`: TypeScript, App Router, no `src/`, Tailwind v4 with `@tailwindcss/turbopack`, ESLint, pnpm, `cacheComponents: true`, the `next.config.ts` headers from Cindy (all)
-- [ ] 1.2 `globals.css`: the three token sets on `:root[data-view]`, part tokens, `@theme inline`, shared classes ported from `prototype-v1/css/site.css` and `hero-lab/css/lab.css`, the `#mat` decal layer (US-13)
-- [ ] 1.3 Fonts with `next/font/google`: Anybody (`axes: ['wdth']`), JetBrains Mono, Saira Stencil One, Geist → `--f-any --f-mono --f-stn --f-body` (all)
-- [ ] 1.4 Inline view script in `app/layout.tsx` (reads `rs-view`, sets `data-view` before paint), `suppressHydrationWarning` (US-13)
-- [ ] 1.5 `prisma/schema.prisma` from ARCHITECTURE §2, `prisma.config.ts`, `lib/db.ts` (US-19–23)
-- [ ] 1.6 Copy the Cindy files listed as "copied" in ARCHITECTURE §11; write `lib/site.ts` (US-19)
-- [ ] 1.7 `prisma/seed.ts` (not staged): profile (bio, taglines and skills from `prototype-v1/js/core.js` `RS.ME`), the 8 projects of creative brief §10.2 with type, stack, live and repo, years as null, featured 1–4 by the brief default, covers from `public/seed/*.jpg` (copied from `design/proposals/assets/`) (US-04, US-08)
-- [ ] 1.8 `lib/data.ts`: `getProfile`, `getFeatured`, `getProjects`, `getProject` with `'use cache'` and tags (US-04, US-08, US-09)
-- [ ] 1.9 `.env.example` with the Phase 1–2 keys
-- [ ] 1.10 Rey runs: new Neon database, `DATABASE_URL*` in `.env`, `pnpm exec prisma migrate dev --name init`, `pnpm exec prisma db seed`
+- [x] 1.1 Git is set up (2026-11-19): `design/`, `AGENTS.md` and `CLAUDE.md` are in `.gitignore`; merge the Next.js ignore list into it. Scaffold Next.js 16.4.5 in the repo root next to `design/`: TypeScript, App Router, no `src/`, Tailwind v4 with `@tailwindcss/turbopack`, ESLint, pnpm, `cacheComponents: true`, the `next.config.ts` headers from Cindy (all)
+- [x] 1.2 `globals.css`: the three token sets on `:root[data-view]`, part tokens, `@theme inline`, shared classes ported from `prototype-v1/css/site.css` and `hero-lab/css/lab.css`, the `#mat` decal layer (US-13)
+- [x] 1.3 Fonts with `next/font/google`: Anybody (`axes: ['wdth']`), JetBrains Mono, Geist; Saira Stencil One with `next/font/local` (`app/fonts/`, OFL), because next/font/google has only the lighter variable Saira Stencil → `--f-any --f-mono --f-stn --f-body` (all)
+- [x] 1.4 Inline view script in `app/layout.tsx` (reads `rs-view`, sets `data-view` before paint), `suppressHydrationWarning` (US-13)
+- [x] 1.5 `prisma/schema.prisma` from ARCHITECTURE §2, `prisma.config.ts`, `lib/db.ts` (US-19–23)
+- [x] 1.6 Copy the Cindy files listed as "copied" in ARCHITECTURE §11; write `lib/site.ts` (US-19)
+- [x] 1.7 `prisma/seed.ts` (not staged): profile (bio, taglines and skills from `prototype-v1/js/core.js` `RS.ME`; availability "Available for freelance and full-time"; phone stored, never shown), the 8 projects of creative brief §10.2 with stack, live and repo, VRNL published, featured 1–4 = Cuts By Cindy, Service.ly, GAT NFT, Clari's Cleaning, covers from `public/seed/*.jpg` (copied from `design/proposals/assets/`). **FPO rule:** every unknown text field gets FPO text in square brackets, for example `[FPO role]`, `[FPO company]`, `[FPO: one real bug or trade-off]`; years stay empty (number fields); type uses the brief value. FPO case-study sections for the 4 featured projects and the site itself (all six kinds, `[FPO …]` text). Rey replaces FPO data in the admin later (US-04, US-08)
+- [x] 1.8 `lib/data.ts`: `getProfile`, `getFeatured`, `getProjects`, `getProject` with `'use cache'` and tags (US-04, US-08, US-09)
+- [x] 1.9 `.env.example` with the Phase 1–2 keys
+- [ ] 1.10 Rey runs (unique values for this site, same accounts as Cindy): new Neon database, `DATABASE_URL*` in `.env`, `pnpm exec prisma migrate dev --name init`, `pnpm exec prisma db seed`
 - [ ] 1.11 Temp test: data reads return the seed; tokens switch on `data-view` with no flash (screenshot in each view)
+
+**Tests:** passed (views) · not run (data) · **Result:** 25/25 view checks · **Last run:** 2026-11-19 · **Notes:** prod build; headless Chrome over CDP: `rs-view` none/bp/pp/mt/junk → `data-view` and `--bg` right at the first frame (before paint), `#mat` only in mt, Anybody and the stencil font load; screenshots at 1440 and 375 in each view. `next build`, `tsc`, `eslint` clean. Data reads not run: they need 1.10 (Neon + migrate + seed). In dev, Strict Mode clears `data-view` on remount; the Phase 3 view toggle re-applies it in `useLayoutEffect`. `app/page.tsx` is a token test sheet until Phase 3.
 
 ## Phase 2 — Admin and data
 - [ ] 2.1 **Kickoff Q&A.** Ask about:
@@ -92,12 +96,18 @@ Update the boxes after each task. Each task names the user story it serves, so c
 - [ ] 2.9 Rey runs: R2 bucket + CORS, R2 keys, `ADMIN_PASSWORD_HASH` (`pnpm exec tsx scripts/hash-password.ts`), `SESSION_SECRET`
 - [ ] 2.10 Temp test: zod schemas, slug helper, order payload; manual pass of each form with Rey's keys (no DB write by me)
 
+**Tests:** not run · **Result:** — · **Last run:** — · **Notes:** —
+
 ## Phase 3 — Site shell and plain pages
 - [ ] 3.1 **Kickoff Q&A.** Ask about:
-  - top strip: `REY SANCHEZ` brand, `ONLINE · <clock> <location>`, the "14 viewing now" pill (sample), WORK / ABOUT / CONTACT / RESUME, MAP, `VIEW: BLUEPRINT`, MENU on phones
-  - prompt strip: `rey@machine %`, placeholder `type help`, the command list (ARCHITECTURE §8), hidden on phones, the "sample: online · viewers · git" note
+  - top strip: `REY SANCHEZ` brand, WORK / ABOUT / CONTACT / RESUME, MAP, `VIEW: BLUEPRINT`, MENU on phones
+  - ONLINE lamp + live clock + `ATLANTA, GA`: what does "online" mean (always on, or Rey sets it)?
+  - "currently viewing" pill (`14 viewing now`): real count, or cut? Wording, place, what it shows at 1 viewer
+  - git status: real or cut; what it shows (time since last push, +/− lines, branch, short hash; never messages); where (top strip, prompt, footer REVISIONS)
+  - command-line bar: `rey@machine %`, `type help`, Tab complete, typo help, output style, the "sample: online · viewers · git" note, hidden on phones
+  - every command one by one (ARCHITECTURE §8): keep, edit or cut; new ones to add (for example `git`, `whoami`, `sudo hire rey`)
   - figure captions `FIG. 1 — MACHINE FOR TURNING IDEAS INTO REALITY` … `FIG. 6 — WAREHOUSE`
-  - the loader (count, service-panel log, SKIP): drop it? (open question 11)
+  - the loader: Rey is not sure yet. Leading option = round 12 Loader D "hopper" (https://claude.ai/artifact/4NuZmGQenVazaJvem3xH4r, board `L4-Hopper`): real loads drop in as parts, terminal log, then a blank sheet and hero D draws in. Or no loader, only the draw-on. Duration, once per session, SKIP, reduced motion, LCP effect
   - RESUME: open the PDF in a new tab, or the small sheet first
   - the 404: drawing and copy (for example a jam at the gate with CLEAR JAM → work)
   - mat decals: rulers, diagonals, angle fan, the `CUTTING MAT · A1` label on home only
@@ -108,6 +118,8 @@ Update the boxes after each task. Each task names the user story it serves, so c
 - [ ] 3.5 Plain pages from DB data, real HTML only: `/` (name, role, intro, availability, featured links), `/work` (parts-list table with type and stack filters), `/work/[slug]` (cover, facts, links, sections, prev/next; minimal project), `/about` (portrait, bio, specs, résumé), `/contact` (email + COPY, socials), 404 (US-01, US-08, US-09, US-10, US-11, US-25)
 - [ ] 3.6 Root metadata with title template; per-page titles (US-24)
 - [ ] 3.7 Temp test: every route renders with seed data, keyboard path from `/` to a project to contact, screenshots in 3 views at 375 and 1440
+
+**Tests:** not run · **Result:** — · **Last run:** — · **Notes:** —
 
 ## Phase 4 — Hero D (2D)
 - [ ] 4.1 **Kickoff Q&A.** Ask about:
@@ -135,6 +147,8 @@ Update the boxes after each task. Each task names the user story it serves, so c
 - [ ] 4.9 Featured projects from the DB; N = 1–4; empty fallbacks (US-04)
 - [ ] 4.10 Checks: 3 views; 1440×900, 1280×720, 1366×768, 1100×700, 760×900; reduced motion; first-load JS under 200 KB; 60 fps; visually hidden figure description (US-16, US-18)
 
+**Tests:** not run · **Result:** — · **Last run:** — · **Notes:** —
+
 ## Phase 5 — Hero D 3D view (three.js)
 - [ ] 5.1 **Kickoff Q&A.** Ask about:
   - VIEW IN 3D / SIDE VIEW button with the cube mark and the one-time border draw
@@ -150,6 +164,8 @@ Update the boxes after each task. Each task names the user story it serves, so c
 - [ ] 5.5 Temp test: three.js is absent from the first-load chunks; headless screenshots at T 0.2, 0.55, 0.915, 1.05 in 3 views
 - [ ] 5.6 **Real-Chrome session with Rey** on his Mac: Rey opens `http://localhost:3000/` in normal Chrome, presses VIEW IN 3D, drags for 30 s, zooms, switches views, resizes. Pass = no flicker, no flash, no stutter; Performance panel shows steady 60 fps. Fix and repeat until Rey signs off. If it still fails after two rounds, Rey decides: ship without VIEW IN 3D, or keep working (US-06)
 - [ ] 5.7 Safari and Firefox pass; the button hides with no WebGL (US-18)
+
+**Tests:** not run · **Result:** — · **Last run:** — · **Notes:** —
 
 ## Phase 6 — Work (warehouse)
 - [ ] 6.1 **Kickoff Q&A.** Ask about:
@@ -170,6 +186,8 @@ Update the boxes after each task. Each task names the user story it serves, so c
 - [ ] 6.6 OPEN PROJECT with the zoom morph name on the table cover (US-09)
 - [ ] 6.7 Checks: 3 views, 375/1440, reduced motion (no crane travel), no JS (parts list only)
 
+**Tests:** not run · **Result:** — · **Last run:** — · **Notes:** —
+
 ## Phase 7 — Case study
 - [ ] 7.1 **Kickoff Q&A.** Ask about:
   - `FIG. 3 — <NAME>`, name, one line; stage height `min(64vh, 620px)`
@@ -184,6 +202,8 @@ Update the boxes after each task. Each task names the user story it serves, so c
 - [ ] 7.4 Panels, parts list, sections, proof, media, prev/next; minimal project view (US-09)
 - [ ] 7.5 No WebGL: cover image + a row of five layer buttons (US-18)
 - [ ] 7.6 Checks: 3 views, 375/1440, reduced motion, a 2-section and a 6-section project, a minimal project
+
+**Tests:** not run · **Result:** — · **Last run:** — · **Notes:** —
 
 ## Phase 8 — About
 - [ ] 8.1 **Kickoff Q&A.** Ask about:
@@ -200,6 +220,8 @@ Update the boxes after each task. Each task names the user story it serves, so c
 - [ ] 8.3 Specs, warnings, troubleshooting, résumé from Profile (US-10, US-20)
 - [ ] 8.4 Gauges from the skill counts → project links (US-10, US-08)
 - [ ] 8.5 Checks: 3 views, 375/1440, reduced motion (`e` = 1, needles still)
+
+**Tests:** not run · **Result:** — · **Last run:** — · **Notes:** —
 
 ## Phase 9 — Contact
 - [ ] 9.1 **Kickoff Q&A.** Ask about:
@@ -219,6 +241,8 @@ Update the boxes after each task. Each task names the user story it serves, so c
 - [ ] 9.7 Rey runs: EmailJS service + template + keys, Turnstile widget keys
 - [ ] 9.8 Checks: 3 views, 375/1440, reduced motion (straight to the ticket), keyboard and screen reader (status messages)
 
+**Tests:** not run · **Result:** — · **Last run:** — · **Notes:** —
+
 ## Phase 10 — Footer (loading dock)
 - [ ] 10.1 **Kickoff Q&A.** Ask about:
   - `FIG. 5 — LOADING DOCK`, the belt from the top left, solid background
@@ -231,6 +255,8 @@ Update the boxes after each task. Each task names the user story it serves, so c
 - [ ] 10.3 Manifest tickets (fixed layer, focus return to the crate) (US-12, US-16)
 - [ ] 10.4 Title block with links, résumé, SHEET from the pathname, REPLAY (US-12, US-07)
 - [ ] 10.5 Checks: 3 views, 375/1440 (one column), reduced motion (no travel, fall or tear)
+
+**Tests:** not run · **Result:** — · **Last run:** — · **Notes:** —
 
 ## Phase 11 — Map and page transitions
 - [ ] 11.1 **Kickoff Q&A.** Ask about:
@@ -246,6 +272,8 @@ Update the boxes after each task. Each task names the user story it serves, so c
 - [ ] 11.4 Map dialog: rooms as buttons, lamps, preview, zoom, focus return, Esc (US-14, US-16)
 - [ ] 11.5 Checks: Chrome, Safari, Firefox; back/forward has no animation; reduced motion
 
+**Tests:** not run · **Result:** — · **Last run:** — · **Notes:** —
+
 ## Phase 12 — Phone pass
 - [ ] 12.1 **Kickoff Q&A.** Ask about:
   - phone home: work bay + thumb crank (`mobile.js`) instead of hero D, or D's small mode
@@ -259,6 +287,8 @@ Update the boxes after each task. Each task names the user story it serves, so c
 - [ ] 12.4 One-column pass of case, about, contact, footer, map; menu sheet (US-17)
 - [ ] 12.5 Checks at 375 and 390 px in 3 views; real iPhone in Safari
 
+**Tests:** not run · **Result:** — · **Last run:** — · **Notes:** —
+
 ## Phase 13 — Fallbacks, accessibility, performance audit
 - [ ] 13.1 No-WebGL pass on every page (`?dbg=nogl` in dev and a browser with WebGL off) (US-18)
 - [ ] 13.2 Reduced-motion pass on every page (US-18)
@@ -268,21 +298,27 @@ Update the boxes after each task. Each task names the user story it serves, so c
 - [ ] 13.6 Lighthouse mobile on `/`, `/work`, one `/work/[slug]`: LCP < 2.0 s, CLS < 0.05, first-load JS < 200 KB; 60 fps check in the Performance panel (all)
 - [ ] 13.7 `/impeccable audit` on the production build; fix the findings Rey approves (all)
 
+**Tests:** not run · **Result:** — · **Last run:** — · **Notes:** —
+
 ## Phase 14 — Launch
 - [ ] 14.1 Metadata per page, share images (project covers; a hero screenshot for `/`), `sitemap.ts`, `robots.ts`, `llms.txt`, JSON-LD (US-24)
-- [ ] 14.2 Real content: years, types, roles, case text, résumé, portrait, featured pick; replace seed covers with R2 uploads; delete `public/seed/` (all)
+- [ ] 14.2 Real content: years, types, roles, case text, résumé, portrait, featured pick; replace seed covers with R2 uploads; delete `public/seed/`. Check: no `[FPO` text on any public page (all)
 - [ ] 14.3 Rey runs: Vercel project, env vars (incl. `ADMIN_PASSWORD_HASH`, `SESSION_SECRET`), Neon integration, R2 custom domain, EmailJS template, Turnstile domain
-- [ ] 14.4 Rey runs: DNS for reysanchez.dev to Vercel; check v1 links
+- [ ] 14.4 Rey runs (DNS is in Vercel, domain registered at Squarespace): add `v1.reysanchez.dev` to the v1 project first and check it, then move `reysanchez.dev` and `www` to the v2 project; check old v1 links
 - [ ] 14.5 Lighthouse and the full flow checks on production: add a project in admin and see it with no deploy; filter by stack; send a work order; keyboard path from home to a project to contact (all)
+
+**Tests:** not run · **Result:** — · **Last run:** — · **Notes:** —
 
 ---
 
 ## Blocked on Rey
-- Kickoff answers before each phase (2–12).
-- Availability line, phone number public or not.
-- Years, type, role and company for each project; VRNL in or out; the featured four and their order.
-- Case-study text for the first projects (problem, approach, a real bug or trade-off, result).
-- Résumé PDF and the portrait to use.
-- Env values that differ from Cindy's (same accounts, new database, bucket, EmailJS template, Turnstile widget, Vercel project); domain DNS.
+- Kickoff answers before each phase (2–12), with the interactables register (ARCHITECTURE §8): every row confirmed, edited or cut, including the loader, git status, the viewing count and the prompt commands.
+- Real project data and case-study text to replace the `[FPO …]` seed data (in the admin, any time before 14.2).
+- Unique env values for this site (Neon, R2, EmailJS, Turnstile, Vercel) when their phase needs them.
 - The real-Chrome 3D session (5.6).
-- Sample numbers and git telemetry: make real or cut. The AI feature: in scope or later.
+- DNS move at launch (14.4).
+
+## Later (scoped during dev)
+- AI feature (non-chatbot): collect ideas in the §8 register as they come up; write a short scope before launch.
+- Phone number unlock egg.
+- Sound (opt-in).

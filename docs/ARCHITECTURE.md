@@ -38,7 +38,7 @@ Rejected:
 - **Porting the CSS 3D zoom view of C/D.** It flickers and stutters in Rey's Chrome on Mac (hero-lab `BRIEF.md`, Known issues).
 - **Rewriting the machine as React components per frame.** About 3 000 SVG nodes and 30+ springs at 60 fps. React reconciliation per frame costs too much and adds nothing.
 - **react-three-fiber, GSAP, Framer Motion.** The prototype already has the maths. Each adds bundle weight and a second way to animate.
-- **A full-screen loader before the hero.** It delays LCP. D's draw-on is the intro (open question 11).
+- **A loader that blocks the page for a fixed time.** If a loader ships (open question 11), it shows only real loads, is short, runs once per session, and never hides the HTML copy from the LCP measure.
 
 ---
 
@@ -59,7 +59,7 @@ model Profile {               // one row, id = 1
   taglines     String[]             // warning labels, portrait notes, footer, prompt (ordered)
   skills       String[]             // the 8 LIGHT UP BY TECH chips and the about gauges (ordered)
   email        String
-  phone        String?              // shown only when set (open question 8)
+  phone        String?              // stored, not shown at launch (unlock egg later, §8)
   githubUrl    String?
   linkedinUrl  String?
   xUrl         String?
@@ -324,10 +324,43 @@ React re-renders only on discrete events through `useSyncExternalStore(clock.sub
 
 ---
 
-## 8. Easter eggs and the prompt
+## 8. Interactables register
 
-| Egg | Where it lives |
-|---|---|
+Every easter egg, interaction and small live detail is listed here. Small details count: status lines, counters, pills, prompt commands, hover and click reactions. Nothing on this list is built until Rey confirms, edits or cuts it in the phase kickoff. The kickoff updates the Status column: `to check` → `confirmed` / `edited: <what>` / `cut`. A new idea from Rey is added as a new row.
+
+| Item | Where | Kickoff | Status |
+|---|---|---|---|
+| View change animation (blueprint ↔ paper ↔ mat), new | site | 3.1 | to check |
+| "Currently viewing" pill (`14 viewing now`, sample in the prototype) | top strip | 3.1 | to check |
+| ONLINE lamp + live clock + `ATLANTA, GA` | top strip, contact | 3.1, 9.1 | to check |
+| Git status (time since last push, +/− lines, branch, short hash; never commit messages), sample in the prototype | top strip / prompt / footer REVISIONS | 3.1, 10.1 | to check |
+| Command-line bar: `rey@machine %`, `type help`, Tab complete, typo help, output style, hidden on phones | site | 3.1 | to check |
+| Commands, one by one: `help home work about contact open <slug> ls view map plant dock replay` + hero `feed run cover estop jam fix explode` + work `lever` + any new ones (for example `git`, `whoami`, `sudo hire rey`) | site, pages | 3.1, 4.1, 6.1 | to check |
+| Loader + START-UP REPLAY. Leading option: round 12 Loader D "hopper" (each loaded file drops into the hopper as a part, terminal log on the left), then a blank sheet and hero D draws itself in | site, footer | 3.1, 10.1 | to check |
+| Phone number unlock (idea): an interactable that reveals the phone number | site | later | idea |
+| AI feature (non-chatbot): scope it during dev, add details as ideas come up | site | later | idea |
+| Sound (opt-in) | site | later | idea |
+| 404 drawing and copy | site | 3.1 | to check |
+| Mat decals (rulers, diagonals, angle fan, `CUTTING MAT · A1`) | site | 3.1 | to check |
+| Hero: draw-on, tour, settle, card (KEEP, ×, NEXT UP), REVERSE tag, Pause, gear covers, finished-sheet click, drag pan, VIEW IN 3D nudge | hero | 4.1 | to check |
+| Feed It → patent sheet (PNG, SEND IT TO REY), the idea following the visitor | hero, work, contact, footer | 4.1 | to check |
+| E-stop / jam banner | hero | 4.1 | to check |
+| 3D view controls (orbit, zoom steps, RESET VIEW, keys) | hero | 5.1 | to check |
+| Work: rack, crane, rotary switch, LIGHT UP BY TECH chips, inspection table, RACK / PARTS LIST, sort, YOUR PROJECT bay, maintenance lever + experiments shelf | work | 6.1 | to check |
+| Case study: print sweep, PULL APART / PUT BACK, drag, layer hover and click, panels, parts list, PREVIOUS / NEXT | case | 7.1 | to check |
+| About: scroll explode of the portrait, peel-back notes, rotating warning labels, gauges (swing, wiggle, click → projects), troubleshooting rows | about | 8.1 | to check |
+| Contact: live 0.00 → 1.00 number, IDEA ON FILE, roll → capsule → tube → lamp, press, punch ticket (holes, phrases, WO number), LAST ORDER | contact | 9.1 | to check |
+| Footer: crates, YOURS? crate, truck (LOADED, drive off), conveyor queue, manifest tickets (peek, open, tear), title block cells | footer | 10.1 | to check |
+| Belt and zoom transitions, map rooms, lamps, preview, GO zoom | site | 11.1 | to check |
+| Phone: work bay, thumb crank, station chips, the line, MENU sheet | phone | 12.1 | to check |
+
+**Live data (decided after kickoff 3.1).** If Rey keeps them real:
+- Git status: a server read of GitHub public events for `reynaldos` (no token, no commit messages), `'use cache'` with `cacheLife('hours')`. If it fails, the line hides.
+- Viewing count: a heartbeat from each open tab to a route handler, counted over the last 60 s. The store (a Neon table or a small KV) is picked after the kickoff. If it fails, the pill hides.
+
+`lib/prompt.ts`: `register(name, fn, help) → unregister`, `run(line)`, output to the strip's live region. Global commands are registered in the layout, page commands in an effect (removed on cleanup). Visitor text goes into the DOM with `textContent` only.
+
+---|---|
 | Feed It → patent sheet (PNG download, SEND IT TO REY) | hero; the idea then shows in the work YOUR PROJECT bay, the contact order (IDEA ON FILE) and the footer YOURS? crate |
 | Reverse crank (`REVERSE` tag), Pause | hero |
 | Gear covers (one per station housing, hover lift, touch nudge once) | hero |
@@ -409,7 +442,7 @@ Versions as in Cindy's `package.json` unless noted.
 | Package | For |
 |---|---|
 | `next` 16.4.5, `react` / `react-dom` 19.3.0, `typescript` 5, `tailwindcss` 4 + `@tailwindcss/turbopack`, `eslint-config-next` | The app (as Cindy) |
-| `prisma`, `@prisma/client`, `@prisma/adapter-pg` 7.10.1, `pg` | Database |
+| `prisma`, `@prisma/client`, `@prisma/adapter-pg` 7.10.1 (brings `pg`) | Database |
 | `zod` 4 | Validation |
 | `aws4fetch` | R2 presigned URLs |
 | `@dnd-kit/core`, `@dnd-kit/sortable`, `@dnd-kit/utilities` | Admin order and featured |
@@ -430,7 +463,7 @@ Not taken from Cindy: `hls.js`, `tus-js-client`, `radix-ui`, `shadcn`, `class-va
 | Porting about 6 000 lines of prototype JS | Port one page per phase; pure parts first, each with a temp test; keep the prototype open beside the port; same `?dbg=` hooks for screenshots |
 | View Transition features differ in Safari / Firefox | They fall back to a plain navigation; nothing breaks. Belt strip is optional |
 | Activity keeps hidden routes mounted | All loops and listeners in effects with cleanups; tested by leaving and coming back to each page |
-| Content gaps (years, types, roles, case text, featured) | Labelled placeholders in the seed (`20— (ask Rey)`); empty optional fields hide; Blocked on Rey list |
+| Content gaps (years, types, roles, case text, featured) | FPO text in square brackets in the seed (`[FPO role]`); empty number fields hide; Rey edits in the admin; launch check finds no `[FPO` on public pages |
 | 25–50+ projects in the rack, footer queue and map counts | Layouts computed from the count and tested with 8, 25 and 50 seeded rows in a temp script (no DB write) |
 | Fonts in the patent PNG (next/font renames families) | Read the family names from the CSS variables before drawing |
 
@@ -438,17 +471,20 @@ Not taken from Cindy: `hls.js`, `tus-js-client`, `radix-ui`, `shadcn`, `class-va
 
 ## 15. Open questions
 
-1. ~~Location~~ Answered 2026-11-19: Atlanta, GA, `America/New_York`. Change any "Florida" copy from the prototype, except the USF education line.
-2. Availability line: "Available for freelance and full-time", or other words?
-3. Years, type (client / work / personal), role and company for each of the 8 projects. Is VRNL published (it was hidden in v1)?
-4. Which four are featured, in which order? Default: Cuts By Cindy, Service.ly, GAT NFT, Clari's Cleaning.
-5. Domain and hosting: does reysanchez.dev move from v1 to a new Vercel project, or replace v1's project? Who owns DNS?
-6. ~~Accounts~~ Answered 2026-11-19: the same accounts as Cindy's site. Some env values differ (new database, bucket, keys or widget where needed). Rey supplies the values in Phase 1.
-7. Résumé: use `Portfolio/public/resume.pdf` from v1, or a new PDF?
-8. Phone number: public or not?
-9. Git telemetry (footer REVISIONS) and the non-chatbot AI feature: in launch scope or later? Default: later; REVISIONS shows real data or is cut.
-10. Sample numbers ("14 viewing now", "Shipped by all visitors today", "TRUCK 02", ONLINE lamp, reply time): make real, or cut at launch? Default: cut, except the reply time Rey sets.
-11. Loader: drop the prototype's 0.00 → 1.00 loader (D's draw-on is the intro)? Default: drop.
-12. Which projects get full case studies first? 00-brief suggests Cuts By Cindy, Service.ly, GAT NFT, and the site itself as a project (00-brief criterion 15).
-13. ~~Git~~ Answered 2026-11-19: repo initialised; `design/`, `AGENTS.md` and `CLAUDE.md` are ignored.
-14. Sound (opt-in, brief §12): later?
+Answered 2026-11-19:
+- Location: Atlanta, GA, `America/New_York`. Change any "Florida" copy from the prototype, except the USF education line.
+- Availability "Available for freelance and full-time", résumé `Portfolio/public/resume.pdf`, portrait `rey.jpg`: defaults for now; Rey changes them in the admin.
+- Phone: hidden. Possible later unlock egg (§8).
+- Project years, types, roles, companies, VRNL, case-study text: FPO data in square brackets in the seed (`[FPO …]`); Rey fills in real data later in the admin. VRNL is published.
+- Featured four: Cuts By Cindy, Service.ly, GAT NFT, Clari's Cleaning (Rey may change it later).
+- Full case studies first: the four featured + the site itself, with FPO text.
+- Domain: registered at Squarespace, DNS managed by Vercel. v2 gets `reysanchez.dev`; v1 moves to a subdomain (default `v1.reysanchez.dev`).
+- Env: same accounts, unique values for this site (new Neon database, R2 bucket, EmailJS template, Turnstile widget, Vercel project).
+- Git: repo initialised; `design/`, `AGENTS.md` and `CLAUDE.md` are ignored.
+- AI feature and sound: later. The AI feature is scoped during dev (§8 register).
+
+Still open:
+1. Loader: hopper loader D, or no loader (draw-on only)? Decided in kickoff 3.1.
+2. Git status and the viewing count: real, or cut? Kickoff 3.1.
+3. Other sample numbers ("Shipped by all visitors today", "TRUCK 02", reply time): real, or cut? Kickoff of their phase.
+4. v1 subdomain name, if not `v1`.

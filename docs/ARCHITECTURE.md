@@ -1,0 +1,454 @@
+# Architecture — reysanchez.dev v2
+
+Date: 2026-11-19
+Related: [GAMEPLAN.md](GAMEPLAN.md) (build order and progress) · [creative brief](../design/creative-brief.md) · [product brief](../design/00-brief.md)
+Design reference:
+- Hero: Machine Hero Lab, variation D "Tour, then title", https://claude.ai/artifact/B1fociUjKhHmQkzAQuVAhA. Source `design/proposals/hero-lab/` (`js/lab.js` shell, `js/vc.js` C and D, `css/lab.css`, `css/vc.css`, `BRIEF.md`).
+- Pages: Machine Prototype, https://claude.ai/artifact/FvxqgRUCJmtJVziKKqXupW. Source `design/proposals/prototype-v1/` (`BRIEF.md` is the module contract). Its box-model hero (`machine.js`, `home.js`) is replaced by hero D.
+
+Both are design references. Port their behaviour, numbers and drawing code. Do not port the hash router, the `RS` / `HL` globals, the three.js r128 CDN script, or the CSS 3D view of C/D.
+
+Next.js facts below come from `cindy_portfolio/node_modules/next/dist/docs/` (16.4): view transitions guide, `cacheComponents` (Activity), `updateTag`, proxy, `next/font`, lazy loading, `Link` `transitionTypes`.
+
+---
+
+## 1. Decisions at a glance
+
+| Area | Decision | Why |
+|---|---|---|
+| Framework | Fresh Next.js 16.4.5 App Router app in the repo root, TypeScript, no `src/`, `cacheComponents: true`. `design/` stays where it is | Same stack as Cindy. Rey knows it. |
+| Styling | Tailwind v4. The three view token sets live on `:root[data-view]` in `globals.css`; `@theme inline` maps them to utilities. Shared classes (`.pt .bt .lbl .co .stamp .lamp .warn .chip .field .tape`) are ported from `site.css` / `lab.css` | One token source. Every part repaints when the view changes. |
+| Views | Blueprint (default), paper, cutting mat. Saved in `localStorage`. An inline script in `<head>` sets `data-view` before first paint. A view change animates through `document.startViewTransition` (style picked in kickoff 3.1); plain swap without the API or with reduced motion | No flash. No cookie, so pages stay static. One native snapshot covers HTML, SVG and canvas. |
+| Hero | Variation D, 2D SVG side elevation. Ported from `vc.js` to plain TS modules in `lib/machine/`, driven by one rAF loop. React renders only the HTML overlays and the copy | The draw code stays imperative. No React render per frame. First-second hook works with no WebGL. |
+| Hero 3D view | Rebuilt in three.js on the shared WebGL canvas. Loaded only when the visitor presses VIEW IN 3D | The CSS 3D view flickers in Rey's Chrome. three.js is never in first-load JS. |
+| WebGL | ONE canvas for the site (`lib/gl/kit.ts`, port of `kit3d.js`). Users: hero 3D view, case study layers. `import('three')` inside the kit, after first paint | One context, one renderer, one place for token colours and DPR limits. |
+| Page transitions | Belt = `Link` `transitionTypes={['belt']}` + `<ViewTransition>` in each `page.tsx`. Zoom = shared-element morph (`name="cover-<slug>"`). Press = a client overlay with Web Animations (not a navigation) | Next 16 navigations are React transitions, so `<ViewTransition>` works with no page clone. Cindy uses the same pattern. |
+| Phone (≤ 720 px) | Same routes. `/` mounts the work bay + thumb crank (`mobile.js`) in the hero stage; `/work` mounts "the line". Other pages are one-column CSS | One URL per page. Desktop and phone share the clock and the data. |
+| Shared visitor state | `lib/state.ts`: `idea`, `order` in a small store saved to `sessionStorage` | The fed idea follows the visitor to work, contact and the footer, as in the prototype. |
+| Prompt and eggs | `lib/prompt.ts` command registry; the strip lives in the site layout; pages add commands in an effect and remove them on cleanup | The commands of a page exist only while that page shows. |
+| Data | Neon Postgres + Prisma 7, same client setup as Cindy | Small data, low traffic. |
+| Images and files | Cloudflare R2, presigned PUT from the admin (Cindy's `lib/r2.ts`) | No egress fees. No file passes through Vercel. |
+| Rendering | Static shells, `'use cache'` reads with `cacheTag`, `updateTag` after each admin save | Pages come from the CDN; Rey's edits show at once. |
+| Admin auth | Cindy's single password: scrypt hash in an env var, HMAC cookie, `proxy.ts` + `requireAdmin()` | Proven, no auth service, no new package. |
+| Contact | Cindy's server action: zod, honeypot, 3 s time trap, Turnstile, rate limit, save, EmailJS. Returns the work-order number | Message is saved before the email goes. |
+| Reorder | dnd-kit in the admin (Cindy's order dialog and track) | Rey's preferred tool, already written. |
+| Tests | Temporary `.tsx` scripts run with `tsx`: pure modules (clock, poses, layouts, zod schemas) and headless Chrome screenshots with `?dbg=` hooks | Rey's rule. The engine stays testable because state → pose is pure. |
+
+Rejected:
+- **Porting the CSS 3D zoom view of C/D.** It flickers and stutters in Rey's Chrome on Mac (hero-lab `BRIEF.md`, Known issues).
+- **Rewriting the machine as React components per frame.** About 3 000 SVG nodes and 30+ springs at 60 fps. React reconciliation per frame costs too much and adds nothing.
+- **react-three-fiber, GSAP, Framer Motion.** The prototype already has the maths. Each adds bundle weight and a second way to animate.
+- **A full-screen loader before the hero.** It delays LCP. D's draw-on is the intro (open question 11).
+
+---
+
+## 2. Data model (Prisma)
+
+```prisma
+model Profile {               // one row, id = 1
+  id           Int      @id @default(1)
+  name         String               // Rey Sanchez
+  role         String               // SOFTWARE ENGINEER (hero role line)
+  intro        String               // hero line under the name
+  location     String               // open question 1
+  timezone     String   @default("America/New_York")
+  availability String
+  education    String               // B.Eng. Computer Science, University of South Florida
+  bio          String   @db.Text    // About: the longest bio only
+  bioShort     String               // meta description, llms.txt
+  taglines     String[]             // warning labels, portrait notes, footer, prompt (ordered)
+  skills       String[]             // the 8 LIGHT UP BY TECH chips and the about gauges (ordered)
+  email        String
+  phone        String?              // shown only when set (open question 8)
+  githubUrl    String?
+  linkedinUrl  String?
+  xUrl         String?
+  instagramUrl String?
+  portraitKey  String?
+  portraitAlt  String?
+  resumeKey    String?
+  updatedAt    DateTime @updatedAt
+}
+
+model Project {
+  id         String         @id @default(cuid())
+  slug       String         @unique
+  title      String
+  subtitle   String                  // one line
+  summary    String         @db.Text // 1–3 sentences; also case layer 10 IDEA
+  type       ProjectType
+  role       String?
+  company    String?
+  yearStart  Int?
+  yearEnd    Int?                    // empty = ongoing
+  stack      String[]                // ordered; stack[0] = main framework (STACK grouping)
+  liveUrl    String?
+  repoUrl    String?
+  linkStatus LinkStatus     @default(live)
+  proof      String[]                // real numbers only
+  coverKey   String                  // R2 key; a value that starts with "/" is a public file (seed only)
+  coverAlt   String
+  designNote String?                 // case layer 20 DESIGN
+  testNote   String?                 // case layer 40 TEST: one bug, limit or trade-off
+  sections   Json?                   // [{ kind, heading, body, mediaKey?, mediaAlt? }]
+  featured   Int?           @unique  // 1–4: the hero line and the output strip
+  status     PubStatus      @default(draft)
+  sortOrder  Int            @default(0)
+  media      ProjectMedia[]
+  createdAt  DateTime       @default(now())
+  updatedAt  DateTime       @updatedAt
+
+  @@index([status, sortOrder])
+}
+
+model ProjectMedia {
+  id        String    @id @default(cuid())
+  projectId String
+  project   Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  key       String                   // R2 key
+  alt       String
+  kind      MediaKind                // image | video (short muted loop)
+  sortOrder Int
+
+  @@index([projectId, sortOrder])
+}
+
+model ContactSubmission {
+  id        String      @id @default(cuid())
+  no        Int         @unique @default(autoincrement()) // WO-0026 on the punch ticket
+  name      String
+  email     String
+  jobType   String                   // NEW BUILD | FIX OR IMPROVE | DESIGN + BUILD | JUST A QUESTION
+  message   String      @db.Text
+  idea      String?                  // the idea fed to the machine, if any
+  ipHash    String
+  emailSent Boolean     @default(false)
+  status    InboxStatus @default(new)
+  createdAt DateTime    @default(now())
+
+  @@index([status, createdAt])
+}
+
+model LoginAttempt {           // as Cindy
+  id        String   @id @default(cuid())
+  ipHash    String
+  ok        Boolean
+  createdAt DateTime @default(now())
+
+  @@index([ipHash, createdAt])
+}
+
+enum ProjectType { client work personal experiment }
+enum LinkStatus  { live archived offline }
+enum MediaKind   { image video }
+enum PubStatus   { draft published }
+enum InboxStatus { new read archived }
+```
+
+Notes:
+- A minimal project (title, subtitle, summary, stack, cover) is complete. Every page renders it with no empty boxes.
+- Case `sections.kind` is one of `problem`, `role`, `approach`, `decisions`, `result`, `change` (00-brief §3). 2 sections or 6 must both look finished.
+- Dropped from the 00-brief model: `livePreview` (the edge case already falls back to the cover) and `StackTag` (`stack String[]` with a bank of distinct values, Cindy's `skills` pattern, covers filters and grouping).
+- No `User` table. Schema changes after the first migration go to `prisma/postgres/migrations/planned/` as one-line SQL (Cindy's format). Rey runs every migration and the seed.
+
+---
+
+## 3. Routes and folders
+
+| Route | Screen | Prototype source |
+|---|---|---|
+| `/` | Hero D, output strip of featured work, footer | `#home` (hero-lab D replaces `home.js` + `machine.js`) |
+| `/work` | Warehouse: rack, crane, rotary switch, tech chips, inspection table, parts list | `#work` (`work.js`) |
+| `/work/[slug]` | Case study: cover, five layers, panels, parts list, written sections, prev/next | `#p-<id>` (`case.js`) |
+| `/about` | Operator's manual: portrait taken apart by scroll, peel notes, specs, warnings, gauges | `#about` (`about.js`) |
+| `/contact` | Work order, capsule and tube, punch ticket | `#contact` (`contact.js`) |
+| `not-found.tsx` | 404 in the machine idiom (kickoff decides the drawing) | none |
+| Footer | Loading dock and title block, below every page (site layout) | `#foot` (`footer.js`) |
+| Map | Floor-plan dialog in the site layout (MAP button, `map` command) | `#plant` (`plant.js`) |
+| Résumé | A link to the R2 PDF (opens in a new tab) | `RS.resume()` sheet |
+| `/admin/*` | Admin panel (section 9) | none |
+| `#phone` preview | Dropped. It was a desktop preview of the phone layouts | `mobile.js` view `phone` |
+
+```
+app/
+  layout.tsx                 <html data-view>, fonts, inline view script, root metadata
+  globals.css                tokens for 3 views, shared classes, view-transition CSS, mat decals
+  not-found.tsx
+  (site)/
+    layout.tsx               mat layer, top strip, {children}, footer, prompt strip, map, press layer, GL host
+    page.tsx                 home: featured from DB → <Hero>
+    work/page.tsx  work/[slug]/page.tsx (generateStaticParams)  about/page.tsx  contact/page.tsx  not-found.tsx
+  admin/
+    login/page.tsx
+    (panel)/layout.tsx       requireAdmin() under Suspense, admin nav
+    (panel)/…                page.tsx (new orders), profile/, projects/ (list, new/, [id]/), inbox/
+  sitemap.ts  robots.ts  llms.txt/route.ts  opengraph-image.png
+components/
+  site/                      top-strip, view-toggle, clock, prompt, map, dock/ (footer), title-block
+  hero/                      hero (mount + overlays), card, patent, bay (phone);  work/  case/  about/  contact/
+  fx/press.tsx               the press overlay
+  admin/                     fields, login-form, order-dialog, track, featured-dialog, profile-form, project-form, nav
+  seo/json-ld.tsx
+lib/
+  db.ts  data.ts  site.ts  seo.ts  session.ts  auth.ts  human.ts  r2.ts  state.ts  prompt.ts
+  actions/                   auth, upload, profile, projects, contact, inbox
+  machine/                   clock, math, line-pose, line-draw, line, line3d, patent, bay
+  gl/kit.ts
+prisma/  schema.prisma  seed.ts (never staged)  postgres/migrations/planned/
+scripts/hash-password.ts
+proxy.ts
+public/seed/*.jpg            dev covers from design/proposals/assets (removed at launch)
+```
+
+Next.js 16 notes:
+- `proxy.ts` (not middleware) runs on Node. `params` is async.
+- With `cacheComponents`, a page you leave is kept in a hidden `<Activity>`: its state stays, its effects are cleaned up, and they run again when you come back. So every rAF loop, listener and canvas mount starts in an effect and stops in its cleanup. The hero clock lives in a ref, so the machine is where the visitor left it.
+
+---
+
+## 4. Rendering, caching and performance
+
+### Cache plan
+
+| Read | Tags | Invalidated by |
+|---|---|---|
+| `getProfile()` | `profile` | Profile save |
+| `getFeatured()` (1–4), `getProjects()` (published, by `sortOrder`), `getProject(slug)` (+ prev/next) | `projects` | Any project, order or featured save |
+
+- Every read uses `'use cache'` + `cacheLife('max')` + `cacheTag`. Admin actions call `updateTag` (Server Actions only). One `projects` tag is enough at 50 projects.
+- Admin pages read without cache, inside `<Suspense>`.
+- The public layout reads profile and projects (cached) for the top strip, footer queue and map.
+
+### Performance budget (public pages)
+
+| Metric | Target |
+|---|---|
+| LCP, mid phone on 4G | under 2.0 s |
+| CLS | under 0.05 |
+| First-load JS per route | under 200 KB gzip (React 19 + Next runtime ≈ 110 KB; hero engine estimate ≈ 25–30 KB) |
+| three.js bytes before first paint | 0 |
+| Frame rate | 60 fps on a mid laptop and a phone |
+| Hero main-thread work per frame | under 4 ms on a mid laptop |
+
+How we hit it:
+- All copy is server HTML: name, role, intro, featured projects (links), project lists, bios, specs. The SVG and the canvas are `aria-hidden` decoration.
+- LCP is the `<h1>` on `/`, the cover `<img>` in the `data-hero` box on `/work/[slug]`. Fonts use `next/font` with `display: swap`.
+- The hero stage and every fitbox drawing get their size from CSS, so a mount causes no layout shift.
+- The engine builds its SVG once (string builders as in `vc.js`), then writes only changed attributes. It skips drawing when the tab is hidden or the hero is off screen; the clock still counts.
+- Covers in SVG `<image>` and WebGL textures use `getImageProps()` URLs (the same image optimizer as `next/image`).
+- `vc.js` is 27 KB gzip with its CSS 3D room. The port drops the room, the faces and the fog, so the 2D engine is smaller. Measure in 4.10.
+
+---
+
+## 5. The machine engine
+
+### Split
+
+| Layer | Owns | Files |
+|---|---|---|
+| Clock (pure + small object) | `T = scrollT + autoT`, `derive()` → `st = { T, k, f, done, loop, step, speed, card, idea, halt }`, feed / back / halt / fix / pause / seek. Port of `lab.js` lines 48–65, 67–83, 206–212, 416–438 | `lib/machine/clock.ts` |
+| Poses (pure) | Everything that matters as a pure function of `st`: `sheetPose`, `travelX`, `carrierS`, `loopPose`, `camT`, tool angles, slider-crank, drag-chain links, the settle target, station step, card tray rect | `lib/machine/line-pose.ts` |
+| Drawing (imperative) | SVG string builders (stations, conveyor, layers, mini-map, gear units), mount, `frame(st, dt)` with springs on top of the poses, draw-on, `resize`, `theme`, hit buttons | `lib/machine/line-draw.ts`, `lib/machine/line.ts` |
+| Shell UI (React) | Name block, readout, output strip, project card (KEEP, ×, NEXT UP), patent sheet, stop banner, control bar (Feed It, hint, Pause, VIEW IN 3D), visually hidden description of the figure | `components/hero/*` |
+| 3D view | three.js scene of the same line, same poses | `lib/machine/line3d.ts` + `lib/gl/kit.ts` |
+| Patent PNG | `drawFig`, `patSheet`, download | `lib/machine/patent.ts` (dynamic import on first feed) |
+
+### One loop
+
+`components/hero/hero.tsx` (client) mounts in an effect:
+1. `clock = createClock({ n: P.length, rate: 0.65 })` (kept in a ref).
+2. `line = mountLine(stageEl, { P, settle: true, ui })`.
+3. One `requestAnimationFrame` loop: `clock.tick(dt, scrollT())` → `chrome(dt)` (card, readout, patent, name block) → `line.frame(st, dt)` → `line3d?.frame(st, dt)`.
+4. Cleanup (also run when Activity hides the page) cancels the loop, removes listeners and destroys the SVG.
+
+`ui` replaces the `HL` shell calls with the same names, so `vc.js` ports almost line for line: `ui.zone()`, `ui.readAt(x, y)`, `ui.trayAt(x, y, w)`, `ui.ideaAt(x, y, w)`, `ui.patZone(...)`, `ui.who(k, y)`, `ui.openCard(i)`, `ui.quiet(v)`, `ui.reduce()`, `ui.view()`. Each one writes `style.transform` or `textContent` on a React-rendered node, only when the value changed.
+
+React re-renders only on discrete events through `useSyncExternalStore(clock.subscribe)`: card project changes, kept/closed, idea filed, halt on/off, 3D on/off. Positions never go through React state.
+
+### State → picture rule
+
+- `st` is the only input. Scroll and the crank scrub it both ways, so every position that matters comes from `line-pose.ts`. Springs, overshoot, swing and shake follow those targets and must settle.
+- Draw-on: `drawT` counts frame time from mount. The clock holds for 1.7 s of frame time (lab `DRAW_S`). Reduced motion: no draw-on.
+- Tour: the camera follows the sheet (`camT`). The endless line wraps by one period `PER = 4400` with no visible jump.
+- Settle (D): target `s = 1` when `st.T >= 0.93 && st.idea == null && !view3d`, else 0. Eased about 1.2 s (none with reduced motion). At `s = 1` the camera is still, the line is 94 % of the width at the bottom, its floor 16 px above the output strip, and `ui.who(s, whoY)` centres the name. A scroll back, a fed idea or the 3D view gives the tour back.
+- Reduced motion: no springs, no idle motion, no draw-on. The default state is kickoff item 4.1.
+
+### Project data → machine
+
+- `app/(site)/page.tsx` (server) reads `getFeatured()` and maps it to `MachineProject = { n, slug, name, line, stack, type, cover, alt }` (cover = `getImageProps` URL at 640 px). It passes the list and the profile copy to `<Hero>`.
+- `N = P.length` (1–4). The tray has 4 slots, so nothing else changes. With 0 featured, the hero uses the first 4 published projects; with 0 published, the line runs blank sheets and the strip shows its empty state.
+- OPEN CASE STUDY and the strip thumbnails are `<Link href="/work/<slug>">` with the zoom morph.
+
+### The 3D view (rebuild)
+
+- Pressing VIEW IN 3D calls `kit.ensure()` (dynamic `import('three')`, WebGL check) and `import('./line3d')`. The button is hidden when WebGL is not available.
+- Geometry comes from the same world units as the 2D line: each station's `BOX` profile (`vc.js` line 19) is extruded to its depth (`DS`, `DBL`); the belt, frame and floor are boxes; three copies of the machine one `PER` apart. Station meshes are merged per station (`BufferGeometryUtils` from `three/examples/jsm`, no new package). Target under 300 draw calls.
+- Look: flat tones from the part tokens, outline edges, soft contact-shadow planes (no shadow maps), floor grid, fade at both ends, light on the active station. Methods from hero A (`va.js`: flat-tone shader, depth-weighted lines, contact shadows).
+- Sheet, tools and camera lean use the same `line-pose.ts` values as the 2D view. The sheet uses a canvas texture with the cover.
+- Controls: drag orbits (limits as `vc.js` `OBY`), − / + zoom steps, RESET VIEW, arrow keys. DPR at most 2. It renders only while the 3D view shows. three.js changed since r128 (colour management, light units, `BufferGeometryUtils` names): retune lights, do not copy r128 numbers.
+- Test in a real Chrome window with Rey (GAMEPLAN 5.6). Headless Chrome did not show the old flicker, so a headless pass proves nothing here.
+
+### The shared WebGL canvas (`lib/gl/kit.ts`)
+
+- Port of `kit3d.js`: one canvas made with `document.createElement` (not by React). `mount(host, scene)` appends it to the host div; `release(scene)` removes it. Materials read `--p-*` tokens and repaint on a view change.
+- `ensure()` imports three.js on first use, after first paint (`requestIdleCallback`, `setTimeout` fallback). It sets `ok = false` when WebGL fails; every caller has a 2D path.
+
+### Phone
+
+- `lib/machine/bay.ts` ports `mobile.js` home: the work bay (product in the centre, tools come to it) and the thumb crank. It uses the same clock; crank turns replace `scrollT`. DOM and CSS only, no WebGL.
+- `components/hero/hero.tsx` picks the engine at mount with `matchMedia('(max-width: 720px)')`. The stage size comes from CSS, so the switch causes no layout shift.
+
+**Debug hooks:** `?dbg=` keys from the lab (`T`, `theme`, `idea`, `halt`, `settle`, `draw`, `zoom`, `cover`, `auto`) are parsed only when `NODE_ENV !== 'production'`. Test scripts use them to hold a state for a screenshot.
+
+---
+
+## 6. Page transitions
+
+| Prototype fx | Next 16 build |
+|---|---|
+| `belt` (≈ 450 ms) | Main links carry `transitionTypes={['belt']}`. Each `page.tsx` wraps its content in `<ViewTransition enter={{ belt: 'belt-in', default: 'none' }} exit={{ belt: 'belt-out', default: 'none' }} default="none">`. CSS slides the old page out to the left and the new one in from the right. The top strip and the prompt strip have a `viewTransitionName` and do not move. The belt-dash strip shows only under `:active-view-transition-type(belt)`; if Safari does not run it, drop the strip and keep the slide |
+| `zoom` (≈ 480 ms) | Shared element: the clicked cover (card picture, inspection-table cover, footer manifest) and the case `data-hero` box are each wrapped in `<ViewTransition name={`cover-${slug}`} share="zoom" default="none">`. One element per name on a page. Case pages are prerendered and cached, so the pair forms in one commit |
+| `press` (≈ 1.5 s) | Not a navigation. `components/fx/press.tsx` ports `fx.press` (Web Animations, `cover` callback, timeout so it always ends). Used by Feed It and Contact |
+| Map GO | The plan zooms into the room (CSS transform, 500 ms), then `router.push(href)` with no type |
+| Reduced motion | CSS media query: all view-transition groups become a 200 ms crossfade; press shows the stamp 600 ms with no movement |
+| Browser back / forward | No type, so no animation (`default: 'none'`) |
+
+---
+
+## 7. Views (blueprint, paper, mat)
+
+- `globals.css`: `:root` = blueprint tokens; `:root[data-view="pp"]`, `:root[data-view="mt"]` override. Tokens: `--bg --bg2 --fill --ink --dim --spot --onspot --ok --bad --grid --grid2` and part tokens `--p-fill --p-bg2 --p-ink --p-dim --p-spot --p-ok --p-onspot --p-grid --p-sh --p-shadow`. Values copied from `lab.css` lines 2–9.
+- `.pt` swaps page tokens for part tokens (paper cut-out on the mat, line art on blueprint and paper). The mat decals (rulers, diagonals, angle fan) are a fixed `#mat` layer in the site layout, shown only in `mt`.
+- `app/layout.tsx` has an inline script before any CSS paint: read `localStorage['rs-view']`, set `document.documentElement.dataset.view`. `<html suppressHydrationWarning>`.
+- The VIEW button and the `view` command set the attribute, save it and fire one `view` event. SVG and canvas code re-read tokens with `getComputedStyle` on that event (the `theme()` hook of the engine).
+
+---
+
+## 8. Easter eggs and the prompt
+
+| Egg | Where it lives |
+|---|---|
+| Feed It → patent sheet (PNG download, SEND IT TO REY) | hero; the idea then shows in the work YOUR PROJECT bay, the contact order (IDEA ON FILE) and the footer YOURS? crate |
+| Reverse crank (`REVERSE` tag), Pause | hero |
+| Gear covers (one per station housing, hover lift, touch nudge once) | hero |
+| E-stop / jam banner | hero; kickoff decides (C/D had no on-model E-stop) |
+| VIEW IN 3D nudge after the first ship | hero |
+| Maintenance lever → experiments shelf | work |
+| Peel-back portrait parts, rotating warning labels, gauge wiggle | about |
+| Punch-ticket phrase per job type | contact |
+| Truck, crates, manifest tickets | footer |
+| START-UP REPLAY (replays the draw-on) | footer title block |
+| Floor-plan map | site layout |
+
+`lib/prompt.ts`: `register(name, fn, help) → unregister`, `run(line)`, output to the strip's live region. Global commands (layout): `help home work about contact open <slug> ls view <name> map dock replay`. Page commands (added in an effect): hero `feed run cover` (+ `estop jam fix` if kept), work `lever`. The strip is hidden on phones. Visitor text goes into the DOM with `textContent` only.
+
+---
+
+## 9. Admin panel
+
+- **Login, protection, password change, log out everywhere:** exactly as Cindy (ARCHITECTURE §7 there). Cookie name `rs_admin`, `path=/admin`.
+- **Look:** plain forms on the site tokens (blueprint view). Native `<select>`, no shadcn. Not designed for show.
+- **Screens:**
+  - Profile: name, role line, intro, location, timezone, availability, education, short and long bio, taglines (one per line, ordered), skills (the 8 chips, ordered), email, phone, socials, portrait + alt, résumé PDF.
+  - Projects: list with Live/Draft toggle; "Set order" dialog (dnd-kit, vertical list for 50+); "Featured" dialog (pick up to 4 published projects, drag to order, one transaction resets and writes `featured`).
+  - Project form: title, slug (follows the title until edited), subtitle, summary, type, role, company, years, stack chips with a bank of every stack item in use, live/repo URLs, link status, proof (one per line), cover + alt (required), media list (images ≤ 10 MB, mp4/webm loops ≤ 25 MB, alt, arrows to order), design note, test note, case sections (add, remove, reorder; kind, heading, body, optional media).
+  - Inbox: New / Read / Archived with counts, WO number, idea, Reply link, "email not sent" flag (Cindy's).
+- **Delete project:** row first, then its R2 files. A failed remote delete is logged.
+- **Every action:** `requireAdmin()`, zod, `updateTag`.
+
+---
+
+## 10. Contact
+
+1. Fields: name, email, job type (4 values), message, optional `idea` (from `lib/state.ts`, with REMOVE), hidden honeypot, `openedAt`, Turnstile token.
+2. Submit starts the send animation (about 6 s: roll 1.2, to capsule 1.0, cap 0.3, tube 2.0, lamp 0.6) and calls the server action at the same time.
+3. Server action (Cindy's `sendInquiry`, adapted): zod → honeypot or < 3 s → fake success → Turnstile → rate limit (3 per IP hash in 10 min) → save → EmailJS → `{ ok: true, no }`.
+4. The press (`ORDER RECEIVED`) and the punch ticket wait for the result. The ticket shows `WO-` + the 4-digit `no`, the punched message letters, the job type and its phrase.
+5. Failure: the form comes back with the draft kept, a plain error and the email with COPY. If the row was saved but the email failed, the inbox still has it.
+6. The email and COPY show in every state. Reduced motion: straight to the ticket.
+
+---
+
+## 11. Files from Cindy
+
+| File | Status |
+|---|---|
+| `lib/session.ts` | Copied; only `COOKIE = "rs_admin"` changes |
+| `lib/auth.ts`, `lib/human.ts`, `lib/r2.ts`, `lib/db.ts`, `proxy.ts`, `lib/actions/auth.ts`, `scripts/hash-password.ts`, `components/seo/json-ld.tsx`, `prisma.config.ts` | Copied as-is (`lib/human.ts` is needed by the login and contact actions) |
+| `app/robots.ts` | Copied; `SITE` comes from `lib/site.ts` |
+| `lib/actions/upload.ts` | Adapted: kinds `portrait`, `resume`, `cover`, `media` (images and mp4/webm); no poster, still or captions |
+| `lib/actions/contact.ts` | Adapted: job type enum, `idea` field, returns `no`, copy says "Rey" |
+| `components/admin/fields.tsx` | Adapted: new token classes; Radix `Select` replaced by a native `<select>` |
+| `components/admin/login-form.tsx` | Adapted: classes and Turnstile theme |
+| `components/admin/order-dialog.tsx`, `components/admin/track.tsx` | Adapted: no category, vertical list, reused by the Featured dialog |
+| `app/sitemap.ts`, `app/llms.txt/route.ts`, `lib/seo.ts` | Adapted: new routes, Person (software engineer, USF, sameAs), ProfessionalService, CreativeWork per project; no VideoObject |
+| `lib/data.ts`, `next.config.ts`, `lib/media.ts` → `lib/site.ts` | Rewritten on the same pattern (cached reads; headers and R2 image host; `SITE`, `mediaUrl`) |
+| Stream, hls.js, tus, peaks, markers, categories, Recent Work, bay, monitor, shadcn | Not copied |
+
+---
+
+## 12. Environment variables
+
+`.env.example` is the checked-in list. Each phase adds its keys with a placeholder.
+
+| Name | Used by |
+|---|---|
+| `NEXT_PUBLIC_SITE_URL` | Metadata, sitemap, robots, llms.txt, JSON-LD |
+| `DATABASE_URL`, `DATABASE_URL_UNPOOLED` | Prisma (pooled for the app, direct for migrations) |
+| `ADMIN_PASSWORD_HASH`, `SESSION_SECRET` | Admin login |
+| `CF_ACCOUNT_ID`, `R2_BUCKET`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `NEXT_PUBLIC_MEDIA_URL` | R2 uploads and public URLs |
+| `EMAILJS_SERVICE_ID`, `EMAILJS_TEMPLATE_ID`, `EMAILJS_PUBLIC_KEY`, `EMAILJS_PRIVATE_KEY` | Contact |
+| `TURNSTILE_SECRET_KEY`, `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | Contact and login (optional, as Cindy) |
+
+---
+
+## 13. New dependencies
+
+Versions as in Cindy's `package.json` unless noted.
+
+| Package | For |
+|---|---|
+| `next` 16.4.5, `react` / `react-dom` 19.3.0, `typescript` 5, `tailwindcss` 4 + `@tailwindcss/turbopack`, `eslint-config-next` | The app (as Cindy) |
+| `prisma`, `@prisma/client`, `@prisma/adapter-pg` 7.10.1, `pg` | Database |
+| `zod` 4 | Validation |
+| `aws4fetch` | R2 presigned URLs |
+| `@dnd-kit/core`, `@dnd-kit/sortable`, `@dnd-kit/utilities` | Admin order and featured |
+| `server-only`, `tsx` (dev) | As Cindy; tsx runs seed, hash and test scripts |
+| `three` + `@types/three` (dev), pinned to the version current at install | Hero 3D view, case layers. Loaded by dynamic import only |
+
+Not taken from Cindy: `hls.js`, `tus-js-client`, `radix-ui`, `shadcn`, `class-variance-authority`, `cn`, `lucide-react`, `tw-animate-css`.
+
+---
+
+## 14. Risks and fallbacks
+
+| Risk | Fallback |
+|---|---|
+| The 3D view still flickers or stutters in Rey's Chrome | Real-Chrome sessions with Rey (GAMEPLAN 5.6), DPR 1 on drag, fewer draw calls. If it still fails, ship D without VIEW IN 3D; D is complete without it |
+| 200 KB first-load budget on `/` (React + Next + 2D engine + overlays) | Measure in 4.10. Patent PNG code and three.js are dynamic imports. Cut dev-only debug code from production builds. If still over: split the gear units and mini-map into an idle import |
+| Scroll-driven sticky hero on iOS Safari (toolbar resize, momentum scroll) | Use `svh` units and read scroll in rAF. Phones use the crank engine, not the scroll hero. Test on a real iPad and iPhone in 13.5 and 12.5 |
+| Porting about 6 000 lines of prototype JS | Port one page per phase; pure parts first, each with a temp test; keep the prototype open beside the port; same `?dbg=` hooks for screenshots |
+| View Transition features differ in Safari / Firefox | They fall back to a plain navigation; nothing breaks. Belt strip is optional |
+| Activity keeps hidden routes mounted | All loops and listeners in effects with cleanups; tested by leaving and coming back to each page |
+| Content gaps (years, types, roles, case text, featured) | Labelled placeholders in the seed (`20— (ask Rey)`); empty optional fields hide; Blocked on Rey list |
+| 25–50+ projects in the rack, footer queue and map counts | Layouts computed from the count and tested with 8, 25 and 50 seeded rows in a temp script (no DB write) |
+| Fonts in the patent PNG (next/font renames families) | Read the family names from the CSS variables before drawing |
+
+---
+
+## 15. Open questions
+
+1. ~~Location~~ Answered 2026-11-19: Atlanta, GA, `America/New_York`. Change any "Florida" copy from the prototype, except the USF education line.
+2. Availability line: "Available for freelance and full-time", or other words?
+3. Years, type (client / work / personal), role and company for each of the 8 projects. Is VRNL published (it was hidden in v1)?
+4. Which four are featured, in which order? Default: Cuts By Cindy, Service.ly, GAT NFT, Clari's Cleaning.
+5. Domain and hosting: does reysanchez.dev move from v1 to a new Vercel project, or replace v1's project? Who owns DNS?
+6. ~~Accounts~~ Answered 2026-11-19: the same accounts as Cindy's site. Some env values differ (new database, bucket, keys or widget where needed). Rey supplies the values in Phase 1.
+7. Résumé: use `Portfolio/public/resume.pdf` from v1, or a new PDF?
+8. Phone number: public or not?
+9. Git telemetry (footer REVISIONS) and the non-chatbot AI feature: in launch scope or later? Default: later; REVISIONS shows real data or is cut.
+10. Sample numbers ("14 viewing now", "Shipped by all visitors today", "TRUCK 02", ONLINE lamp, reply time): make real, or cut at launch? Default: cut, except the reply time Rey sets.
+11. Loader: drop the prototype's 0.00 → 1.00 loader (D's draw-on is the intro)? Default: drop.
+12. Which projects get full case studies first? 00-brief suggests Cuts By Cindy, Service.ly, GAT NFT, and the site itself as a project (00-brief criterion 15).
+13. ~~Git~~ Answered 2026-11-19: repo initialised; `design/`, `AGENTS.md` and `CLAUDE.md` are ignored.
+14. Sound (opt-in, brief §12): later?

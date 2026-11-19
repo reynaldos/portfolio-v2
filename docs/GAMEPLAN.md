@@ -1,0 +1,288 @@
+# Gameplan — reysanchez.dev v2
+
+Date: 2026-11-19
+Related: [ARCHITECTURE.md](ARCHITECTURE.md) · [creative brief](../design/creative-brief.md) · [product brief](../design/00-brief.md)
+Design reference:
+- Hero: Machine Hero Lab, variation D "Tour, then title", https://claude.ai/artifact/B1fociUjKhHmQkzAQuVAhA (source `design/proposals/hero-lab/`; D spec in `BRIEF.md` "ROUND 7")
+- Pages: Machine Prototype, https://claude.ai/artifact/FvxqgRUCJmtJVziKKqXupW (source `design/proposals/prototype-v1/`; contract `BRIEF.md`)
+
+Update the boxes after each task. Each task names the user story it serves, so commit messages can cite it.
+
+## Working rules
+
+1. One issue at a time. A multi-phase issue: finish and test each phase before the next.
+2. **Kickoff first.** The first task of every phase that builds a page or a feature is a kickoff Q&A with Rey: go through every interaction, easter egg, animation, copy line and detail of that part in the prototype or hero lab, and ask him to confirm, edit or cut each one. Record the answers in the phase (under "Kickoff answers") before any code. No other task of the phase starts before that.
+3. After each phase or fix, write and run a temporary `.tsx` test script (`pnpm exec tsx …`). Never stage or commit it. Delete it when the next issue starts.
+4. Stage only. Never commit, push or deploy. Run `/ponytail:ponytail-review` on all staged files, apply the safe refinements, retest, review again.
+5. Hand over: a short summary, a one-line commit message with the US id, and an eyeball checklist (page, local URL, what to do, what to see) for every UI change.
+6. Stop and wait for Rey's approval between issues.
+7. Database: never write to it or run a migration. Schema changes go to `prisma/postgres/migrations/planned/` (one-line SQL, Cindy's format). Seed scripts, SQL files and reference docs are never staged. "Rey runs" tasks are his.
+8. Read the matching guide in `node_modules/next/dist/docs/` before writing routing, caching or transition code.
+9. Every component: check blueprint, paper and mat; 375 px and 1440 px; reduced motion; no WebGL.
+
+---
+
+## User stories
+
+| ID | As a… | I want to… | So that… |
+|---|---|---|---|
+| US-01 | visitor | see Rey's name, role and availability in the first second, with the machine drawing itself | I know whose site this is and that it is not a template |
+| US-02 | visitor | watch the machine take one featured project from idea to shipped, then settle into a title | I understand "0 → 1" without reading |
+| US-03 | visitor | drive the machine with scroll (forward and back) and pause it | I control what I look at |
+| US-04 | visitor | open any featured project from the output card or the strip | I reach real work in one click |
+| US-05 | visitor | feed the machine my own idea and get a patent sheet I can download or send to Rey | I have a reason to play, and a path to hire him |
+| US-06 | visitor | open a 3D view of the line and look around | the machine feels like a real object |
+| US-07 | curious visitor | find hidden details: gear covers, reverse, the prompt commands, the lever, the truck | the site rewards a second look |
+| US-08 | visitor | browse every project (25–50+), group by all, type or stack, light up by tech, and use a dense list | I find the work that matters to me |
+| US-09 | visitor | open a case study with the cover, five layers, the written story, links and previous / next; a minimal project still looks finished | I see how Rey works, never a dead end |
+| US-10 | visitor | read About: portrait, bio, specs, notes and skills that point to projects | I know who he is |
+| US-11 | visitor | send a work order (my idea included), or copy the email | I can hire Rey |
+| US-12 | visitor | use the footer dock: crates, manifest tickets, the title block, links, résumé | I reach links and credits on every page |
+| US-13 | visitor | switch the view between blueprint, paper and mat, and keep my choice | the site looks the way I like |
+| US-14 | visitor | open a floor-plan map of the site and move between rooms | I see the whole site at once |
+| US-15 | visitor | change pages with the belt, zoom and press, or a crossfade with reduced motion | the site feels like one machine without making me sick |
+| US-16 | keyboard or screen-reader visitor | reach every page, fact and control without a mouse and without the canvas | the site works for me too |
+| US-17 | phone visitor | use the work bay and thumb crank, the line, and every page with one thumb | I can look at his work on the go |
+| US-18 | visitor with no WebGL or reduced motion | get a complete 2D site | nothing is hidden from me |
+| US-19 | Rey | log in to a private admin panel | only I can change the site |
+| US-20 | Rey | edit profile, taglines, skills, portrait and résumé | my info stays current with no redeploy |
+| US-21 | Rey | create, edit, delete and publish projects with cover, media and case study | I can add new work myself |
+| US-22 | Rey | set the project order and pick 1–4 featured projects | the hero shows the work I choose |
+| US-23 | Rey | read and archive work orders | I never miss an inquiry, even when email fails |
+| US-24 | search or answer engine | read a sitemap, robots, llms.txt, JSON-LD and share images | Rey is easy to find |
+| US-25 | visitor on a dead link | see a 404 in the machine idiom with a way back | I am not lost |
+
+---
+
+## Phase 0 — Design and product (done)
+- [x] 0.1 Creative brief and product brief (`design/creative-brief.md`, `design/00-brief.md`)
+- [x] 0.2 Machine Prototype, rounds 1–3
+- [x] 0.3 Machine Hero Lab, rounds 1–7; variation D picked on 2026-11-19
+- [x] 0.4 ARCHITECTURE.md and this gameplan
+
+## Phase 1 — Foundations
+- [ ] 1.1 Git is set up (2026-11-19): `design/`, `AGENTS.md` and `CLAUDE.md` are in `.gitignore`; merge the Next.js ignore list into it. Scaffold Next.js 16.4.5 in the repo root next to `design/`: TypeScript, App Router, no `src/`, Tailwind v4 with `@tailwindcss/turbopack`, ESLint, pnpm, `cacheComponents: true`, the `next.config.ts` headers from Cindy (all)
+- [ ] 1.2 `globals.css`: the three token sets on `:root[data-view]`, part tokens, `@theme inline`, shared classes ported from `prototype-v1/css/site.css` and `hero-lab/css/lab.css`, the `#mat` decal layer (US-13)
+- [ ] 1.3 Fonts with `next/font/google`: Anybody (`axes: ['wdth']`), JetBrains Mono, Saira Stencil One, Geist → `--f-any --f-mono --f-stn --f-body` (all)
+- [ ] 1.4 Inline view script in `app/layout.tsx` (reads `rs-view`, sets `data-view` before paint), `suppressHydrationWarning` (US-13)
+- [ ] 1.5 `prisma/schema.prisma` from ARCHITECTURE §2, `prisma.config.ts`, `lib/db.ts` (US-19–23)
+- [ ] 1.6 Copy the Cindy files listed as "copied" in ARCHITECTURE §11; write `lib/site.ts` (US-19)
+- [ ] 1.7 `prisma/seed.ts` (not staged): profile (bio, taglines and skills from `prototype-v1/js/core.js` `RS.ME`), the 8 projects of creative brief §10.2 with type, stack, live and repo, years as null, featured 1–4 by the brief default, covers from `public/seed/*.jpg` (copied from `design/proposals/assets/`) (US-04, US-08)
+- [ ] 1.8 `lib/data.ts`: `getProfile`, `getFeatured`, `getProjects`, `getProject` with `'use cache'` and tags (US-04, US-08, US-09)
+- [ ] 1.9 `.env.example` with the Phase 1–2 keys
+- [ ] 1.10 Rey runs: new Neon database, `DATABASE_URL*` in `.env`, `pnpm exec prisma migrate dev --name init`, `pnpm exec prisma db seed`
+- [ ] 1.11 Temp test: data reads return the seed; tokens switch on `data-view` with no flash (screenshot in each view)
+
+## Phase 2 — Admin and data
+- [ ] 2.1 **Kickoff Q&A.** Ask about:
+  - the profile field list (ARCHITECTURE §9) and which fields show where on the site
+  - taglines: one per line in a textarea, or add/remove rows
+  - the 8 skill chips: fixed list in Profile, or picked from the stack bank
+  - featured: a separate dialog with 1–4 slots, as planned
+  - case sections: the six kinds, free order, optional media per section
+  - media: images only, or short mp4/webm loops too (size limit 25 MB)
+  - slug rules (follows title until edited; redirect old slugs later?)
+- [ ] 2.2 Login: `/admin/login` with optional Turnstile and the rate limit, `proxy.ts`, `(panel)/layout.tsx` with `requireAdmin()` under Suspense, nav, logout (US-19)
+- [ ] 2.3 Profile form with portrait and résumé uploads to R2 (US-20)
+- [ ] 2.4 Projects list: Live/Draft toggle, "Set order" dialog (dnd-kit, vertical, keyboard too), one transaction (US-22)
+- [ ] 2.5 Project form: all fields, stack chips with the bank, cover + alt, media list, notes, proof, case sections (US-21)
+- [ ] 2.6 Featured dialog: pick up to 4 published projects, drag to order, one transaction (US-22)
+- [ ] 2.7 Delete project: row, then R2 files; a failed remote delete is logged (US-21)
+- [ ] 2.8 `updateTag('profile' | 'projects')` in every save action; zod in every action (US-20–22)
+- [ ] 2.9 Rey runs: R2 bucket + CORS, R2 keys, `ADMIN_PASSWORD_HASH` (`pnpm exec tsx scripts/hash-password.ts`), `SESSION_SECRET`
+- [ ] 2.10 Temp test: zod schemas, slug helper, order payload; manual pass of each form with Rey's keys (no DB write by me)
+
+## Phase 3 — Site shell and plain pages
+- [ ] 3.1 **Kickoff Q&A.** Ask about:
+  - top strip: `REY SANCHEZ` brand, `ONLINE · <clock> <location>`, the "14 viewing now" pill (sample), WORK / ABOUT / CONTACT / RESUME, MAP, `VIEW: BLUEPRINT`, MENU on phones
+  - prompt strip: `rey@machine %`, placeholder `type help`, the command list (ARCHITECTURE §8), hidden on phones, the "sample: online · viewers · git" note
+  - figure captions `FIG. 1 — MACHINE FOR TURNING IDEAS INTO REALITY` … `FIG. 6 — WAREHOUSE`
+  - the loader (count, service-panel log, SKIP): drop it? (open question 11)
+  - RESUME: open the PDF in a new tab, or the small sheet first
+  - the 404: drawing and copy (for example a jam at the gate with CLEAR JAM → work)
+  - mat decals: rulers, diagonals, angle fan, the `CUTTING MAT · A1` label on home only
+  - **view change animation (new, Rey 2026-11-19):** blueprint ↔ paper ↔ mat must animate. Show 2–3 options, for example a plotter bar that sweeps across and re-inks the page, the new sheet sliding in over the old one, or the lines redrawing station by station. Agree the duration and the reduced-motion version (instant or short crossfade)
+- [ ] 3.2 `(site)/layout.tsx`: mat layer, top strip, footer slot, prompt strip, press layer, GL host; skip link; `aria-current` on nav (US-01, US-16)
+- [ ] 3.3 VIEW toggle + `view` event + the view change animation picked in 3.1 (`document.startViewTransition` snapshots the page, the SVG and the WebGL canvas, so one CSS animation covers all of them; plain swap when the API is missing or motion is reduced); live clock in the profile timezone (US-13)
+- [ ] 3.4 `lib/state.ts` (idea, order in sessionStorage) and `lib/prompt.ts` with the global commands (US-05, US-07)
+- [ ] 3.5 Plain pages from DB data, real HTML only: `/` (name, role, intro, availability, featured links), `/work` (parts-list table with type and stack filters), `/work/[slug]` (cover, facts, links, sections, prev/next; minimal project), `/about` (portrait, bio, specs, résumé), `/contact` (email + COPY, socials), 404 (US-01, US-08, US-09, US-10, US-11, US-25)
+- [ ] 3.6 Root metadata with title template; per-page titles (US-24)
+- [ ] 3.7 Temp test: every route renders with seed data, keyboard path from `/` to a project to contact, screenshots in 3 views at 375 and 1440
+
+## Phase 4 — Hero D (2D)
+- [ ] 4.1 **Kickoff Q&A.** Ask about:
+  - name block copy: `REY SANCHEZ`, `SOFTWARE ENGINEER · <location>`, "I take products from 0 → 1. Scroll, and the machine does it in front of you."
+  - draw-on (≈ 1.5 s, station by station: outlines, fills, details); the clock holds until it ends; replay on each visit or once per session
+  - the wide start, the push in, the camera that follows the sheet, the endless line (no cut back), clock rate 0.65 (≈ 26 s per project)
+  - each station: 10 hopper + feed roller, 15 x-ray with `WHO IT IS FOR / WHAT EXISTS / THE HARD PART`, 20 flywheel press, 30 plotter with halftone print and drag chain, 40 gate with probes, lamps and gauge, 50 `SHIPPED` stamp + chute, 60 tray stack
+  - small life: belt cleats, rollers, hanging tags, swinging cables, shake on impact
+  - readout `0.71 · BUILD` beside the active balloon; mini-map with camera frame
+  - output strip (`OUTPUT · FEATURED WORK` / `n OF 4 SHIPPED THIS ROUND`); the card on the tray ≈ 1 s, then above the strip with the NEXT UP bar, KEEP, ×, PAUSED WHILE YOU LOOK
+  - the settle after the first project (`T ≥ 0.93`): still camera, line at the bottom centre, name in the centre; what gives the tour back
+  - Feed It: label `FEED IT YOUR IDEA`, 80 characters, stops at BUILD `0.47 · NEEDS REY`, patent sheet beside the sheet (`PATENT PENDING · STOPPED AT 0.47`, FIG. 26, SEND IT TO REY, DOWNLOAD PNG, BACK TO THE MACHINE)
+  - E-stop and jam: C/D had no on-model E-stop ("it looks dumb there"); keep the `estop` / `jam` / `fix` commands and the banner `STOPPED. THAT WAS THE ONE BUTTON THAT SAYS DO NOT PRESS.`?
+  - gear housings at 15–50 (click opens one, hover lift, one nudge on touch), click a finished sheet to open its card, side-view drag pan
+  - bottom bar: Feed It left, `IT RUNS BY ITSELF · SCROLL TO DRIVE IT`, Pause/Play, VIEW IN 3D (border draws once after the first ship)
+  - `REVERSE` tag on scroll up; behaviour when the visitor comes back to `/` (machine where it was, or restart)
+  - reduced motion default (lab: paused at 0.56, scroll still cranks)
+- [ ] 4.2 `lib/machine/clock.ts` + `math.ts` (port of `lab.js`); temp test of `derive()` at key T values, feed/back, halt/fix (US-03)
+- [ ] 4.3 `lib/machine/line-pose.ts` (pure poses from `vc.js`); temp test: seams at T 0.999/1.001 and 3.999/4.001 match, settle target, backward scrub (US-02, US-03)
+- [ ] 4.4 `line-draw.ts` + `line.ts`: SVG once, frame, springs, resize, theme, unique ids, no CSS 3D code (US-02)
+- [ ] 4.5 `components/hero/`: sticky track, overlays as React HTML, `ui` bridge, `useSyncExternalStore` for discrete events, one rAF loop with Activity-safe cleanup (US-01, US-04, US-16)
+- [ ] 4.6 Draw-on, tour, wait at the tray, card tray → dock, settle with the name move (US-02)
+- [ ] 4.7 Feed It + patent sheet + PNG (`patent.ts`, dynamic import) + SEND IT TO REY → `/contact` with the idea in `lib/state.ts`; press stamp `IDEA FILED` if kept (US-05)
+- [ ] 4.8 Gear housings, hover and focus highlight, finished-sheet click, drag pan, REVERSE tag, Pause, prompt commands (US-03, US-07)
+- [ ] 4.9 Featured projects from the DB; N = 1–4; empty fallbacks (US-04)
+- [ ] 4.10 Checks: 3 views; 1440×900, 1280×720, 1366×768, 1100×700, 760×900; reduced motion; first-load JS under 200 KB; 60 fps; visually hidden figure description (US-16, US-18)
+
+## Phase 5 — Hero D 3D view (three.js)
+- [ ] 5.1 **Kickoff Q&A.** Ask about:
+  - VIEW IN 3D / SIDE VIEW button with the cube mark and the one-time border draw
+  - the look: solid stations, floor grid, shadows, fog at both ends, light on the active station, sheet as the brightest thing, camera drift and lean toward the active station
+  - the zoom framing (about 1.5–2.5 stations in view), and whether the camera follows the sheet
+  - controls: drag orbit (stays where left), − / + zoom steps, RESET VIEW, arrow keys
+  - the name stays top left in 3D (no settle); the readout and card still sit on their stations
+  - what the mat and paper views look like in 3D
+  - the transition between side view and 3D (≈ 0.9 s)
+- [ ] 5.2 `lib/gl/kit.ts`: one canvas, `ensure()` with dynamic `import('three')` after first paint, WebGL check, token materials, DPR ≤ 2, mount/release (US-06, US-18)
+- [ ] 5.3 `lib/machine/line3d.ts`: extruded station profiles, merged meshes, edges, flat tones, contact shadows, floor, end fades, three copies; same poses as 2D (US-06)
+- [ ] 5.4 View change animation, orbit, zoom steps, RESET VIEW, arrow keys, active-station light; no drift with reduced motion (US-06)
+- [ ] 5.5 Temp test: three.js is absent from the first-load chunks; headless screenshots at T 0.2, 0.55, 0.915, 1.05 in 3 views
+- [ ] 5.6 **Real-Chrome session with Rey** on his Mac: Rey opens `http://localhost:3000/` in normal Chrome, presses VIEW IN 3D, drags for 30 s, zooms, switches views, resizes. Pass = no flicker, no flash, no stutter; Performance panel shows steady 60 fps. Fix and repeat until Rey signs off. If it still fails after two rounds, Rey decides: ship without VIEW IN 3D, or keep working (US-06)
+- [ ] 5.7 Safari and Firefox pass; the button hides with no WebGL (US-18)
+
+## Phase 6 — Work (warehouse)
+- [ ] 6.1 **Kickoff Q&A.** Ask about:
+  - heading: `FIG. 6 — WAREHOUSE. ONE BAY FOR EACH PRODUCT.`, `ALL WORK`, `8 SHIPPED · 1 BAY FOR YOU`
+  - the rack with 25–50 projects: are all bays large, or the first rows large and the rest small? The `17 OPEN BAYS` row: keep, or drop once there are many projects?
+  - the YOUR PROJECT bay (dashed, spot colour) and the fed idea in it (`FILED · NEEDS REY`, SEND IT TO REY)
+  - rotary switch `GROUP SHELVES BY` ALL · TYPE · STACK (dial + three buttons), stencil plates with counts, divider posts
+  - `LIGHT UP BY TECH`: the 8 skill chips, match rule (exact, then contains), lamps on matches, crane to the first lit bay
+  - stacker crane: rail first, then mast; part to the inspection table
+  - inspection table: cover, number, name, line, type, tech, live link, OPEN PROJECT, VISIT ↗
+  - RACK / PARTS LIST toggle, sort by header, `1.00 SHIPPED` / `0.00 OPEN` state column
+  - maintenance lever `PULL: EXPERIMENTS SHELF`: show real `experiment` projects instead of three placeholders?
+  - prompt `ls`, `lever`
+- [ ] 6.2 Rack layout as a pure function of the project list and the grouping; temp test with 8, 25 and 50 items (US-08)
+- [ ] 6.3 Rack, bays, crane, rotary switch, tech chips, inspection table (client island) (US-08)
+- [ ] 6.4 Parts list in server HTML (the keyboard and screen-reader path), sort, filters (US-08, US-16)
+- [ ] 6.5 Lever + experiments shelf; YOUR PROJECT bay with the idea (US-07, US-05)
+- [ ] 6.6 OPEN PROJECT with the zoom morph name on the table cover (US-09)
+- [ ] 6.7 Checks: 3 views, 375/1440, reduced motion (no crane travel), no JS (parts list only)
+
+## Phase 7 — Case study
+- [ ] 7.1 **Kickoff Q&A.** Ask about:
+  - `FIG. 3 — <NAME>`, name, one line; stage height `min(64vh, 620px)`
+  - the halftone print sweep once on enter (≈ 0.9 s)
+  - PULL APART / PUT BACK and the drag on the object; five layers `10 IDEA · 20 DESIGN · 30 BUILD · 40 TEST · 50 SHIP`; hover grow + spot outline; layer labels as buttons
+  - panel content: IDEA = summary; DESIGN = small wireframe + design note; BUILD = architecture boxes from the stack ("Sketch from the stack list") or a custom diagram per project; TEST = test note; SHIP = link, type, year
+  - empty fields: hide the layer content, or show `Placeholder …` text?
+  - parts list (stack) in the right column under the panel; proof lines; media gallery and loops
+  - written sections column (max ≈ 68 characters); ← ALL WORK; PREVIOUS / NEXT with the belt
+- [ ] 7.2 Static cover `<img>` in the `data-hero` box (LCP and fallback), the zoom morph target (US-09, US-15)
+- [ ] 7.3 3D layers on the shared canvas (lazy), print sweep, raycast hover and click (US-09)
+- [ ] 7.4 Panels, parts list, sections, proof, media, prev/next; minimal project view (US-09)
+- [ ] 7.5 No WebGL: cover image + a row of five layer buttons (US-18)
+- [ ] 7.6 Checks: 3 views, 375/1440, reduced motion, a 2-section and a 6-section project, a minimal project
+
+## Phase 8 — About
+- [ ] 8.1 **Kickoff Q&A.** Ask about:
+  - `FIG. 2 — THE OPERATOR, EXPLODED VIEW`, `OPERATOR'S MANUAL · MODEL RS`
+  - the portrait taken apart by scroll (sticky, 4 strips, `EXPLODE n%`); which portrait image
+  - peel-back strips (hinge, curl, ≈ 0.5 s) with notes IDEAS, DESIGN, CODE, INTERESTS built from the taglines
+  - bio: the longest one only
+  - specs table: name, role, location, education, availability, `INPUT: IDEAS`, `OUTPUT: SHIPPED PRODUCTS`
+  - warning labels rotating the taglines every 3 s (click = next)
+  - gauges: swing on reveal, then a random wiggle every 3–8 s; click lists the projects with that skill (`No project tagged yet.`)
+  - TROUBLESHOOTING rows ("Site looks like all the other sites", "Each edit needs a developer", "Operator does not answer · It is night in Atlanta · Wait 1 or 2 days (sample)", "you have an idea → send a work order")
+  - résumé link placement
+- [ ] 8.2 Portrait (fitbox), scroll separation, peel notes with `aria-expanded` (US-10)
+- [ ] 8.3 Specs, warnings, troubleshooting, résumé from Profile (US-10, US-20)
+- [ ] 8.4 Gauges from the skill counts → project links (US-10, US-08)
+- [ ] 8.5 Checks: 3 views, 375/1440, reduced motion (`e` = 1, needles still)
+
+## Phase 9 — Contact
+- [ ] 9.1 **Kickoff Q&A.** Ask about:
+  - `FIG. 4 — WORK ORDER`; email + COPY in every state; GitHub, LinkedIn (and X, Instagram?)
+  - fields and job types `NEW BUILD · FIX OR IMPROVE · DESIGN + BUILD · JUST A QUESTION`; the 0.00 → 1.00 number as fields become valid; error copy ("Write your email, so Rey can reply.", "This email does not look right. Example: you@company.com", "Pick one job type.", "NOT YET. FIX THE LINES MARKED BELOW THE FIELDS.")
+  - `IDEA ON FILE:` + REMOVE
+  - the send (≈ 6 s): roll up, roll into the capsule, tube to the OPERATOR'S BOOTH, lamp, `DELIVERED`, press `ORDER RECEIVED` over the page, punch ticket
+  - the ticket: `WO-0000` number, holes from the message letters, job-type phrases ("FROM ZERO TO ONE. THE PRESS IS WARM." …), reply time, NEW ORDER, `LAST ORDER:` line
+  - the ONLINE lamp near the tube (sample) and "ATLANTA, GA" on it
+  - the failure state copy and look
+  - Turnstile: visible widget or managed (invisible)
+- [ ] 9.2 `lib/actions/contact.ts` adapted; temp test of the zod schema and the honeypot / time-trap paths (US-11)
+- [ ] 9.3 `components/fx/press.tsx` (port of `fx.press`) (US-15)
+- [ ] 9.4 Work order form, live validity number, idea line (US-11, US-05)
+- [ ] 9.5 Roll, capsule, tube, press, punch ticket; the ticket waits for the action result; failure path (US-11)
+- [ ] 9.6 Admin inbox: New / Read / Archived, WO number, idea, email-not-sent flag (US-23)
+- [ ] 9.7 Rey runs: EmailJS service + template + keys, Turnstile widget keys
+- [ ] 9.8 Checks: 3 views, 375/1440, reduced motion (straight to the ticket), keyboard and screen reader (status messages)
+
+## Phase 10 — Footer (loading dock)
+- [ ] 10.1 **Kickoff Q&A.** Ask about:
+  - `FIG. 5 — LOADING DOCK`, the belt from the top left, solid background
+  - 4 project crates + the `YOURS?` crate ("Yours? Empty crate. Open the work order." / the idea text)
+  - crate → into the truck (`CAPACITY 25 · LOADED nn`), then its manifest ticket falls to a peek, then the next crate rolls down the conveyor (queue = all published projects)
+  - tickets bunch up at the bottom (max 8, ±4° each), hover lift, open in the middle, TEAR OFF / click off / Esc tears it; tickets slide away on a page change
+  - the truck: click drives off, the next drives in (`TRUCK nn AT THE DOCK`, sample)
+  - title block cells: TITLE, DRAWN BY, `CHECKED BY ________` → contact, SHEET = current page, SCALE, DATE, links, REVISIONS (sample or real git), START-UP REPLAY
+- [ ] 10.2 Dock, crates, truck, conveyor queue from `getProjects()` (US-12)
+- [ ] 10.3 Manifest tickets (fixed layer, focus return to the crate) (US-12, US-16)
+- [ ] 10.4 Title block with links, résumé, SHEET from the pathname, REPLAY (US-12, US-07)
+- [ ] 10.5 Checks: 3 views, 375/1440 (one column), reduced motion (no travel, fall or tear)
+
+## Phase 11 — Map and page transitions
+- [ ] 11.1 **Kickoff Q&A.** Ask about:
+  - belt (≈ 450 ms, page out left, belt dashes, page in right) on which links
+  - zoom (≈ 480 ms cover morph) from which covers (card, inspection table, footer manifest, strip)
+  - press: where else, if anywhere
+  - reduced motion: 200 ms crossfade
+  - map rooms: HOME machine hall (HOPPER · X-RAY · PRESS · ARM · GATE · TRAY), WORK warehouse, ABOUT operator's booth, CONTACT intake, FOOTER loading dock, RESUME records; one lamp per room + legend `LIGHT ON = YOU ARE HERE, OR THE ROOM YOU POINT AT`
+  - preview panel (name, line, small drawing, GO →), touch: first tap previews, second goes; zoom into the room (≈ 500 ms) then move
+  - `map` / `plant` commands
+- [ ] 11.2 Belt: `transitionTypes`, `<ViewTransition>` in each `page.tsx`, anchored top strip and prompt, CSS (US-15)
+- [ ] 11.3 Zoom: shared `cover-<slug>` names, one per page (US-15)
+- [ ] 11.4 Map dialog: rooms as buttons, lamps, preview, zoom, focus return, Esc (US-14, US-16)
+- [ ] 11.5 Checks: Chrome, Safari, Firefox; back/forward has no animation; reduced motion
+
+## Phase 12 — Phone pass
+- [ ] 12.1 **Kickoff Q&A.** Ask about:
+  - phone home: work bay + thumb crank (`mobile.js`) instead of hero D, or D's small mode
+  - crank wheel ≈ 60 % width, ◀ ▶ = 1/8 turn, reverse undoes the build
+  - station chips `10 15 20 30 40 50`: a tap opens the tool sheet for 2.5 s
+  - OPEN PROJECT when shipped; Feed It on the phone or not
+  - phone work = "the line": wireframe below the line, built above it, `clip-path` by scroll
+  - top strip MENU sheet; no prompt strip; 44 px targets
+- [ ] 12.2 `lib/machine/bay.ts` + phone stage in `<Hero>` with the shared clock (US-17)
+- [ ] 12.3 The line on `/work` (US-17)
+- [ ] 12.4 One-column pass of case, about, contact, footer, map; menu sheet (US-17)
+- [ ] 12.5 Checks at 375 and 390 px in 3 views; real iPhone in Safari
+
+## Phase 13 — Fallbacks, accessibility, performance audit
+- [ ] 13.1 No-WebGL pass on every page (`?dbg=nogl` in dev and a browser with WebGL off) (US-18)
+- [ ] 13.2 Reduced-motion pass on every page (US-18)
+- [ ] 13.3 Keyboard pass and VoiceOver pass: all copy in HTML, focus order, visible focus, dialogs, live regions (US-16)
+- [ ] 13.4 axe clean on each public page, phone and desktop, and on the admin pages (US-16)
+- [ ] 13.5 Safari, Firefox, Chrome at 375 and 1440 in 3 views; real iPad for the sticky hero (US-03)
+- [ ] 13.6 Lighthouse mobile on `/`, `/work`, one `/work/[slug]`: LCP < 2.0 s, CLS < 0.05, first-load JS < 200 KB; 60 fps check in the Performance panel (all)
+- [ ] 13.7 `/impeccable audit` on the production build; fix the findings Rey approves (all)
+
+## Phase 14 — Launch
+- [ ] 14.1 Metadata per page, share images (project covers; a hero screenshot for `/`), `sitemap.ts`, `robots.ts`, `llms.txt`, JSON-LD (US-24)
+- [ ] 14.2 Real content: years, types, roles, case text, résumé, portrait, featured pick; replace seed covers with R2 uploads; delete `public/seed/` (all)
+- [ ] 14.3 Rey runs: Vercel project, env vars (incl. `ADMIN_PASSWORD_HASH`, `SESSION_SECRET`), Neon integration, R2 custom domain, EmailJS template, Turnstile domain
+- [ ] 14.4 Rey runs: DNS for reysanchez.dev to Vercel; check v1 links
+- [ ] 14.5 Lighthouse and the full flow checks on production: add a project in admin and see it with no deploy; filter by stack; send a work order; keyboard path from home to a project to contact (all)
+
+---
+
+## Blocked on Rey
+- Kickoff answers before each phase (2–12).
+- Availability line, phone number public or not.
+- Years, type, role and company for each project; VRNL in or out; the featured four and their order.
+- Case-study text for the first projects (problem, approach, a real bug or trade-off, result).
+- Résumé PDF and the portrait to use.
+- Env values that differ from Cindy's (same accounts, new database, bucket, EmailJS template, Turnstile widget, Vercel project); domain DNS.
+- The real-Chrome 3D session (5.6).
+- Sample numbers and git telemetry: make real or cut. The AI feature: in scope or later.

@@ -8,6 +8,8 @@ import { getView } from "@/lib/view";
 // React renders these nodes; this writes only their transform, opacity and text, and only when a value changed.
 
 type Box = [number, number, number, number];
+// VIEW IN 3D draws its border once per page load, when the first project ships
+let v3Drawn = false;
 
 export function createChrome(root: HTMLElement, clock: Clock, o: { P: MachineProject[]; text: MachineText; reduce: () => boolean; dbg: Dbg }) {
   const { P, text: tx, dbg } = o;
@@ -325,6 +327,13 @@ export function createChrome(root: HTMLElement, clock: Clock, o: { P: MachinePro
     card(dt);
     pat(dt);
     who();
+    if (!v3Drawn && st.T >= 0.91) {
+      const b = root.querySelector(".hx-ctl .v3");
+      if (b) {
+        v3Drawn = true;
+        b.classList.add("drawn");
+      }
+    }
     const r = el.read;
     const po = el.pat.hidden && !clock.snapshot().modal ? "" : "0";
     if (r.style.opacity !== po) r.style.opacity = po;

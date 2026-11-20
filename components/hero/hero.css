@@ -94,7 +94,7 @@
 .vc-view{position:absolute;left:0;right:0;overflow:hidden}
 .vc-lay{position:absolute;left:0;right:0}
 /* settled: the neighbour copies fade out at both ends; the line is masked, the page behind it is not touched */
-.vc-view.vc-fade{-webkit-mask-image:linear-gradient(90deg,rgb(0 0 0/var(--vcm,0)),#000 6%,#000 94%,rgb(0 0 0/var(--vcm,0)));mask-image:linear-gradient(90deg,rgb(0 0 0/var(--vcm,0)),#000 6%,#000 94%,rgb(0 0 0/var(--vcm,0)))}
+.vc-view.vc-fade,.vc-3d.vc-fade{-webkit-mask-image:linear-gradient(90deg,rgb(0 0 0/var(--vcm,0)),#000 6%,#000 94%,rgb(0 0 0/var(--vcm,0)));mask-image:linear-gradient(90deg,rgb(0 0 0/var(--vcm,0)),#000 6%,#000 94%,rgb(0 0 0/var(--vcm,0)))}
 .vc-svg *{vector-effect:non-scaling-stroke}
 .vc-o{fill:var(--p-fill);stroke:var(--p-ink);stroke-width:2px;stroke-linejoin:round}
 .vc-r{fill:var(--p-bg2);stroke:var(--p-ink);stroke-width:1.5px;stroke-linejoin:round}
@@ -191,3 +191,12 @@
 .vc-dsc{fill:var(--dim);font:600 10px var(--f-mono);letter-spacing:.06em}
 .vc-dbar{fill:var(--ink);fill-rule:evenodd;stroke:var(--ink);stroke-width:1}
 .vc-door.vc-ho,.vc-ho .vc-paper{stroke:var(--p-spot);stroke-width:3px}
+/* 3D view: the shared canvas sits between the side view and the callouts; the button draws its border once (a plotter pass) */
+.vc-3d{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
+/* both ends of the line go into the distance: a fog in the sheet colour over the 3D view */
+.vc-fog{position:absolute;inset:0;opacity:0;pointer-events:none;background:linear-gradient(90deg,var(--bg),transparent 11%,transparent 83%,var(--bg)),linear-gradient(var(--bg),transparent 8%,transparent 91%,var(--bg))}
+.hx-ctl .v3{position:relative}
+.hx-ctl .v3 svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linejoin:round}
+.hx-ctl .v3.drawn::after{content:"";position:absolute;inset:-6px;border:2px solid var(--spot);pointer-events:none;opacity:0;animation:v3d 2.2s ease-out 1}
+@keyframes v3d{0%{opacity:1;clip-path:inset(0 100% 0 0)}45%{opacity:1;clip-path:inset(0)}75%{opacity:1}100%{opacity:0;clip-path:inset(0)}}
+@media (prefers-reduced-motion:reduce){.hx-ctl .v3.drawn::after{animation:none}}

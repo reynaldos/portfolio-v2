@@ -290,10 +290,9 @@ React re-renders only on discrete events through `useSyncExternalStore(clock.sub
 ### The 3D view (rebuild)
 
 - Pressing VIEW IN 3D calls `kit.ensure()` (dynamic `import('three')`, WebGL check) and `import('./line3d')`. The button is hidden when WebGL is not available.
-- Geometry comes from the same world units as the 2D line: each station's `BOX` profile (`vc.js` line 19) is extruded to its depth (`DS`, `DBL`); the belt, frame and floor are boxes; three copies of the machine one `PER` apart. Station meshes are merged per station (`BufferGeometryUtils` from `three/examples/jsm`, no new package). Target under 300 draw calls.
-- Look: flat tones from the part tokens, outline edges, soft contact-shadow planes (no shadow maps), floor grid, fade at both ends, light on the active station. Methods from hero A (`va.js`: flat-tone shader, depth-weighted lines, contact shadows).
+- The look is the lab D 3D view (the side-view art turned in space), not a new model. The middle and back layers of the live SVG are rasterised once into tiles (again on a view change or a halt); each moving part is its own textured plane, taken from the SVG by `data-k`, driven by the same poses; thickness is a shader version of the lab's drop-shadow chain; box faces, floor and wall grids, a light pool and fog as in the lab. The camera copies the lab's CSS 3D (perspective 1250 px about the floor line), so at z = 0 it matches the 2D drawing. Under 100 draw calls.
 - Sheet, tools and camera lean use the same `line-pose.ts` values as the 2D view. The sheet uses a canvas texture with the cover.
-- Controls: drag orbits (limits as `vc.js` `OBY`), − / + zoom steps, RESET VIEW, arrow keys. DPR at most 2. It renders only while the 3D view shows. three.js changed since r128 (colour management, light units, `BufferGeometryUtils` names): retune lights, do not copy r128 numbers.
+- Controls (kickoff 5.1): drag orbits (limits as `vc.js` `OBY`) and eases back ≈ 2.5 s after release; no zoom steps, RESET VIEW or keys. Raycast for sheet click, gear covers and hover outline. DPR at most 2. It renders only while the 3D view shows. three.js changed since r128 (colour management, light units, `BufferGeometryUtils` names): retune lights, do not copy r128 numbers.
 - Test in a real Chrome window with Rey (GAMEPLAN 5.6). Headless Chrome did not show the old flicker, so a headless pass proves nothing here.
 
 ### The shared WebGL canvas (`lib/gl/kit.ts`)
@@ -353,10 +352,10 @@ Every easter egg, interaction and small live detail is listed here. Small detail
 | Sound (opt-in) | site | later | idea |
 | 404 drawing and copy | site | 3.1 | edited: board D "lost on the floor plan" (round-12 canvas, row 11), `whereami` on the 404 |
 | Mat decals (rulers, angle lines, protractor, `CUTTING MAT · A1`) | site | 3.1 | edited (2026-11-19, Rey's reference mat): prototype colours kept (board `#14382E`, lines `--grid2`, labels `--dim`); ruler band on the top and left only; 15–75° lines and a 10 cm protractor from the bottom-left corner; 45° pair into the bottom-right corner with a 5 cm arc; arc + angle at each crossing; paper-size corner marks A3–A7 (hidden on phones); label stays home only |
-| Hero: draw-on, tour, settle, card (KEEP, ×, NEXT UP), REVERSE tag, Pause, gear covers, finished-sheet click, drag pan, VIEW IN 3D nudge | hero | 4.1 | confirmed + `replay` command; rate 0.75; return to `/` keeps the machine where it was; all machine text editable (JSON + admin, 4.9b) |
+| Hero: draw-on, tour, settle, card (KEEP, ×, NEXT UP), REVERSE tag, Pause, gear covers, finished-sheet click, drag pan, VIEW IN 3D nudge | hero | 4.1, 5.8 | confirmed + `replay` command; Space toggles Pause (5.8); 3D keeps the settled title (5.8); rate 0.75; return to `/` keeps the machine where it was; all machine text editable (JSON + admin, 4.9b) |
 | Feed It → patent sheet (PNG, SEND IT TO REY), the idea following the visitor | hero, work, contact, footer | 4.1 | edited: 140 chars; sheet beside the machine ≈ 1 s → centred modal; SEND morphs into the contact form (9.4b); `IDEA FILED` stamp cut; PNG content reviewed later |
 | E-stop / jam banner | hero | 4.1 | edited: commands only (`estop jam fix`), no button |
-| 3D view controls (orbit, zoom steps, RESET VIEW, keys) | hero | 5.1 | to check |
+| 3D view controls (orbit, zoom steps, RESET VIEW, keys) | hero | 5.1 | edited: drag orbit only, eases back ≈ 2.5 s after release; zoom steps, RESET VIEW, keys cut. In 3D: sheet click, gear covers, Feed It, hover outline. Swing transition ≈ 0.9 s. One-finger orbit on touch > 720 px |
 | Work: rack, crane, rotary switch, LIGHT UP BY TECH chips, inspection table, RACK / PARTS LIST, sort, YOUR PROJECT bay, maintenance lever + experiments shelf | work | 6.1 | to check |
 | Case study: print sweep, PULL APART / PUT BACK, drag, layer hover and click, panels, parts list, PREVIOUS / NEXT | case | 7.1 | to check |
 | About: scroll explode of the portrait, peel-back notes, rotating warning labels, gauges (swing, wiggle, click → projects), troubleshooting rows | about | 8.1 | to check |

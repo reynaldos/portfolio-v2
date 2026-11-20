@@ -1,7 +1,8 @@
 import { STEPS, type St } from "./clock";
 import { buildScene, miniMap, stack } from "./line-draw";
-import { ARM, ARML, CHH, CHR, CHV, GH, GTX, IRA, LINE_MID, LINE_W, NTG, PER, PIV, RRA, SLOT, STX, STY, SW, WB, WT, XB0, XT, armAngle, camBase, camT, carrierArm, carrierS, chainPath, crank, gearAngle, introWide, lampOn, LAMP_AT, loopPose, LT, needle, plotter, pressTh, probe, pusher, pusherStop, settleTarget, sheetPose, tagX, trayCardX, trayCount, xray } from "./line-pose";
+import { ARM, ARML, CHH, CHR, CHV, GH, GTX, IRA, LINE_MID, LINE_W, NTG, PER, PIV, PSP, RRA, SLOT, STX, STY, SW, TILT, WB, WT, XB0, XT, YAW, armAngle, camBase, camT, carrierArm, carrierS, chainPath, crank, frame3, gearAngle, introWide, lampOn, LAMP_AT, loopPose, LT, needle, plotter, pressTh, probe, pusher, pusherStop, settleTarget, sheetPose, tagX, trayCardX, trayCount, xray } from "./line-pose";
 import { clamp, ez, lerp, mv, R2D, sg, TAU } from "./math";
+import type { Line3d } from "./line3d";
 import { fill, type MachineText } from "./text";
 
 // The 2D line of hero D: a side elevation of an endless machine. Built once, then frame(st, dt) writes only what moved.
@@ -39,7 +40,14 @@ export function mountLine(host: HTMLElement, opt: { P: MachineProject[]; text: M
   const { P, text: tx, ui, dbg } = opt;
   const N = P.length;
   const uid = `vd${++seq}`;
-  const view3d = false; // the 3D view joins in Phase 5
+  // the 3D view: zOn = wanted, zp = the swing from the side view (0) to 3D (1); g3 joins once three.js has loaded
+  let g3: Line3d | null = null;
+  let zOn = false;
+  let zp = 0;
+  let zt = 0;
+  // the 3D orbit (degrees on top of the default angle); it eases back 2.5 s after a drag
+  const OB3 = { y: dbg.orb != null ? +dbg.orb || 0 : 0, p: dbg.orbp != null ? +dbg.orbp || 0 : 0, t: 0, hold: dbg.orb != null || dbg.orbp != null };
+  let ptr: number[] | null = null;
   const mk = (cl: string) => {
     const n = document.createElementNS(NS, "svg");
     n.setAttribute("class", `vc-svg ${cl}`);
@@ -167,8 +175,9 @@ export function mountLine(host: HTMLElement, opt: { P: MachineProject[]; text: M
     b.addEventListener("pointerleave", off);
     b.addEventListener("focus", on);
     b.addEventListener("blur", off);
-    b.addEventListener("click", () => {
-      if (mvd > 6) return;
+    b.addEventListener("click", (e) => {
+      // a click at the end of a drag is not a click; a key press always is
+      if (mvd > 6 && e.detail) return;
       const tk = b.dataset.t ?? "";
       if (tk.startsWith("cv")) {
         const jn = (((+tk.slice(2) % 8) + 8) % 8) as number;
@@ -232,18 +241,25 @@ export function mountLine(host: HTMLElement, opt: { P: MachineProject[]; text: M
     OB.id = e.pointerId;
   };
   const onMove = (e: PointerEvent) => {
+    const hr = host.getBoundingClientRect();
+    ptr = [e.clientX - hr.left, e.clientY - hr.top];
     if (!OB.on) return;
     const dx = e.clientX - OB.x;
     mvd += Math.abs(dx) + Math.abs(e.clientY - OB.y);
     // capture only once it is a drag, so a plain click still reaches the part under it
-    if (!OB.cap && mvd > 6 && !L.settled) {
+    if (!OB.cap && mvd > 6 && (!L.settled || zOn)) {
       OB.cap = true;
       host.classList.add("vc-drag");
       try {
         host.setPointerCapture(OB.id);
       } catch {}
     }
-    if (OB.cap) {
+    if (OB.cap && zOn) {
+      OB3.y = clamp(OB3.y + dx * 0.1, -20, 14);
+      OB3.p = clamp(OB3.p + (e.clientY - OB.y) * 0.08, -12, 16);
+      OB3.t = 2.5;
+      OB3.hold = false;
+    } else if (OB.cap) {
       PN.x = clamp(PN.x - dx / (L.se || 1), -600, 600);
       PN.t = 2.5;
       PN.hold = false;
@@ -251,6 +267,7 @@ export function mountLine(host: HTMLElement, opt: { P: MachineProject[]; text: M
     OB.x = e.clientX;
     OB.y = e.clientY;
   };
+  const onLeave = () => (ptr = null);
   const onUp = () => {
     if (!OB.on) return;
     OB.on = false;
@@ -260,6 +277,7 @@ export function mountLine(host: HTMLElement, opt: { P: MachineProject[]; text: M
   host.addEventListener("pointermove", onMove);
   host.addEventListener("pointerup", onUp);
   host.addEventListener("pointercancel", onUp);
+  host.addEventListener("pointerleave", onLeave);
   P.forEach((q, j) => (q.cover ? A(E[`ti${j}`], "href", q.cover) : RA(E[`ti${j}`], "href")));
   for (let j = N; j < 4; j++) RA(E[`ti${j}`], "href");
 
@@ -317,10 +335,10 @@ export function mountLine(host: HTMLElement, opt: { P: MachineProject[]; text: M
   };
   // L: layout and the last written values
   const L = {
-    s: 1, ax: 0, oy: 0, W: 0, sw: 1, oyW: 0, ss: 1, oyS: 0, whoY: 0, se: 1, settled: false,
+    s: 1, ax: 0, oy: 0, W: 0, H: 0, sw: 1, oyW: 0, ss: 1, oyS: 0, whoY: 0, se: 1, settled: false,
     V: null as null | { x: number; y: number; w: number; h: number },
     M: null as null | { x: number; y: number; w: number; h: number },
-    idea: null as string | null, wasI: false, fs: "", fo: "", tl: ["", "", "", ""],
+    idea: null as string | null, wasI: false, fs: "", fo: "", tl: ["", "", "", ""], zv: "",
   };
   // a return visit opens settled when the clock is past the first project
   let SET = -1;
@@ -395,6 +413,7 @@ export function mountLine(host: HTMLElement, opt: { P: MachineProject[]; text: M
     L.oy = V.y + top + Math.max(0, (V.h - top - (WB - WT) * s) / 2) - WT * s;
     L.ax = V.x + V.w * (small ? 0.5 : 0.44);
     L.W = w;
+    L.H = h;
     // the wide side view of the first visit: all seven stations, from the belt start to the tray
     L.sw = Math.min((V.w * 0.94) / LINE_W, (V.h - 46) / (WB - WT));
     L.oyW = V.y + 46 + Math.max(0, (V.h - 46 - (WB - WT) * L.sw) / 2) - WT * L.sw;
@@ -640,13 +659,17 @@ export function mountLine(host: HTMLElement, opt: { P: MachineProject[]; text: M
       pBv = bv;
     }
     // 40 gate: probes, lamps, gauge
+    const prb = [0, 0, 0];
+    const lmp = [false, false, false];
     for (let i = 0; i < 3; i++) {
-      TF(E[`P${i}`], `translate(0,${sp(SP[`p${i}`], probe(f, i), dt).toFixed(2)})`);
+      prb[i] = sp(SP[`p${i}`], probe(f, i), dt);
+      TF(E[`P${i}`], `translate(0,${prb[i].toFixed(2)})`);
       const fl = run && f - LAMP_AT[i] < 0.0035;
-      E[`L${i}`].classList.toggle("on", lampOn(f, i) && !(fl && Math.floor(life * 24) % 2));
+      lmp[i] = lampOn(f, i) && !(fl && Math.floor(life * 24) % 2);
+      E[`L${i}`].classList.toggle("on", lmp[i]);
     }
-    const nt = needle(f) + (run ? 1.6 * Math.sin(life * 9) * Math.sin(life * 2.3) : 0);
-    TF(E.gN, `rotate(${sp(SP.nd, nt, dt).toFixed(1)})`);
+    const nt = sp(SP.nd, needle(f) + (run ? 1.6 * Math.sin(life * 9) * Math.sin(life * 2.3) : 0), dt);
+    TF(E.gN, `rotate(${nt.toFixed(1)})`);
     // 50 ship: stamp arm, hanging head, pusher
     const av = sp(SP.arm, armAngle(f), dt);
     const aw = dt ? (av - prevArm) / dt : 0;
@@ -654,7 +677,8 @@ export function mountLine(host: HTMLElement, opt: { P: MachineProject[]; text: M
     TF(E.arm, `rotate(${av.toFixed(2)})`);
     const ar = av / R2D;
     const hsw = sp(SP.hs, clamp(-aw * 0.05, -9, 9), dt);
-    TF(E.armH, `translate(${(PIV[0] + ARML * Math.cos(ar)).toFixed(1)},${(PIV[1] + ARML * Math.sin(ar)).toFixed(1)}) rotate(${hsw.toFixed(2)})`);
+    const armH: [number, number, number] = [PIV[0] + ARML * Math.cos(ar), PIV[1] + ARML * Math.sin(ar), hsw];
+    TF(E.armH, `translate(${armH[0].toFixed(1)},${armH[1].toFixed(1)}) rotate(${hsw.toFixed(2)})`);
     SP.pad.hi = pusherStop(f, Ps.x);
     const pv = sp(SP.pad, pusher(f, Ps.x), dt);
     TF(E.pP, `translate(${pv.toFixed(1)},0)`);
@@ -698,7 +722,7 @@ export function mountLine(host: HTMLElement, opt: { P: MachineProject[]; text: M
     let sv = 0;
     let iw = 0;
     if (opt.settle) {
-      const stg = settleTarget(st.T, idea, view3d);
+      const stg = settleTarget(st.T, idea);
       if (SET < 0) SET = intro ? 0 : stg;
       SET = dbg.settle != null ? clamp(+dbg.settle, 0, 1) : rd ? stg : clamp(SET + ((stg ? dt : -dt) / 1.2), 0, 1);
       sv = mv(SET);
@@ -720,19 +744,53 @@ export function mountLine(host: HTMLElement, opt: { P: MachineProject[]; text: M
       camC = lerp(camC, LINE_MID, sv);
     }
     L.settled = sv > 0.5;
-    const se = s;
-    let axe = ax;
-    const oye = oy;
+    // the swing between the side view and 3D (none while it draws; instant with reduced motion)
+    if (!g3) zp = 0;
+    else if (dbg.zoom != null) zp = clamp(+dbg.zoom, 0, 1);
+    else zp = drawing ? 0 : rd ? +zOn : clamp(zp + (zOn ? dt : -dt) / 0.9, 0, 1);
+    const z = mv(zp);
+    // the swing blends the framing toward the 3D view (the side view fades out as it goes), so the two pictures stay one
+    // settled, the 3D view keeps the title framing (the same size and place as the side view), only turned
+    const f3 = frame3(L.W, L.V.y, L.V.h);
+    const z3 = z * (1 - sv);
+    const se = z3 > 0 ? s * Math.pow(f3.se / s, z3) : s;
+    let axe = lerp(ax, L.W / 2, z);
+    const oye = lerp(oy, f3.oye, z3);
     // side view drag: eases back 2.5 s after release; off when settled
     if (!OB.on && !PN.hold) {
       if (PN.t > 0) PN.t -= dt;
       else PN.x -= PN.x * (rd ? 1 : Math.min(1, dt * 2.5));
     }
-    const cam = camC + PN.x * (1 - iw) * (1 - sv);
+    const cam = camC + PN.x * (1 - iw) * (1 - sv) * (1 - z);
     L.se = se;
     // a fed idea at the plotter: the patent sheet stands at its right, so the sheet and the head stand left
     const ihv = sp(SP.ih, isI && f > 0.45 ? 1 : 0, dt);
     if (ihv > 0.001) axe += ihv * (Math.min(L.W * 0.5, L.W - 420 - (SW * se) / 2) - (axe + (Ps.x - cam) * se));
+    // the camera is handed over every frame (its rasters follow the framing); one more call at z = 0 hides the canvas
+    if (g3) {
+      if (z > 0 && !rd && !st.halt) zt += dt;
+      if (!OB.on && !OB3.hold) {
+        if (OB3.t > 0) OB3.t -= dt;
+        else {
+          const e = rd ? 1 : Math.min(1, dt * 3);
+          OB3.y -= OB3.y * e;
+          OB3.p -= OB3.p * e;
+        }
+      }
+      // a slow drift, and a lean into the way the camera travels
+      const lean3 = rd ? 0 : clamp(SP.cam.v * 0.004, -5, 5) * (1 - sv);
+      // settled: a lower tilt and a weaker perspective, so the whole machine stays in its band at the bottom
+      const yaw = -(YAW + OB3.y + lean3 + (rd ? 0 : 1.8 * Math.sin(zt * 0.19)));
+      const pitch = TILT * (1 - 0.6 * sv) + OB3.p + (rd ? 0 : 0.9 * Math.sin(zt * 0.13));
+      g3.view({ W: L.W, H: L.H, axe, oye, se, se3: lerp(f3.se, L.ss, sv), cam, z, yaw, pitch, psp: PSP * (1 + sv) });
+    }
+    // the side view fades out at the start of the swing
+    const zv = z >= 1 ? "h" : (1 - sg(z, 0, 0.3)).toFixed(3);
+    if (zv !== L.zv) {
+      L.zv = zv;
+      view.style.opacity = zv === "h" ? "0" : zv;
+      view.style.visibility = zv === "h" ? "hidden" : "";
+    }
     const scs = se.toFixed(4);
     const layer = (m: number) => `translate(${(axe - cam * se * m).toFixed(2)},${oye.toFixed(1)}) scale(${scs})`;
     TF(E.mid, layer(1));
@@ -746,6 +804,9 @@ export function mountLine(host: HTMLElement, opt: { P: MachineProject[]; text: M
         L.fs = fs2;
         view.classList.toggle("vc-fade", sv > 0);
         view.style.setProperty("--vcm", (1 - sv).toFixed(3));
+        const cv = host.querySelector<HTMLElement>(".vc-3d");
+        cv?.classList.toggle("vc-fade", sv > 0);
+        cv?.style.setProperty("--vcm", (1 - sv).toFixed(3));
       }
     }
     // the guard rail and hanging tags leave when settled, and step back while a gear cover is open
@@ -754,11 +815,17 @@ export function mountLine(host: HTMLElement, opt: { P: MachineProject[]; text: M
       L.fo = fo;
       sF.style.opacity = fo;
     }
-    const proj = (wx: number, wy: number) => [axe + (wx - cam) * se, oye + wy * se];
+    const proj2 = (wx: number, wy: number) => [axe + (wx - cam) * se, oye + wy * se];
+    const proj = (wx: number, wy: number, wz = 0) => (g3 && z > 0 ? g3.project(wx, wy, wz) : proj2(wx, wy));
+    // the box of a world rect on screen (in 3D its four corners)
+    const bbox = (x0: number, y0: number, x1: number, y1: number, wz = 0) => {
+      const c = [proj(x0, y0, wz), proj(x1, y0, wz), proj(x0, y1, wz), proj(x1, y1, wz)];
+      return [Math.min(...c.map((q) => q[0])), Math.min(...c.map((q) => q[1])), Math.max(...c.map((q) => q[0])), Math.max(...c.map((q) => q[1]))];
+    };
     const vx0 = cam - axe / se;
     const vx1 = cam + (L.W - axe) / se;
     copies.forEach((c) => {
-      const on = c.x + XB0 - 400 < vx1 && c.x + XT + 400 > vx0;
+      const on = z < 1 && c.x + XB0 - 400 < vx1 && c.x + XT + 400 > vx0;
       if (on === c.on) return;
       c.on = on;
       if (on) c.n.setAttribute("href", copyHref);
@@ -777,29 +844,39 @@ export function mountLine(host: HTMLElement, opt: { P: MachineProject[]; text: M
     const bstep = f >= 0.93 ? 10 : st.step;
     const V = L.V;
     const sm = V.w < 600;
-    const bp = STX.map((x, j) => proj(x + PER * Math.round((cam - x) / PER), STY[j]));
+    // settled in 3D, the balloon row keeps the side view's places (the title layout does not swing)
+    const bp = STX.map((x, j) => {
+      const wx = x + PER * Math.round((cam - x) / PER);
+      const a = proj(wx, STY[j]);
+      if (z <= 0 || sv <= 0) return a;
+      const b = proj2(wx, STY[j]);
+      return [lerp(a[0], b[0], sv), lerp(a[1], b[1], sv)];
+    });
     STX.forEach((_, j) => {
       const q = tx.stations[j];
       const stepNo = STEPS[j];
       const bx2 = bp[j][0];
-      const by = lerp(V.y + 16, Math.max(V.y + 16, bp[j][1] - 44), sv);
+      // in 3D (and settled) the balloons stand on their stations
+      const zs = Math.max(z, sv);
+      const by = lerp(V.y + 16, Math.max(V.y + 16, bp[j][1] - 44), zs);
       const nm = !sm && (j === 6 || bx2 + 30 + q.label.length * 7.2 < bp[j + 1][0]);
       const bw = nm ? 24 + q.label.length * 7.2 : 14;
       E[`nm${j}`].style.display = nm ? "" : "none";
       E[`bl${j}`].style.display = bx2 - 14 < V.x || bx2 + bw > V.x + V.w ? "none" : "";
       TF(E[`bl${j}`], `translate(${bx2.toFixed(1)},${by.toFixed(1)})`);
-      A(E[`bll${j}`], "y2", lerp(Math.max(15, bp[j][1] - by - 6), 40, sv).toFixed(1));
+      A(E[`bll${j}`], "y2", lerp(Math.max(15, bp[j][1] - by - 6), 40, zs).toFixed(1));
       E[`bl${j}`].classList.toggle("on", bstep === stepNo);
       E[`mn${j}`].classList.toggle("on", st.step === stepNo);
       E[`mi${j}`].classList.toggle("on", st.step === stepNo);
       // the readout stands beside the active balloon (settled: above it, between the name and the balloon row)
       if (bstep === stepNo) {
         if (sv > 0.5) ui.readAt(clamp(bx2 - 13, 8, L.W - 250), by - 13 - 60);
+        else if (z >= 0.5) ui.readAt(clamp(bx2 - 250, 8, L.W - 250), Math.max(V.y, by - 84));
         else ui.readAt(clamp(bx2 + bw + 12 - iw * (bw + 24), 8, L.W - 250), by - 16 + 50 * iw);
       }
     });
     // DETAIL A: station buttons over each station (balloon to belt), and the window in the free space beside the name
-    const dOk = L.settled && !isI && !drawing && !rd && !st.halt;
+    const dOk = L.settled && zp <= 0 && !isI && !drawing && !rd && !st.halt;
     stns.forEach((b, j) => {
       b.hidden = !dOk;
       if (!dOk) return;
@@ -818,10 +895,9 @@ export function mountLine(host: HTMLElement, opt: { P: MachineProject[]; text: M
 
     // hit buttons: the gear housings and the finished sheets in the tray that are in view
     hitN = 0;
-    const box = (x0: number, y0: number, x1: number, y1: number) => {
-      const a = proj(x0, y0);
-      const b = proj(x1, y1);
-      const q = [Math.max(V.x, Math.min(a[0], b[0])), Math.max(V.y, Math.min(a[1], b[1])), Math.min(V.x + V.w, Math.max(a[0], b[0])), Math.min(V.y + V.h, Math.max(a[1], b[1]))];
+    const box = (x0: number, y0: number, x1: number, y1: number, wz = 0) => {
+      const b = bbox(x0, y0, x1, y1, wz);
+      const q = [Math.max(V.x, b[0]), Math.max(V.y, b[1]), Math.min(V.x + V.w, b[2]), Math.min(V.y + V.h, b[3])];
       return q[2] - q[0] > 20 && q[3] - q[1] > 20 ? q : null;
     };
     let dn = 0;
@@ -899,7 +975,7 @@ export function mountLine(host: HTMLElement, opt: { P: MachineProject[]; text: M
       ui.patZone(null);
     }
     L.wasI = isI;
-    const mmo = ((1 - sv) * sg(dp, 0.3, 1)).toFixed(3);
+    const mmo = ((1 - sv) * (1 - z) * sg(dp, 0.3, 1)).toFixed(3);
     if (mmo !== pTh) {
       pTh = mmo;
       E.mm.style.opacity = mmo;
@@ -914,6 +990,42 @@ export function mountLine(host: HTMLElement, opt: { P: MachineProject[]; text: M
     A(E.mmC, "opacity", mo);
     A(E.mmS, "x", (mapX(Ps.x) - 3).toFixed(1));
     A(E.mmS, "opacity", mo);
+    // 3D: a station lights its outline under the pointer, or while one of its parts has focus
+    if (g3 && z > 0) {
+      let hl = -1;
+      if (z > 0.5) {
+        if (hov?.startsWith("cv")) hl = ((+hov.slice(2) % 8) + 8) % 8;
+        else if (hov?.startsWith("t")) hl = 6;
+        else if (ptr && !OB.cap) {
+          let best = Infinity;
+          STX.forEach((x, j) => {
+            const b = bbox(x + PER * Math.round((cam - x) / PER) - 220, STY[j], x + PER * Math.round((cam - x) / PER) + 220, 104);
+            const d = Math.abs((b[0] + b[2]) / 2 - ptr![0]);
+            if (ptr![0] >= b[0] && ptr![0] <= b[2] && ptr![1] >= b[1] && ptr![1] <= b[3] && d < best) {
+              best = d;
+              hl = j;
+            }
+          });
+        }
+      }
+      const aj = STEPS.indexOf(bstep as (typeof STEPS)[number]);
+      g3.render(
+        {
+          k, f, halt: !!st.halt, title: E.sT.textContent ?? "", idea: isI ? wrap(idea, 26) : null, xP: E.xP.textContent ?? "", left: 6 - kd,
+          sheet: [Ps.x, Ps.y + bob, Ps.rot + lean, Ps.sy], sheetHov: f >= 0.91 && hov === `t${k}`,
+          car: [cp[0], cp[1] + (cs < LT ? bob * 0.6 : 0), cp[2]], carR: carrierArm(f), bo, cs,
+          xp: xr.xp, beam: xr.beam, lit: xr.lit, shown: xr.shown,
+          th: thv, ram: cr.ram, lid: lidS,
+          bv, hv, ink: pl.ink, m: pl.m,
+          probes: prb, lamps: lmp, needle: nt,
+          arm: av, head: armH, push: pv,
+          tn, lift: L.tl.map(Number), tHov: [0, 1, 2, 3].findIndex((i) => hov === `t${i}`), trN: E.trN.textContent ?? "", ga,
+          door: (cc, j) => dsp[`cv${cc * 8 + j}`]?.x ?? (cover[j] ? 150 : 0), dHov: (cc, j) => hov === `cv${cc * 8 + j}`, hl,
+        },
+        dt,
+        STX[aj] + PER * Math.round((cam - STX[aj]) / PER),
+      );
+    }
     pf = f;
     pk = k;
   }
@@ -921,6 +1033,7 @@ export function mountLine(host: HTMLElement, opt: { P: MachineProject[]; text: M
   // the mat view: a hard paper shadow under the parts
   function theme() {
     [E.mid, E.fr].forEach((n) => (ui.mat() ? A(n, "filter", `url(#${uid}-shf)`) : RA(n, "filter")));
+    g3?.theme();
   }
   theme();
 
@@ -933,12 +1046,23 @@ export function mountLine(host: HTMLElement, opt: { P: MachineProject[]; text: M
     },
     // replay: draw itself and open on the wide view again
     replay() {
+      zOn = false;
+      zp = 0;
       if (!ui.reduce()) drawStart();
       intro = !ui.reduce();
       tA = 0;
       SET = 0;
       PN.x = 0;
       snapAll();
+    },
+    // the 3D view: attach it once three.js has loaded, then swing to it or back
+    attach3d(g: Line3d) {
+      g3 = g;
+      g.mount(host, svg);
+    },
+    set3d(on: boolean) {
+      zOn = on && !!g3;
+      if (zOn) OB3.t = 0;
     },
     // all gear covers open or closed; returns the new state
     covers(open?: boolean) {
@@ -951,6 +1075,8 @@ export function mountLine(host: HTMLElement, opt: { P: MachineProject[]; text: M
       host.removeEventListener("pointermove", onMove);
       host.removeEventListener("pointerup", onUp);
       host.removeEventListener("pointercancel", onUp);
+      host.removeEventListener("pointerleave", onLeave);
+      g3?.destroy();
       document.removeEventListener("keydown", onKey);
       host.classList.remove("vc-host", "vc-drag", "vc-halt", "vc-small");
       host.replaceChildren();

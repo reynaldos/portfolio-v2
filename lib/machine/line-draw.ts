@@ -475,11 +475,11 @@ export function buildScene(tx: MachineText, uid: string) {
     at(XT, tr.sheets ?? "", D(7)) +
     g("", sheet(tx), D(1)) +
     g("", carrier(), D(0)) +
-    at(600, xr.front, D(2)) +
+    at(600, xr.front, K("xrF") + D(2)) +
     at(1200, pr.front, K("pf") + D(3)) +
-    at(1800, gn.front, D(4)) +
-    at(3000, sh.front, D(6)) +
-    at(XT, tr.front, D(7)) +
+    at(1800, gn.front, K("gnF") + D(4)) +
+    at(3000, sh.front, K("shF") + D(6)) +
+    at(XT, tr.front, K("trF") + D(7)) +
     STX.map((x, j) => at(x, j && j < 6 ? GU_USE : "", D(j + 1))).join("");
   const mid = U(
     defs +

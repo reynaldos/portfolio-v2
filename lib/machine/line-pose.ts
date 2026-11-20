@@ -62,6 +62,19 @@ export const CHR = qr(14 / BR, 6.5);
 // the whole line in the wide and settled views: belt start to tray end
 export const LINE_W = 4260;
 export const LINE_MID = 1805;
+// the 3D view: yaw and tilt in degrees, perspective in px, depth of the back and front layers (world units)
+export const YAW = 32;
+export const TILT = 21;
+export const PSP = 1250;
+export const DB3 = 520;
+export const DF3 = 300;
+// the 3D framing
+export function frame3(W: number, vy: number, vh: number) {
+  const st1 = 600 * Math.cos(YAW / R2D);
+  // about 2.25 stations across (the lab's "+" zoom step, so the hatched sides read), while the tops stay under the balloon row
+  const se = Math.min(W / (2.25 * st1), (vh - 100) / 454);
+  return { se, oye: vy + vh - Math.max(52, vh - 454 * se - 70) - 104 * se };
+}
 
 export type Pose = { x: number; y: number; sy: number; rot: number };
 
@@ -129,7 +142,7 @@ export const camBase = (loop: number, k: number, n: number) => (loop * n + k) * 
 export const camWorld = (loop: number, k: number, n: number, f: number) => camBase(loop, k, n) + camT(f, sheetPose(f, k).x);
 
 // D settles into a title once the first project is out and its card has left the tray
-export const settleTarget = (T: number, idea: string | null, view3d: boolean) => (T >= 0.93 && idea == null && !view3d ? 1 : 0);
+export const settleTarget = (T: number, idea: string | null) => (T >= 0.93 && idea == null ? 1 : 0);
 
 // the first visit: the wide view while it draws and a moment after (tA s), then a push in as the sheet drops
 export const introWide = (tA: number, f: number, drawing: boolean) => Math.max(drawing ? 1 : 1 - ez(sg(tA, 0.6, 1.8)), 1 - ez(sg(f, 0.01, 0.06)));
@@ -216,15 +229,14 @@ export function plotter(fp: number) {
 }
 
 // a drag chain: a fixed run from uf, a U bend of radius R that rolls at half the carriage speed, a moving run to uc.
-// u runs along (ax, ay) from (x0, y0); the moving run is 2R away along (nx, ny). One path, each link a plate
-export function chainPath(x0: number, y0: number, ax: number, ay: number, nx: number, ny: number, C: readonly [number, number, number], uf: number, uc: number) {
+// u runs along (ax, ay) from (x0, y0); the moving run is 2R away along (nx, ny). Each link: [cx, cy, tx, ty]; the path draws each as a plate
+export function chainLinks(x0: number, y0: number, ax: number, ay: number, nx: number, ny: number, C: readonly [number, number, number], uf: number, uc: number) {
   const R = C[1];
   const Lc = C[2];
   const ub = (uf + uc - (Lc - Math.PI * R)) / 2;
   const l1 = uf - ub;
   const d = Lc / C[0];
-  const hw = d / 2 - 0.6;
-  let pd = "";
+  const out: [number, number, number, number][] = [];
   for (let i = 0; i < C[0]; i++) {
     const s = (i + 0.5) * d;
     let u: number, o: number, tu: number, tn: number;
@@ -233,23 +245,23 @@ export function chainPath(x0: number, y0: number, ax: number, ay: number, nx: nu
       const a = (s - l1) / R;
       [u, o, tu, tn] = [ub - R * Math.sin(a), R - R * Math.cos(a), -Math.cos(a), Math.sin(a)];
     } else [u, o, tu, tn] = [ub + s - l1 - Math.PI * R, 2 * R, 1, 0];
-    const cx = x0 + ax * u + nx * o;
-    const cy = y0 + ay * u + ny * o;
-    const tx = ax * tu + nx * tn;
-    const ty = ay * tu + ny * tn;
-    pd +=
-      "M" +
-      [
+    out.push([x0 + ax * u + nx * o, y0 + ay * u + ny * o, ax * tu + nx * tn, ay * tu + ny * tn]);
+  }
+  return out;
+}
+export function chainPath(x0: number, y0: number, ax: number, ay: number, nx: number, ny: number, C: readonly [number, number, number], uf: number, uc: number) {
+  const hw = C[2] / C[0] / 2 - 0.6;
+  return chainLinks(x0, y0, ax, ay, nx, ny, C, uf, uc)
+    .map(([cx, cy, tx, ty]) => {
+      const q = [
         [-hw, -3.5],
         [hw, -3.5],
         [hw, 3.5],
         [-hw, 3.5],
-      ]
-        .map((q) => `${(cx + q[0] * tx - q[1] * ty).toFixed(1)} ${(cy + q[0] * ty + q[1] * tx).toFixed(1)}`)
-        .join("L") +
-      "Z";
-  }
-  return pd;
+      ];
+      return `M${q.map((v) => `${(cx + v[0] * tx - v[1] * ty).toFixed(1)} ${(cy + v[0] * ty + v[1] * tx).toFixed(1)}`).join("L")}Z`;
+    })
+    .join("");
 }
 
 // 40 gate: probe i travel, lamp i on, gauge needle target (no idle wiggle)

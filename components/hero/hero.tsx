@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Input } from "@/components/ui/input";
+import { ensureGl, hasGl } from "@/lib/gl/kit";
 import { createClock, DRAW_S, IDEA_MAX, SEG } from "@/lib/machine/clock";
 import { mountLine, type Dbg, type MachineProject } from "@/lib/machine/line";
 import { clamp, pad } from "@/lib/machine/math";
@@ -16,7 +17,7 @@ import "./hero.css";
 
 type Profile = { name: string; role: string; location: string; intro: string };
 type Props = { projects: MachineProject[]; profile: Profile; text: MachineText };
-type Engine = { scrollT(): number; openCard(i: number): void; closePat(kind: "back" | "send", done: () => void): void };
+type Engine = { scrollT(): number; openCard(i: number): void; closePat(kind: "back" | "send", done: () => void): void; view3d(on: boolean): void; warm3d(): void };
 
 // ?dbg= hooks hold a state for tests: dev builds, or a build made with NEXT_PUBLIC_HERO_DBG=1
 const DBG_ON = process.env.NODE_ENV !== "production" || process.env.NEXT_PUBLIC_HERO_DBG === "1";
@@ -34,6 +35,7 @@ const onWide = (f: () => void) => {
   return () => m.removeEventListener("change", f);
 };
 const loadPatent = () => import("@/lib/machine/patent");
+const noSub = () => () => {};
 
 function readDbg(): Dbg {
   const out: Dbg = {};
@@ -61,6 +63,8 @@ export function Hero({ projects, profile, text }: Props) {
   const [clock] = useState(() => createClock({ n: N, rate: RATE }));
   const snap = useSyncExternalStore(clock.subscribe, clock.snapshot, clock.snapshot);
   const wide = useSyncExternalStore(onWide, () => matchMedia(WIDE).matches, () => false);
+  const glOk = useSyncExternalStore(noSub, hasGl, () => false);
+  const [glBad, setGlBad] = useState(false);
   const root = useRef<HTMLElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const track = useRef<HTMLDivElement>(null);
@@ -108,6 +112,30 @@ export function Hero({ projects, profile, text }: Props) {
     if (dbg.halt === "jam" || dbg.halt === "estop") clock.halt(dbg.halt);
     if (dbg.idea) clock.feed(dbg.idea, scrollT(), true);
     if (dbg.card != null) chrome.ui.openCard(+dbg.card);
+    // the 3D view: three.js and the scene load on first use (or when the button is pointed at)
+    clock.emit({ v3: false });
+    let g3: Promise<boolean> | null = null;
+    const load3d = () =>
+      (g3 ??= Promise.all([ensureGl(), import("@/lib/machine/line3d")]).then(
+        ([kit, m]) => {
+          if (!kit) setGlBad(true);
+          else if (alive) line.attach3d(m.createLine3d(kit, { P, text }));
+          return !!kit && alive;
+        },
+        () => ((g3 = null), false),
+      ));
+    const view3d = (on: boolean) => {
+      if (!on) {
+        line.set3d(false);
+        clock.emit({ v3: false });
+      } else
+        load3d().then((ok) => {
+          if (!ok) return;
+          line.set3d(true);
+          clock.emit({ v3: true });
+        });
+    };
+    if (dbg.zoom != null) view3d(true);
 
     const size = () => {
       topBar = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--top")) || 48;
@@ -152,6 +180,14 @@ export function Hero({ projects, profile, text }: Props) {
       lastScroll = performance.now();
     };
     addEventListener("scroll", onScroll, { passive: true });
+    // Space runs or pauses the machine, unless a field, button or link has the key, or a dialog is open
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== " " || e.repeat || e.metaKey || e.ctrlKey || e.altKey || clock.snapshot().modal) return;
+      if ((e.target as HTMLElement).closest?.("input,textarea,select,button,a,[contenteditable]")) return;
+      e.preventDefault();
+      clock.setAuto(!clock.auto());
+    };
+    addEventListener("keydown", onKey);
     const save = () => {
       try {
         sessionStorage.setItem(KEY, JSON.stringify({ T: clock.st.T }));
@@ -171,7 +207,7 @@ export function Hero({ projects, profile, text }: Props) {
       if (visible) line.frame(clock.st, dt);
     };
     raf = requestAnimationFrame(loop);
-    eng.current = { scrollT, openCard: chrome.ui.openCard, closePat: chrome.closePat };
+    eng.current = { scrollT, openCard: chrome.ui.openCard, closePat: chrome.closePat, view3d, warm3d: () => void load3d() };
 
     // hero commands for the prompt strip
     const off = [
@@ -199,6 +235,7 @@ export function Hero({ projects, profile, text }: Props) {
           scrollTo({ top: trackTop(), behavior: "instant" });
           clock.seek(0, 0);
           chrome.closeCard();
+          clock.emit({ v3: false });
           line.replay();
           if (!reduce()) {
             clock.hold(DRAW_S);
@@ -221,6 +258,7 @@ export function Hero({ projects, profile, text }: Props) {
       offView();
       off.forEach((f) => f());
       removeEventListener("scroll", onScroll);
+      removeEventListener("keydown", onKey);
       removeEventListener("pagehide", save);
       save();
       if (clock.st.idea != null) clock.back();
@@ -453,6 +491,14 @@ export function Hero({ projects, profile, text }: Props) {
             </form>
             <span className="grow" />
             <span className="cap hint">{text.hint}</span>
+            {glOk && !glBad && (
+              <button type="button" className="bt v3" aria-pressed={snap.v3} onClick={() => eng.current?.view3d(!snap.v3)} onPointerEnter={() => eng.current?.warm3d()} onFocus={() => eng.current?.warm3d()}>
+                <svg viewBox="0 0 16 16" aria-hidden="true">
+                  <path d="M8 1.5 14 5v6l-6 3.5L2 11V5zM2 5l6 3.5L14 5M8 8.5v6" />
+                </svg>
+                {snap.v3 ? "SIDE VIEW" : "VIEW IN 3D"}
+              </button>
+            )}
             <button type="button" className="bt pp" aria-label={snap.auto ? "Pause the machine" : "Run the machine"} aria-pressed={!snap.auto} onClick={() => clock.setAuto(!snap.auto)}>
               {snap.auto ? "❚❚" : "▶"}
             </button>

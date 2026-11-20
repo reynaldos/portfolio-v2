@@ -38,8 +38,8 @@ export function derive(T: number, n: number, idea: string | null, ideaF: number)
 export const cleanIdea = (text: string) => String(text || "").replace(/\s+/g, " ").trim().slice(0, IDEA_MAX);
 
 // Discrete events for React: only these cause a render
-// modal = the patent sheet has moved into its dialog
-export type Snap = { auto: boolean; halt: Halt; idea: string | null; filed: boolean; modal: boolean; card: number; kept: boolean };
+// modal = the patent sheet has moved into its dialog; v3 = the 3D view is on
+export type Snap = { auto: boolean; halt: Halt; idea: string | null; filed: boolean; modal: boolean; card: number; kept: boolean; v3: boolean };
 
 export type Clock = ReturnType<typeof createClock>;
 
@@ -51,7 +51,7 @@ export function createClock({ n, rate }: { n: number; rate: number }) {
   let ideaF = 0;
   let frozen = 0;
   let prevT = 0;
-  let snap: Snap = { auto: true, halt: null, idea: null, filed: false, modal: false, card: -1, kept: false };
+  let snap: Snap = { auto: true, halt: null, idea: null, filed: false, modal: false, card: -1, kept: false, v3: false };
   const subs = new Set<() => void>();
 
   const sync = () => Object.assign(st, derive(st.T, n, st.idea, ideaF));

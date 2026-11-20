@@ -1,0 +1,80 @@
+{
+  "stations": [
+    { "no": "10", "label": "IDEAS", "step": "IDEA", "plate": "BLANK STOCK · 0.00" },
+    { "no": "15", "label": "RESEARCH", "step": "RESEARCH", "plate": "XR-15 · READING" },
+    { "no": "20", "label": "DESIGN PRESS", "step": "DESIGN", "plate": "DESIGN PRESS · 20 T" },
+    { "no": "30", "label": "BUILD", "step": "BUILD", "plate": "BUILD · XY PLOTTER" },
+    { "no": "40", "label": "TEST GATE", "step": "TEST", "plate": "TEST GATE · 3 PROBES" },
+    { "no": "50", "label": "SHIP", "step": "SHIP", "plate": "" },
+    { "no": "60", "label": "OUTPUT", "step": "SHIPPED", "plate": "OUTPUT TRAY · 60" }
+  ],
+  "xray": ["WHO IT IS FOR", "WHAT EXISTS", "THE HARD PART"],
+  "signs": ["LINE 01", "0 → 1", "KEEP CLEAR", "SHIP IT"],
+  "tags": ["C-01", "LOTO", "C-03", "LOTO", "C-05"],
+  "parts": {
+    "drive": "DRIVE",
+    "die": "DIE 20",
+    "gauge": "PASS",
+    "motor": "M1 · 0.4 KW",
+    "found": "FOUND",
+    "reading": "READ…"
+  },
+  "stamp": "SHIPPED",
+  "reverse": "REVERSE",
+  "hint": "IT RUNS BY ITSELF · SCROLL TO DRIVE IT",
+  "strip": {
+    "title": "OUTPUT · FEATURED WORK",
+    "count": "{n} OF {total} SHIPPED THIS ROUND",
+    "empty": "NOTHING ON THE LINE YET"
+  },
+  "card": {
+    "kicker": "PROJECT {n} OF {total} · {type}",
+    "keep": "KEEP",
+    "open": "OPEN CASE STUDY",
+    "nextUp": "NEXT UP · {name}",
+    "paused": "PAUSED WHILE YOU LOOK",
+    "kept": "KEPT OPEN · × TO CLOSE"
+  },
+  "readout": {
+    "needsRey": "NEEDS REY",
+    "stopped": "STOPPED",
+    "jam": "JAM",
+    "yourIdea": "YOUR IDEA",
+    "yourIdeaStopped": "YOUR IDEA · STOPPED AT BUILD"
+  },
+  "feed": {
+    "label": "FEED IT YOUR IDEA",
+    "button": "FEED IT",
+    "placeholder": "a tool that…",
+    "empty": "Type an idea first."
+  },
+  "patent": {
+    "title": "PATENT PENDING · STOPPED AT 0.47",
+    "fig": "FIG. 26 — {idea}",
+    "caption": "INVENTOR: YOU · BUILDER NEEDED: REY SANCHEZ",
+    "send": "SEND IT TO REY",
+    "download": "DOWNLOAD PNG",
+    "back": "BACK TO THE MACHINE",
+    "status": "DESIGN DONE · BUILD OPEN",
+    "stoppedAt": "0.47 · 30 BUILD ARM",
+    "noteA": "The design is done.",
+    "noteB": "The build needs a builder.",
+    "stamp": "NEEDS REY",
+    "statusLabel": "STATUS",
+    "stoppedLabel": "STOPPED AT",
+    "dateLabel": "DATE",
+    "saved": "Download started: {name}",
+    "failed": "The file could not be made."
+  },
+  "detail": {
+    "caption": "DETAIL A · {no} {label}",
+    "mark": "A",
+    "scale": "SCALE {z}:1"
+  },
+  "banner": {
+    "estop": "STOPPED. THAT WAS THE ONE BUTTON THAT SAYS DO NOT PRESS.",
+    "jam": "JAM AT 40 · TEST GATE",
+    "reset": "RESET",
+    "clear": "CLEAR JAM"
+  }
+}

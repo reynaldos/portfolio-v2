@@ -30,6 +30,7 @@ model Profile {
   portraitKey  String?
   portraitAlt  String?
   resumeKey    String?
+  machine      Json? // hero machine text override; null = lib/machine/text.json
   updatedAt    DateTime @updatedAt
 }
 

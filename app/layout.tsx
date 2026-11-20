@@ -11,7 +11,8 @@ const stn = localFont({ src: "./fonts/SairaStencilOne-Regular.woff2", variable: 
 const body = Geist({ subsets: ["latin"], variable: "--f-body", fallback: ["system-ui", "sans-serif"], display: "swap" });
 
 // sets the saved view before first paint, so there is no flash of the blueprint
-const VIEW_SCRIPT = `try{var v=localStorage.getItem("rs-view");if(v==="bp"||v==="pp"||v==="mt")document.documentElement.dataset.view=v}catch(e){}`;
+// and on the home page, when the hero will open settled, holds the name hidden until the hero has placed it (no top-left flash)
+const VIEW_SCRIPT = `try{var r=document.documentElement,v=localStorage.getItem("rs-view");if(v==="bp"||v==="pp"||v==="mt")r.dataset.view=v;if(location.pathname==="/"&&matchMedia("(min-width: 721px)").matches){var h=JSON.parse(sessionStorage.getItem("rs-hero")||"null");if(h&&h.T>=.93||matchMedia("(prefers-reduced-motion: reduce)").matches)r.dataset.hxHold=""}}catch(e){}`;
 
 export const viewport: Viewport = { themeColor: "#0C2A6E", colorScheme: "dark" };
 

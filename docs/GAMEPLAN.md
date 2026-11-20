@@ -153,7 +153,7 @@ Update the boxes after each task. Each task names the user story it serves, so c
 **Tests:** passed · **Result:** 118/118 · **Last run:** 2026-11-19 · **Notes:** 404 run: unknown URLs → 404 with the shell, `noindex` and the plan text in the static HTML; `/work/<unknown>` → 404 with the shell and `noindex`, the plan text renders on the client (the route stays open for new projects, so it cannot be fully static); one shell only; 3 views × 375/1440 with no overflow; room click → lamp on, aria-pressed, GO → /about; `whereami` only while on the 404. Fixed: a nested double shell on `/work/<unknown>`; room names cut on phones. Sweep slowed to 1.6 s and retested. Earlier run (104/104): `tmp-phase3.test.tsx` on the prod build with the seeded Neon data (read only). Unit: command registry (run, typo help, Tab complete with shared start, unregister), `years()`. HTTP: every route 200 with h1 + top strip + prompt in the server HTML, type filter in server HTML, `/work/nope` and an unknown path → 404. Headless Chrome: 6 pages × 3 views × 1440/375 with no sideways overflow (screenshots looked at), mat label on home only, prompt hidden and MENU shown on phones, clock in ET; keyboard path skip link → nav → card → case (`aria-current` on WORK) → CONTACT; prompt `/` focus, help panel + Esc, typo help, Tab complete, ↑ history, view, sudo, clear, open, sudo hire rey; plot sweep mid-frame (new view behind the bar, grey images, tag `70 · PLOTTING PAPER`), reel lands, 3 clicks cycle, reduced motion = instant; phone MENU items; no page errors. Fixed on the way: reel window cut BLUEPRINT, reel word 2 px high. The plot sweep is not yet checked in Safari and Firefox (13.5).
 
 ## Phase 4 — Hero D (2D)
-- [ ] 4.1 **Kickoff Q&A.** Ask about:
+- [x] 4.1 **Kickoff Q&A.** Ask about:
   - name block copy: `REY SANCHEZ`, `SOFTWARE ENGINEER · <location>`, "I take products from 0 → 1. Scroll, and the machine does it in front of you."
   - draw-on (≈ 1.5 s, station by station: outlines, fills, details); the clock holds until it ends; replay on each visit or once per session
   - the wide start, the push in, the camera that follows the sheet, the endless line (no cut back), clock rate 0.65 (≈ 26 s per project)
@@ -168,17 +168,40 @@ Update the boxes after each task. Each task names the user story it serves, so c
   - bottom bar: Feed It left, `IT RUNS BY ITSELF · SCROLL TO DRIVE IT`, Pause/Play, VIEW IN 3D (border draws once after the first ship)
   - `REVERSE` tag on scroll up; behaviour when the visitor comes back to `/` (machine where it was, or restart)
   - reduced motion default (lab: paused at 0.56, scroll still cranks)
-- [ ] 4.2 `lib/machine/clock.ts` + `math.ts` (port of `lab.js`); temp test of `derive()` at key T values, feed/back, halt/fix (US-03)
-- [ ] 4.3 `lib/machine/line-pose.ts` (pure poses from `vc.js`); temp test: seams at T 0.999/1.001 and 3.999/4.001 match, settle target, backward scrub (US-02, US-03)
-- [ ] 4.4 `line-draw.ts` + `line.ts`: SVG once, frame, springs, resize, theme, unique ids, no CSS 3D code (US-02)
-- [ ] 4.5 `components/hero/`: sticky track, overlays as React HTML, `ui` bridge, `useSyncExternalStore` for discrete events, one rAF loop with Activity-safe cleanup (US-01, US-04, US-16)
-- [ ] 4.6 Draw-on, tour, wait at the tray, card tray → dock, settle with the name move (US-02)
-- [ ] 4.7 `lib/state.ts` (idea, order in sessionStorage); Feed It + patent sheet + PNG (`patent.ts`, dynamic import) + SEND IT TO REY → `/contact` with the idea in `lib/state.ts`; press stamp `IDEA FILED` if kept (US-05)
-- [ ] 4.8 Gear housings, hover and focus highlight, finished-sheet click, drag pan, REVERSE tag, Pause, prompt commands (US-03, US-07)
-- [ ] 4.9 Featured projects from the DB; N = 1–4; empty fallbacks (US-04)
-- [ ] 4.10 Checks: 3 views; 1440×900, 1280×720, 1366×768, 1100×700, 760×900; reduced motion; first-load JS under 200 KB; 60 fps; visually hidden figure description (US-16, US-18)
 
-**Tests:** not run · **Result:** — · **Last run:** — · **Notes:** —
+  **Kickoff answers (2026-11-20):**
+  - Loader: none. Only the draw-on (≈ 1.5 s, clock holds), once per session. The hopper loader can come later.
+  - Return to `/` in the same session: the machine is where it was (no new draw-on, same T, same settle).
+  - Camera: wide start, push in, follow the sheet, endless line as lab D. Clock rate **0.75** (was 0.65; ≈ 22 s per project).
+  - Name block: as the prototype, from the admin profile (name, role, location, intro).
+  - Stations: all 7 kept, shapes and order fixed in code. **All machine text is editable**: station numbers (10, 15 …), names (IDEA, RESEARCH …), x-ray findings, and the other machine copy (stamp, NEEDS REY, strip titles, hint, patent sheet, banners). Defaults in `lib/machine/text.json`; an admin "Machine" page saves an override in `Profile.machine` (JSON, planned SQL) with RESET TO DEFAULT; the site reads the DB value and falls back to the JSON (task 4.9b).
+  - Small life (cleats, rollers, tags, cables, shake): keep all.
+  - Readout `0.71 · BUILD` and the mini-map: keep both.
+  - Output strip: keep, with the real count (`n OF <featured count>`).
+  - Card: as lab D (tray ≈ 1 s, then above the strip, NEXT UP, KEEP, ×, PAUSED WHILE YOU LOOK).
+  - Settle: as lab D, plus a `replay` prompt command (draw-on and tour again).
+  - Feed It: as lab D, but the idea can be **140 characters**. The patent sheet shows beside the machine for about 1 s, then moves to a centred modal (shadcn Dialog). BACK TO THE MACHINE closes the modal and the machine goes on. SEND IT TO REY: a hero-style page transition to `/contact` where the modal seems to morph into the contact form with the idea prefilled (the morph is built with the form in Phase 9; Phase 4 sends the idea in `lib/state.ts`). DOWNLOAD PNG: kept for now; what it makes is reviewed near the end of dev (Later).
+  - `IDEA FILED` stamp: cut (nothing was sent yet).
+  - E-stop / jam: prompt commands only (`estop`, `jam`, `fix`, banners as lab), no button.
+  - Hero commands: `feed run cover replay estop jam fix`. `explode` cut.
+  - Gear housings, finished-sheet click, drag pan, REVERSE tag: keep all.
+  - Bottom bar: as lab D; VIEW IN 3D stays hidden until Phase 5.
+  - Reduced motion: the settled title view with a still camera (name centred, whole machine at the bottom), paused; no draw-on, springs or camera moves. Play or scroll runs the machine in place.
+  - Featured: 1–4 from the admin; 0 featured → first 4 published; 0 published → blank sheets + strip empty state.
+- [x] 4.2 `lib/machine/clock.ts` + `math.ts` (port of `lab.js`); temp test of `derive()` at key T values, feed/back, halt/fix (US-03)
+- [x] 4.3 `lib/machine/line-pose.ts` (pure poses from `vc.js`); temp test: seams at T 0.999/1.001 and 3.999/4.001 match, settle target, backward scrub (US-02, US-03)
+- [x] 4.4 `line-draw.ts` + `line.ts`: SVG once, frame, springs, resize, theme, unique ids, no CSS 3D code (US-02)
+- [x] 4.5 `components/hero/`: sticky track, overlays as React HTML, `ui` bridge, `useSyncExternalStore` for discrete events, one rAF loop with Activity-safe cleanup (US-01, US-04, US-16)
+- [x] 4.6 Draw-on, tour, wait at the tray, card tray → dock, settle with the name move (US-02)
+- [x] 4.7 `lib/state.ts` (idea, order in sessionStorage); Feed It (140 chars) + patent sheet beside the machine ≈ 1 s → centred modal (shadcn Dialog), BACK closes it and the machine goes on + PNG (`patent.ts`, dynamic import) + SEND IT TO REY → `/contact` with the idea in `lib/state.ts` (morph into the form: 9.4b) (US-05)
+- [x] 4.8 Gear housings, hover and focus highlight, finished-sheet click, drag pan, REVERSE tag, Pause, prompt commands (US-03, US-07)
+- [x] 4.9 Featured projects from the DB; N = 1–4; empty fallbacks (US-04)
+- [x] 4.9b Machine text: `lib/machine/text.json` defaults (station numbers, names, x-ray findings, part labels, tags, signs, stamp, strip, hint, patent, banners); planned SQL `Profile.machine JSONB`; admin "Machine" page (shadcn fields, RESET TO DEFAULT, `updateTag('profile')`); the hero reads DB → JSON fallback. Rey runs the SQL (US-20)
+- [x] 4.10 Checks: 3 views; 1440×900, 1280×720, 1366×768, 1100×700, 760×900; reduced motion; first-load JS under 200 KB; 60 fps; visually hidden figure description (US-16, US-18)
+- [x] 4.12 Edits after Rey's first look (2026-11-20): (a) refresh keeps the restored settled state, but the name is centred on the first paint (no top-left → centre flash); (b) no faded band over the background (grid, paper, mat decals) at the machine's ends when settled: fade the machine, not the page; (c) the Feed It sheet itself flies to the centre and becomes the dialog (one element, Radix Dialog with no portal, focus trap, Esc), no second modal and no flash; SEND IT TO REY: the sheet flies up and off, then `/contact` fades in (the morph into the form stays 9.4b); (d) clock rate 0.65 (was 0.75); (e) new: hover or focus a station in the settled view → a round DETAIL window (hero B style: leader line, caption, scale bar) with a live loupe of that station's side view (Rey after his look: it must show at least 75 % of the step, so the zoom fits each station's box, ≈ 1.2–1.9×; the scale label shows the real factor `{z}`); none on touch or with reduced motion (US-02, US-05, US-07)
+- [x] 4.11 Rey runs: `prisma/postgres/migrations/planned/2026-11-20_machine-text.sql` (column found in the DB on 2026-11-20, read-only check)
+
+**Tests:** passed, with open items · **Result:** 72/72 unit + text checks + 17/17 prod + 11/11 dev · **Last run:** 2026-11-20 (after 4.12) · **Notes:** 4.12 run: reload into the settled state shows the name centred from the first visible frame (dev and prod); no faded band at the line ends in bp/pp/mt; Feed It sheet → fly → centred dialog (one element, role=dialog, aria-modal, focus trap, rest inert, Esc and backdrop close, focus back to the idea field); BACK flies it back; SEND flies it off, `/contact` fades in, `rs-idea` stored; reduced motion = instant; DETAIL A on all 7 stations (hover, focus, leave, blur, Esc), none in the tour view, with reduced motion or on touch; rate 0.65 in the clock test. First-load JS for `/` now 229.3 KB. Settled name: about 40 px lower (still 32 px clear of the readout) and 1.2× instead of 1.12× (`WHO_K`), checked at 1440, 1280×720, 1100. DETAIL zoom refit (each station whole in the window) checked on 10/20/30/40/50/60 in bp, pp, mt with real-time DevTools screenshots. Open from 4.12: the DETAIL leader line can cross the readout; at 760 px the DETAIL window is small or hidden. Earlier run: Unit: `tmp-phase4-clock` 40/40 (derive at key T, feed/back, halt/fix), `tmp-phase4-pose` 32/32 (seams at 0.999/1.001 … 7.999/8.001 for n = 4/2/1, settle target, backward scrub), `tmp-phase4-text` (mergeText, fill, zod). `tsc`, `eslint`, `next build` clean. `tmp-phase4-e2e` prod: hero h1, featured links, machine text and the hidden figure text in the server HTML, idea max 140, no `explode` / `IDEA FILED`, `/admin/machine` → login when logged out, /work /about /contact 200, screenshots at 1440, 1100×700, 760×900, 375 (plain home), reduced motion (settled title, paused). Dev (`?dbg=`): bp / pp / mt at T 0.55 and 1.3, Feed It → sheet → modal, jam banner at 1280×720, card at 1366×768, gear cover; all looked at. Agent run: draw-on once per session, return to `/` keeps T, N = 0 and N = 2, prompt commands, PNG download, no console errors, no sideways overflow at all 5 sizes. **Open:** first-load JS for `/` is 227.5 KB gzip (budget 200; the shell alone is 204–209 KB on other pages, the hero chunk is 21.8 KB) → Phase 13; 60 fps not proven (headless runs at ~9 fps with software rendering) → Rey's real-Chrome look; on short windows (≤ 720 px tall) a docked card covers the end of the centred name / intro line for ≈ 5 s; two `<h1>` in the HTML (hero + phone plain home, CSS shows one) until Phase 12; save / reset on the Machine page not run (column not in the DB yet).
 
 ## Phase 5 — Hero D 3D view (three.js)
 - [ ] 5.1 **Kickoff Q&A.** Ask about:
@@ -268,6 +291,7 @@ Update the boxes after each task. Each task names the user story it serves, so c
 - [ ] 9.2 `lib/actions/contact.ts` adapted; temp test of the zod schema and the honeypot / time-trap paths (US-11)
 - [ ] 9.3 `components/fx/press.tsx` (port of `fx.press`) (US-15)
 - [ ] 9.4 Work order form, live validity number, idea line (US-11, US-05)
+- [ ] 9.4b From kickoff 4.1: SEND IT TO REY on the hero patent modal → hero-style page transition; the modal seems to morph into the contact form, idea prefilled (US-05, US-15)
 - [ ] 9.5 Roll, capsule, tube, press, punch ticket; the ticket waits for the action result; failure path (US-11)
 - [ ] 9.6 Admin inbox: New / Read / Archived, WO number, idea, email-not-sent flag (US-23)
 - [ ] 9.7 Rey runs: EmailJS service + template + keys, Turnstile widget keys
@@ -364,3 +388,5 @@ Update the boxes after each task. Each task names the user story it serves, so c
 - AI feature (non-chatbot): collect ideas in the §8 register as they come up; write a short scope before launch.
 - Phone number unlock egg.
 - Sound (opt-in).
+- Patent sheet DOWNLOAD PNG: review what the file looks like and contains (kickoff 4.1).
+- Hopper loader (round 12 Loader D), if wanted after launch (kickoff 4.1).

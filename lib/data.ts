@@ -1,5 +1,7 @@
 import { cacheLife, cacheTag } from "next/cache";
 import { db } from "@/lib/db";
+import { Prisma } from "@/lib/generated/prisma/client";
+import { mergeText, DEFAULT_TEXT } from "@/lib/machine/text";
 
 // Cache tags. Admin actions call updateTag with these after a save.
 export const TAGS = { profile: "profile", projects: "projects" } as const;
@@ -10,7 +12,22 @@ export async function getProfile() {
   "use cache";
   cacheLife("max");
   cacheTag(TAGS.profile);
-  return db.profile.findUniqueOrThrow({ where: { id: 1 } }); // the seed makes the one row
+  return db.profile.findUniqueOrThrow({ where: { id: 1 }, omit: { machine: true } }); // the seed makes the one row
+}
+
+// hero machine text: the admin override, else text.json
+export async function getMachineText() {
+  "use cache";
+  cacheLife("max");
+  cacheTag(TAGS.profile);
+  try {
+    const row = await db.profile.findUnique({ where: { id: 1 }, select: { machine: true } });
+    return mergeText(row?.machine);
+  } catch (err) {
+    // only a missing column falls back; other DB errors must not be cached as the defaults
+    if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2022") return DEFAULT_TEXT;
+    throw err;
+  }
 }
 
 // featured 1–4 in slot order; with none featured, the first 4 published projects

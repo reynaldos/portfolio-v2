@@ -110,6 +110,28 @@ export const ProjectInput = z
       if (!ok) ctx.addIssue({ code: "custom", path: [k], message: "Needed to publish." });
   });
 
+// hero machine text: the same shape as lib/machine/text.json
+const label = z.string().trim().min(1).max(80);
+const line = z.string().trim().min(1).max(120);
+const fixed = <T extends z.ZodType>(item: T, n: number) => z.array(item).length(n);
+export const MachineInput = z.object({
+  stations: fixed(z.object({ no: label, label, step: label, plate: z.string().trim().max(80) }), 7),
+  xray: fixed(label, 3),
+  signs: fixed(label, 4),
+  tags: fixed(label, 5),
+  parts: z.object({ drive: label, die: label, gauge: label, motor: label, found: label, reading: label }),
+  stamp: label,
+  reverse: label,
+  hint: line,
+  strip: z.object({ title: label, count: line, empty: line }),
+  card: z.object({ kicker: line, keep: label, open: label, nextUp: line, paused: line, kept: line }),
+  readout: z.object({ needsRey: label, stopped: label, jam: label, yourIdea: label, yourIdeaStopped: line }),
+  feed: z.object({ label, button: label, placeholder: label, empty: line }),
+  patent: z.object({ title: line, fig: line, caption: line, send: label, download: label, back: label, status: label, stoppedAt: label, noteA: line, noteB: line, stamp: label, statusLabel: label, stoppedLabel: label, dateLabel: label, saved: line, failed: line }),
+  detail: z.object({ caption: line, mark: label, scale: label }),
+  banner: z.object({ estop: line, jam: line, reset: label, clear: label }),
+});
+
 export const Ids = z.array(z.string().min(1)).max(500).refine((ids) => new Set(ids).size === ids.length, "An id is in the list two times.");
 export const FeaturedIds = Ids.pipe(z.array(z.string()).max(4, "Pick up to 4 projects."));
 export const Status = z.enum(["draft", "published"]);

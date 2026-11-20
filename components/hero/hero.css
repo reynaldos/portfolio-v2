@@ -1,0 +1,193 @@
+/* Hero D: a sticky stage in a tall track, so the page scroll is the crank. The overlays are HTML over the machine. */
+.hx-track{position:relative}
+.hx{position:sticky;top:var(--top);height:calc(100svh - var(--top) - var(--bot));min-height:560px;overflow:hidden}
+.hx-stage{position:absolute;inset:0;z-index:0}
+.hx-ov{position:absolute;inset:0;z-index:1;pointer-events:none}
+.hx-ov :is(button,input,a,label,form),.hx-ban,.hx-out,.hx-card{pointer-events:auto}
+.hx-who{position:absolute;left:var(--gl);top:18px;max-width:min(760px,62%);transform-origin:50% 50%}
+.hx-who>*{width:fit-content}
+.hx-who.mid .line{text-align:center}
+.hx-who h1{font:900 clamp(34px,4.6vw,68px)/.95 var(--f-any);font-stretch:150%;letter-spacing:-.01em;white-space:nowrap;text-wrap:nowrap;text-transform:uppercase}
+.hx-who .role{margin-top:10px;font:400 clamp(14px,1.3vw,18px)/1 var(--f-stn);letter-spacing:.08em;text-transform:uppercase;color:var(--spot)}
+.hx-who .line{margin-top:6px;font-size:16px;line-height:1.4;color:var(--dim);max-width:52ch}
+/* the readout: a small count beside the active station (the line moves it there) */
+.hx-read{transition:opacity .25s;position:absolute;right:var(--gr);top:22px;display:flex;flex-direction:column;align-items:flex-end;gap:4px;white-space:nowrap;will-change:transform}
+.hx-read.at{left:0;top:0;right:auto;align-items:flex-start}
+.hx-read .r{padding:5px 9px 4px;border:2px solid var(--spot);background:var(--bg);color:var(--spot);font:400 clamp(17px,1.7vw,24px)/1 var(--f-stn);letter-spacing:.06em}
+.hx-read b{font:900 1em/1 var(--f-any);font-variant-numeric:tabular-nums;color:var(--ink);letter-spacing:0}
+.hx-read i{padding:2px 6px;background:var(--bg);font:600 10px/1.2 var(--f-mono);font-style:normal;letter-spacing:.06em;color:var(--dim)}
+.hx-rev{position:absolute;left:50%;top:18px;opacity:0;transition:opacity .2s}
+.hx-rev.on{opacity:1}
+/* the output strip, bottom right; the card is placed by the chrome: on the tray first, then above the strip */
+.hx-out{position:absolute;right:var(--gr);bottom:70px;width:292px}
+.hx-strip{padding:8px 10px 10px;border:2px solid var(--ink);background:var(--bg)}
+.hx-thumbs{display:flex;gap:6px;margin-top:8px}
+.hx-thumbs a{position:relative;flex:1 1 0;max-width:calc(25% - 4.5px);aspect-ratio:16/10;border:2px solid var(--ink);background:var(--bg2);text-decoration:none}
+.hx-thumbs a:hover{opacity:1;outline:2px solid var(--spot);outline-offset:1px}
+.hx-thumbs img{width:100%;height:100%;object-fit:cover}
+.hx-thumbs i{position:absolute;left:0;top:0;padding:1px 3px;background:var(--ink);color:var(--bg);font:600 9px/1.2 var(--f-mono);font-style:normal}
+.hx-thumbs [data-done]::after{content:attr(data-stamp);position:absolute;right:-2px;bottom:-2px;padding:1px 3px;background:var(--spot);color:var(--onspot);font:400 8px/1.2 var(--f-stn);letter-spacing:.06em}
+.hx-thumbs [data-now]{outline:2px solid var(--spot);outline-offset:2px}
+.hx-card{position:absolute;left:0;top:0;width:292px;padding:12px;background:var(--bg2);transform-origin:0 0;will-change:transform,opacity}
+.hx-card .tape,.hx-pat .tape{top:-8px}
+.hx-card .t1,.hx-pat .t1{left:-28px;transform:rotate(-38deg)}
+.hx-card .t2,.hx-pat .t2{right:-28px;transform:rotate(38deg)}
+.hx-card .pic{position:relative;aspect-ratio:16/10;border:2px solid var(--ink);margin-bottom:10px;background:var(--bg2)}
+.hx-card .pic img{width:100%;height:100%;object-fit:cover}
+.hx-card .pic .stamp{position:absolute;right:8px;bottom:8px;background:var(--bg2);font-size:18px}
+.hx-card .cb{position:absolute;right:18px;top:18px;display:flex;gap:4px}
+.hx-card .cb button{min-width:28px;min-height:26px;padding:0 7px;border:2px solid var(--ink);background:var(--bg2);color:var(--ink);font:700 10px/1 var(--f-mono);letter-spacing:.06em;text-align:center}
+.hx-card .cb button:hover{background:var(--ink);color:var(--bg2)}
+.hx-card .cb button[aria-pressed="true"]{background:var(--spot);color:var(--onspot)}
+.hx-card h2{margin-top:6px;font:800 22px/1.02 var(--f-any);font-stretch:110%}
+.hx-card .b{margin-top:6px;font-size:14px;line-height:1.4}
+.hx-card .open{margin-top:10px}
+.hx-card .nx{margin-top:10px}
+.hx-card .bar{margin-top:6px;height:6px;border:1px solid var(--ink)}
+.hx-card .bar i{display:block;height:100%;width:0;background:var(--spot)}
+/* stop banner */
+.hx-ban{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);width:min(560px,calc(100% - 32px));padding:16px 20px;border-width:3px;border-color:var(--bad);display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center}
+.hx-ban p{font:400 clamp(17px,2vw,24px)/1.2 var(--f-stn);letter-spacing:.06em}
+.hx-ban .bt{min-height:56px;padding:0 36px;font-size:16px}
+/* the patent sheet: out of the stopped sheet, beside it, then into the dialog */
+.hx-pat{position:fixed;left:0;top:0;z-index:2;width:340px;padding:14px 14px 12px;transform-origin:0 0}
+.hx-pat .fig{margin:8px 0 10px;font:800 20px/1.08 var(--f-any);font-stretch:110%;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.hx-pat canvas{display:block;width:100%;aspect-ratio:316/200;border:2px solid var(--ink);background:var(--bg2)}
+.hx-pat .cap{margin-top:8px;font-size:10px}
+.hx-pat .row{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.hx-pat .msg:empty{display:none}
+/* beside the machine it is a picture; as the dialog its buttons work */
+.hx-pat:not([role=dialog]) button{pointer-events:none}
+/* the dialog's backdrop; while it shows, the hero is above the top strip and the prompt */
+.hx-bd{position:fixed;inset:0;z-index:1;background:rgba(0,0,0,.6);opacity:0;pointer-events:none}
+.hx.modal{z-index:60}
+.hx.modal .hx-bd{pointer-events:auto}
+/* SEND IT TO REY: the hero page fades out, the next page fades in */
+:root[data-hx-fade="out"] #main{opacity:0;transition:opacity .2s}
+:root[data-hx-fade="in"] #main{animation:hx-fin .45s ease-out both}
+@keyframes hx-fin{from{opacity:0}}
+/* a reload into the settled view: the name waits for its place (the head script sets this; a fallback shows it after 3 s) */
+:root[data-hx-hold] .hx-who,:root[data-hx-hold] .hx-read{visibility:hidden;animation:hx-show 0s 3s forwards}
+@keyframes hx-show{to{visibility:visible}}
+.hx-ld{position:absolute;left:0;top:0;width:0;height:2px;background:var(--spot);transform-origin:0 50%;opacity:0;pointer-events:none}
+.hx-ld::before{content:"";position:absolute;left:-5px;top:-4px;width:10px;height:10px;border-radius:50%;background:var(--spot)}
+/* the bottom bar: Feed It on the left, the hint and Pause on the right; one height for every control */
+.hx-ctl{position:absolute;left:var(--gl);right:var(--gr);bottom:12px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
+.hx-ctl label{font:600 11px/1 var(--f-mono);letter-spacing:.06em;color:var(--dim);white-space:nowrap}
+.hx-ctl .bt{min-height:36px;padding:0 14px;font-size:11px}
+.hx-ctl .pp{min-width:40px;padding:0 10px}
+.hx-ctl .hint{padding:2px 6px;background:var(--bg)}
+.hx-feed{display:flex;align-items:center;gap:10px}
+.hx-feed .fi{display:inline-flex}
+.hx-feed .field{width:230px;min-height:36px;padding:0 10px;border-right:0;font-size:14px}
+:root:not([data-view="pp"]) .hx-feed .field::placeholder{color:var(--ink);opacity:.75}
+.hx-feed .err{color:var(--bad)}
+.hx-feed .err:empty{display:none}
+@media (max-width:1180px){.hx-ctl .hint{display:none}}
+@media (max-width:860px){.hx-feed label{display:none}}
+@media (max-width:1100px){.hx-out,.hx-card{width:240px}}
+
+/* the line: side elevation, line weights 2 / 1.5 / 1 / .75 px, part tokens only */
+.vc-host{cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.vc-drag{cursor:grabbing!important}
+.vc-svg{position:absolute;left:0;top:0;display:block;font-family:var(--f-mono);overflow:visible}
+.vc-view{position:absolute;left:0;right:0;overflow:hidden}
+.vc-lay{position:absolute;left:0;right:0}
+/* settled: the neighbour copies fade out at both ends; the line is masked, the page behind it is not touched */
+.vc-view.vc-fade{-webkit-mask-image:linear-gradient(90deg,rgb(0 0 0/var(--vcm,0)),#000 6%,#000 94%,rgb(0 0 0/var(--vcm,0)));mask-image:linear-gradient(90deg,rgb(0 0 0/var(--vcm,0)),#000 6%,#000 94%,rgb(0 0 0/var(--vcm,0)))}
+.vc-svg *{vector-effect:non-scaling-stroke}
+.vc-o{fill:var(--p-fill);stroke:var(--p-ink);stroke-width:2px;stroke-linejoin:round}
+.vc-r{fill:var(--p-bg2);stroke:var(--p-ink);stroke-width:1.5px;stroke-linejoin:round}
+.vc-c{stroke:var(--p-ink);stroke-width:1.25px;stroke-linejoin:round}
+.vc-i{fill:none;stroke:var(--p-ink);stroke-width:1px;stroke-linecap:round}
+.vc-d{fill:none;stroke:var(--p-dim);stroke-width:.75px}
+.vc-k{fill:var(--p-ink)}
+.vc-bolt{fill:var(--p-bg2);stroke:var(--p-ink);stroke-width:1px}
+.vc-hl{stroke:var(--p-dim);stroke-width:1}
+.vc-gl{stroke:var(--dim);stroke-width:1}
+.vc-fl{stroke:var(--ink);stroke-width:2}
+.vc-ln{fill:none;stroke:var(--p-ink);stroke-width:2px}
+.vc-sh{stroke:var(--p-ink);stroke-width:3px;stroke-linecap:round}
+.vc-w{fill:none;stroke:var(--p-ink);stroke-width:2px}
+.vc-belt{fill:none;stroke:var(--p-ink);stroke-width:2.25px}
+.vc-cl{stroke:none}
+.vc-chn{fill:none;stroke:var(--p-ink);stroke-width:3px;stroke-dasharray:4 2.5}
+.vc-vb{stroke:var(--p-dim);stroke-width:1.5;stroke-dasharray:10 4}
+.vc-sp6{stroke:var(--p-ink);stroke-width:3px;stroke-linecap:round}
+.vc-rodO{stroke:var(--p-ink);stroke-width:10px;stroke-linecap:round}
+.vc-rodI{stroke:var(--p-bg2);stroke-width:6px;stroke-linecap:round}
+.vc-lk{fill:var(--p-bg2);stroke:var(--p-ink);stroke-width:1px}
+.vc-cb{stroke:var(--p-dim);stroke-width:1.5px;stroke-linecap:round}
+.vc-tk{stroke:var(--p-spot);stroke-width:2px;stroke-linecap:round}
+.vc-spf{fill:var(--p-spot)}
+.vc-ok{fill:none;stroke:var(--p-ok);stroke-width:4px}
+.vc-lamp{fill:var(--p-fill);stroke:var(--p-ink);stroke-width:2px}
+.vc-lamp.on{fill:var(--p-ok)}
+.vc-paper{fill:var(--p-bg2);stroke:var(--p-ink);stroke-width:2px}
+.vc-wf{fill:none;stroke:var(--p-ink);stroke-width:1px}
+.vc-nc{fill:none;stroke:var(--p-spot);stroke-width:1.5}
+.vc-nt{fill:var(--p-ink);font:600 10px var(--f-mono);letter-spacing:.06em}
+.vc-tt{fill:var(--p-ink);font:700 10px var(--f-mono);letter-spacing:.08em;text-anchor:middle}
+.vc-td{fill:var(--p-dim);font:600 10px var(--f-mono);letter-spacing:.08em}
+.vc-tg{fill:var(--p-ink);font:700 8px var(--f-mono);text-anchor:middle}
+.vc-stp{fill:var(--p-bg2);stroke:var(--p-spot);stroke-width:3px}
+.vc-stt{fill:var(--p-spot);font:400 23px var(--f-stn);letter-spacing:.08em;text-anchor:middle}
+/* the x-ray screen: the one allowed exception to the tokens */
+.vc-xr{fill:#06182A}
+.vc-xt{fill:#7CF7D4;font:600 11px var(--f-mono);letter-spacing:.06em}
+.vc-xh{font-size:9px;opacity:.7}
+.vc-xtr{fill:#7CF7D4;opacity:.2}
+.vc-xb{fill:#7CF7D4}
+.vc-xl{fill:none;stroke:#7CF7D4;stroke-width:1;opacity:.75}
+.vc-xbm{fill:#7CF7D4;opacity:.22}
+.vc-xbl{stroke:#7CF7D4;stroke-width:2}
+/* depth layers */
+.vc-bk{opacity:.3}
+.vc-bk *{fill:none;stroke:var(--dim);stroke-width:1}
+.vc-bk .vc-st{fill:var(--dim);stroke:none;font:400 64px var(--f-stn);letter-spacing:.06em;opacity:.45}
+/* callouts */
+.vc-bal circle{fill:var(--bg);stroke:var(--ink);stroke-width:2}
+.vc-bal .n{fill:var(--ink);font:700 11px var(--f-mono);text-anchor:middle}
+.vc-bal .nm{fill:var(--dim);font:600 11px var(--f-mono);letter-spacing:.06em}
+.vc-bal.on circle{fill:var(--spot)}
+.vc-bal.on .n{fill:var(--onspot)}
+.vc-bal.on .nm{fill:var(--ink)}
+.vc-bll{stroke:var(--dim);stroke-width:1;stroke-dasharray:2 3}
+/* mini-map */
+.vc-mmd{stroke:var(--grid2);stroke-width:1}
+.vc-mmb{stroke:var(--dim);stroke-width:1.5}
+.vc-mmi *{fill:var(--bg);stroke:var(--ink);stroke-width:1}
+.vc-mmi{opacity:.6}.vc-mmi.on{opacity:1}.vc-mmi.on *{stroke:var(--spot)}
+.vc-mmn{fill:var(--dim);font:600 9px var(--f-mono);text-anchor:middle}
+.vc-mmn.on{fill:var(--spot)}
+.vc-mmc{fill:none;stroke:var(--spot);stroke-width:1.5}
+.vc-mms{fill:var(--spot)}
+.vc-small .vc-sm,.vc-small .vc-bk,.vc-small .vc-cb{display:none}
+/* draw-on: a pen dash on the outlines, then the fills, then the details (vars set per draw slot only while it draws) */
+.vc-pl{stroke-dasharray:var(--vcda,none);stroke-dashoffset:calc(1 - var(--vcs,1))}
+.vc-pf{fill-opacity:var(--vcf,1)}
+.vc-pd{opacity:var(--vcdt,1)}
+/* gears, a fed idea */
+.vc-gr{fill:var(--p-bg2);stroke:var(--p-ink);stroke-width:1.25px;stroke-linejoin:round}
+.vc-it{fill:var(--p-ink);font:600 15px var(--f-mono);letter-spacing:.02em}
+/* stopped: accents and lamps go to --bad */
+.vc-halt{--p-spot:var(--bad);--spot:var(--bad);--p-ok:var(--bad)}
+.vc-halt .vc-lamp{fill:var(--bad)}
+/* parts that react: a pointer, a spot outline, a small move (in the frame code) */
+.vc-hit{position:absolute;left:0;top:0;padding:0;border:0;background:transparent;cursor:pointer}
+.vc-hit:focus-visible{outline:2px solid var(--spot);outline-offset:2px}
+/* DETAIL A: station buttons (settled view), the round window with a live loupe, its leader and scale bar */
+.vc-stn{position:absolute;left:0;top:0;padding:0;border:0;background:transparent;cursor:zoom-in}
+.vc-stn:focus-visible{outline:2px dashed var(--spot);outline-offset:2px}
+.vc-det{opacity:0;visibility:hidden;transition:opacity .18s,visibility 0s .18s}
+.vc-det.on{opacity:1;visibility:visible;transition:opacity .18s}
+.vc-dbg{fill:var(--bg)}
+:root[data-view="mt"] .vc-dbg{fill:var(--p-fill)}
+.vc-dring{fill:none;stroke:var(--ink);stroke-width:1.5}
+.vc-dm{fill:none;stroke:var(--spot);stroke-width:1.5;stroke-dasharray:6 4}
+.vc-dl{fill:none;stroke:var(--spot);stroke-width:1.25}
+.vc-dml{fill:var(--spot);font:700 12px var(--f-mono)}
+.vc-dcap{fill:var(--ink);font:700 11px var(--f-mono);letter-spacing:.06em}
+.vc-dsc{fill:var(--dim);font:600 10px var(--f-mono);letter-spacing:.06em}
+.vc-dbar{fill:var(--ink);fill-rule:evenodd;stroke:var(--ink);stroke-width:1}
+.vc-door.vc-ho,.vc-ho .vc-paper{stroke:var(--p-spot);stroke-width:3px}

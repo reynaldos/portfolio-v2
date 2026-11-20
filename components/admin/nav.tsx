@@ -7,6 +7,7 @@ import { useState } from "react";
 const NAV = [
   ["/admin/profile", "Profile"],
   ["/admin/projects", "Projects"],
+  ["/admin/machine", "Machine"],
   ["/admin/password", "Password"],
 ] as const;
 

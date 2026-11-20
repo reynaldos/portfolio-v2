@@ -264,7 +264,7 @@ How we hit it:
 ### One loop
 
 `components/hero/hero.tsx` (client) mounts in an effect:
-1. `clock = createClock({ n: P.length, rate: 0.65 })` (kept in a ref).
+1. `clock = createClock({ n: P.length, rate: 0.75 })` (kept in a ref).
 2. `line = mountLine(stageEl, { P, settle: true, ui })`.
 3. One `requestAnimationFrame` loop: `clock.tick(dt, scrollT())` → `chrome(dt)` (card, readout, patent, name block) → `line.frame(st, dt)` → `line3d?.frame(st, dt)`.
 4. Cleanup (also run when Activity hides the page) cancels the loop, removes listeners and destroys the SVG.
@@ -279,7 +279,7 @@ React re-renders only on discrete events through `useSyncExternalStore(clock.sub
 - Draw-on: `drawT` counts frame time from mount. The clock holds for 1.7 s of frame time (lab `DRAW_S`). Reduced motion: no draw-on.
 - Tour: the camera follows the sheet (`camT`). The endless line wraps by one period `PER = 4400` with no visible jump.
 - Settle (D): target `s = 1` when `st.T >= 0.93 && st.idea == null && !view3d`, else 0. Eased about 1.2 s (none with reduced motion). At `s = 1` the camera is still, the line is 94 % of the width at the bottom, its floor 16 px above the output strip, and `ui.who(s, whoY)` centres the name. A scroll back, a fed idea or the 3D view gives the tour back.
-- Reduced motion: no springs, no idle motion, no draw-on. The default state is kickoff item 4.1.
+- Reduced motion: no springs, no idle motion, no draw-on. Default (kickoff 4.1): the settled title view with a still camera, paused; Play or scroll runs the machine in place.
 
 ### Project data → machine
 
@@ -343,8 +343,8 @@ Every easter egg, interaction and small live detail is listed here. Small detail
 | ONLINE lamp + live clock + `ATLANTA, GA` | top strip, contact | 3.1, 9.1 | edited: clock + place now; lamp real from Rey's Mac (SwiftBar toggle, ping every 2 min, OFF SHIFT after 5 min), Phase 13b |
 | Git status (time since last push, +/− lines, branch, short hash; never commit messages), sample in the prototype | top strip / prompt / footer REVISIONS | 3.1, 10.1 | edited: real with a read-only token, private names masked; shape (last 3 pushes or a grid) scoped in 10.1 |
 | Command-line bar: `rey@machine %`, `type help`, Tab complete, typo help, output style, hidden on phones | site | 3.1 | confirmed + ↑/↓ history, `/` focus; one-line output, panel for multi-line; every line saved + admin log (13b) |
-| Commands, one by one: `help home work about contact open <slug> ls view map plant dock replay` + hero `feed run cover estop jam fix explode` + work `lever` + any new ones (for example `git`, `whoami`, `sudo hire rey`) | site, pages | 3.1, 4.1, 6.1 | to check |
-| Loader + START-UP REPLAY. Leading option: round 12 Loader D "hopper" (each loaded file drops into the hopper as a part, terminal log on the left), then a blank sheet and hero D draws itself in | site, footer | 4.1, 10.1 | moved to 4.1 |
+| Commands, one by one: `help home work about contact open <slug> ls view map plant dock replay` + hero `feed run cover estop jam fix explode` + work `lever` + any new ones (for example `git`, `whoami`, `sudo hire rey`) | site, pages | 3.1, 4.1, 6.1 | hero (4.1) edited: `feed run cover replay estop jam fix`, `explode` cut; work `lever` in 6.1 |
+| Loader + START-UP REPLAY. Leading option: round 12 Loader D "hopper" (each loaded file drops into the hopper as a part, terminal log on the left), then a blank sheet and hero D draws itself in | site, footer | 4.1, 10.1 | edited (4.1): no loader at launch, draw-on only, once per session; hopper → Later; START-UP REPLAY in 10.1 |
 | Commands now: `help home work about contact open ls view resume email sudo hire rey hire clear`, `sudo <other>`; `phone`, `whoami` cut | site | 3.1 | confirmed |
 | Admin text commands (name → reply / link) + prompt log page | admin | 3.1 | new, Phase 13b |
 | Résumé themed per view (3 styles), reveal + download options | site | later | idea |
@@ -353,9 +353,9 @@ Every easter egg, interaction and small live detail is listed here. Small detail
 | Sound (opt-in) | site | later | idea |
 | 404 drawing and copy | site | 3.1 | edited: board D "lost on the floor plan" (round-12 canvas, row 11), `whereami` on the 404 |
 | Mat decals (rulers, angle lines, protractor, `CUTTING MAT · A1`) | site | 3.1 | edited (2026-11-19, Rey's reference mat): prototype colours kept (board `#14382E`, lines `--grid2`, labels `--dim`); ruler band on the top and left only; 15–75° lines and a 10 cm protractor from the bottom-left corner; 45° pair into the bottom-right corner with a 5 cm arc; arc + angle at each crossing; paper-size corner marks A3–A7 (hidden on phones); label stays home only |
-| Hero: draw-on, tour, settle, card (KEEP, ×, NEXT UP), REVERSE tag, Pause, gear covers, finished-sheet click, drag pan, VIEW IN 3D nudge | hero | 4.1 | to check |
-| Feed It → patent sheet (PNG, SEND IT TO REY), the idea following the visitor | hero, work, contact, footer | 4.1 | to check |
-| E-stop / jam banner | hero | 4.1 | to check |
+| Hero: draw-on, tour, settle, card (KEEP, ×, NEXT UP), REVERSE tag, Pause, gear covers, finished-sheet click, drag pan, VIEW IN 3D nudge | hero | 4.1 | confirmed + `replay` command; rate 0.75; return to `/` keeps the machine where it was; all machine text editable (JSON + admin, 4.9b) |
+| Feed It → patent sheet (PNG, SEND IT TO REY), the idea following the visitor | hero, work, contact, footer | 4.1 | edited: 140 chars; sheet beside the machine ≈ 1 s → centred modal; SEND morphs into the contact form (9.4b); `IDEA FILED` stamp cut; PNG content reviewed later |
+| E-stop / jam banner | hero | 4.1 | edited: commands only (`estop jam fix`), no button |
 | 3D view controls (orbit, zoom steps, RESET VIEW, keys) | hero | 5.1 | to check |
 | Work: rack, crane, rotary switch, LIGHT UP BY TECH chips, inspection table, RACK / PARTS LIST, sort, YOUR PROJECT bay, maintenance lever + experiments shelf | work | 6.1 | to check |
 | Case study: print sweep, PULL APART / PUT BACK, drag, layer hover and click, panels, parts list, PREVIOUS / NEXT | case | 7.1 | to check |
@@ -498,7 +498,7 @@ Answered 2026-11-19:
 - AI feature and sound: later. The AI feature is scoped during dev (§8 register).
 
 Still open:
-1. Loader: hopper loader D, or no loader (draw-on only)? Decided in kickoff 3.1.
+1. ~~Loader~~: answered in kickoff 4.1: no loader at launch, draw-on only.
 2. Git status and the viewing count: real, or cut? Kickoff 3.1.
 3. Other sample numbers ("Shipped by all visitors today", "TRUCK 02", reply time): real, or cut? Kickoff of their phase.
 4. v1 subdomain name, if not `v1`.

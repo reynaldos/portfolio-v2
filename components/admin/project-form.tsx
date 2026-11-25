@@ -65,7 +65,11 @@ export function ProjectForm({ id, values, stack, bank, media, sections, uploads 
         <Section title="Publish">
           <Pick name="status" label="Status" options={STATUS} defaultValue={values.status} />
           <p className={hint}>Publish needs a subtitle, summary, stack and cover. A draft leaves the featured slots.</p>
-          {values.status === "published" && <a href={`/work/${values.slug}`} target="_blank" rel="noopener" className="mono text-xs w-fit">View on the site ↗</a>}
+          {values.status === "published" ? (
+            <a href={`/work/${values.slug}`} target="_blank" rel="noopener" className="mono text-xs w-fit">View on the site ↗</a>
+          ) : (
+            <a href={`/admin/draft?id=${id}`} target="_blank" rel="noopener" className="mono text-xs w-fit">Preview the saved draft on the site ↗</a>
+          )}
         </Section>
         <div className="flex items-center gap-3 flex-wrap">
           <button type="submit" disabled={pending} className="bt go">{pending ? "Saving…" : "Save"}</button>

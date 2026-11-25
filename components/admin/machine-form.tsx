@@ -38,7 +38,7 @@ export function MachineForm({ initial, ready }: Props) {
   const F = (path: string[], label: string) => (
     <Field key={path.join(".")} label={label}>{(id) => <Input id={id} value={get(text, path)} onChange={(e) => set(path, e.target.value)} />}</Field>
   );
-  const group = (key: "parts" | "strip" | "card" | "readout" | "feed" | "patent" | "detail" | "banner" | "warehouse") =>
+  const group = (key: "parts" | "strip" | "card" | "readout" | "feed" | "patent" | "detail" | "banner" | "warehouse" | "case") =>
     Object.keys(text[key]).map((k) => F([key, k], k));
 
   return (
@@ -67,6 +67,10 @@ export function MachineForm({ initial, ready }: Props) {
       <Section title="Warehouse">
         <p className={hint}>The work page: heading, switch and lamp labels, shelf plates, lever, inspection table and the YOUR PROJECT bay. <code>{"{n}"}</code> is a count, <code>{"{from}"}</code> and <code>{"{to}"}</code> the open bay numbers.</p>
         {group("warehouse")}
+      </Section>
+      <Section title="Case study">
+        <p className={hint}>The project page: header, PULL APART, layer panel and parts list. <code>{"{name}"}</code> project name, <code>{"{slug}"}</code> its URL part, <code>{"{n}"}</code> its number, <code>{"{total}"}</code> project count, <code>{"{type}"}</code> project type.</p>
+        {group("case")}
       </Section>
       <Section title="Other">
         {F(["stamp"], "Stamp")}

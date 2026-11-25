@@ -1,4 +1,5 @@
 import { cacheLife, cacheTag } from "next/cache";
+import { draftMode } from "next/headers";
 import { db } from "@/lib/db";
 import { Prisma } from "@/lib/generated/prisma/client";
 import { mergeText, DEFAULT_TEXT } from "@/lib/machine/text";
@@ -46,14 +47,19 @@ export async function getProjects() {
   return db.project.findMany({ where: published, orderBy: { sortOrder: "asc" } });
 }
 
-// one published project with its media, plus the previous and next ones (wraps around, so never a dead end)
+// one published project with its media, plus the previous and next ones (wraps around, so never a dead end).
+// In draft mode (admin preview) this runs fresh on each request and also finds drafts.
 export async function getProject(slug: string) {
   "use cache";
   cacheLife("max");
   cacheTag(TAGS.projects);
-  const project = await db.project.findFirst({ where: { ...published, slug }, include: { media: { orderBy: { sortOrder: "asc" } } } });
+  const { isEnabled: drafts } = await draftMode();
+  const project = await db.project.findFirst({ where: drafts ? { slug } : { ...published, slug }, include: { media: { orderBy: { sortOrder: "asc" } } } });
   if (!project) return null;
   const list = await db.project.findMany({ where: published, orderBy: { sortOrder: "asc" }, select: { slug: true, title: true } });
+  // a draft is not in the list: it sits after the last one
   const i = list.findIndex((p) => p.slug === slug);
-  return { project, prev: list[(i - 1 + list.length) % list.length], next: list[(i + 1) % list.length] };
+  const at = i < 0 ? list.length : i;
+  const all = i < 0 ? [...list, { slug, title: project.title }] : list;
+  return { project, prev: all[(at - 1 + all.length) % all.length], next: all[(at + 1) % all.length], n: at + 1, total: all.length, drafts };
 }

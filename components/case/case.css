@@ -1,0 +1,84 @@
+/* case study: the project as an object that pulls apart, the written sections below */
+.cs-top{padding-top:20px}
+.cs-nav{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.cs-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px 32px;margin-top:20px}
+.cs-fig{margin:10px 0 8px;color:var(--ink)}
+.cs-line{margin-top:10px;font-size:clamp(16px,1.6vw,19px);line-height:1.35;color:var(--dim);max-width:52ch}
+.cs-meta{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.cs-num{font-size:clamp(48px,6vw,88px)}
+.cs-meta .lbl{flex-basis:100%}
+
+.cs-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,380px);gap:24px;margin-top:20px;align-items:start}
+.cs-stage{position:relative;height:clamp(320px,64vh,620px);border:1px dashed var(--dim);overflow:hidden;container-type:size}
+.cs-gl{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y}
+.cs-stage .labels{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:2}
+.cs-stage .lab{position:absolute;left:0;top:0;white-space:nowrap;will-change:transform;visibility:hidden}
+/* the cover's rect at rest: the orthographic zoom is min(W/720, H/500); the cover spans 528 × 322 and sits 12 above the centre */
+.cs-hero{--z:min(100cqw / 720,100cqh / 500);position:absolute;left:50%;top:calc(50% - 11.96 * var(--z));width:calc(527.97 * var(--z));height:calc(321.56 * var(--z));translate:-50% -50%;pointer-events:none;z-index:1}
+.cs-hero img{object-fit:cover}
+.cs-ready .cs-hero img{visibility:hidden}
+.cs-ui{position:absolute;left:12px;right:12px;bottom:12px;z-index:3;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;pointer-events:none}
+.cs-ui .bt{pointer-events:auto}
+.cs-hint{padding:4px 6px;background:var(--bg);color:var(--ink)}
+.cs-lb{position:relative;min-height:32px;padding-left:6px;pointer-events:auto;background:var(--bg);padding-right:8px;color:var(--ink)}
+.cs-lb:hover b,.cs-lb.on b{background:var(--spot);color:var(--onspot)}
+.cs-lb.on{outline:2px solid var(--spot)}
+
+.cs-panel{position:relative;padding:18px 18px 20px;min-height:320px}
+.cs-chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 16px}
+.cs-chips .chip{min-height:34px}
+.cs-lay{display:grid;gap:12px;font-size:15px;line-height:1.45}
+.cs-lay .bt{justify-self:start}
+.cs-lay .stamp{justify-self:start;margin:6px 0 2px}
+.cs-big{font:800 22px/1.15 var(--f-any);font-stretch:110%}
+.cs-wf{position:relative;height:150px;border:2px solid var(--ink);background:var(--bg2)}
+.cs-wf i{position:absolute;border:2px solid var(--ink)}
+.cs-wf i:nth-child(1){left:4%;right:4%;top:6%;height:12%}
+.cs-wf i:nth-child(2){left:4%;width:56%;top:26%;bottom:8%}
+.cs-wf i:nth-child(3){left:64%;right:4%;top:26%;height:30%}
+.cs-wf i:nth-child(4){left:64%;right:4%;top:62%;bottom:8%;border-style:dashed}
+.cs-chain{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.cs-chain span{padding:8px 10px;border:2px solid var(--ink);background:var(--bg2);font:600 12px/1 var(--f-mono);text-transform:uppercase}
+.cs-chain span:first-child{background:var(--spot);color:var(--onspot)}
+.cs-chain i{font:700 14px var(--f-mono);font-style:normal}
+.cs-lamps{display:flex;gap:10px}
+.cs-dl{display:grid;grid-template-columns:72px minmax(0,1fr);gap:6px 10px;margin:0;font:400 13px/1.4 var(--f-mono)}
+.cs-dl dt{color:var(--dim);text-transform:uppercase}
+.cs-dl dd{margin:0;overflow-wrap:anywhere}
+
+.cs-side{display:grid;gap:20px}
+.cs-parts{padding:14px 16px}
+.cs-parts .lbl{margin-bottom:10px;color:var(--ink)}
+.cs-proof{display:flex;flex-wrap:wrap;gap:8px}
+
+.cs-doc{padding-top:56px;padding-bottom:64px}
+.cs-col{max-width:68ch}
+.cs-run{border-top:2px solid var(--ink)}
+.cs-row{display:flex;gap:14px;padding:14px 0;border-bottom:1px solid var(--ink)}
+.cs-row .co{flex:none;align-self:flex-start}
+.cs-nm{flex:none;width:96px;padding-top:4px;font-size:16px;line-height:1.15;letter-spacing:.08em;color:var(--spot);text-transform:uppercase}
+.cs-txt{display:grid;gap:10px;min-width:0;padding-top:3px;font-size:16px;line-height:1.5}
+.cs-h{font:800 20px/1.2 var(--f-any);font-stretch:110%}
+.cs-gal{display:grid;gap:12px;margin-top:28px}
+.cs-media{display:block;width:100%;height:auto;border:2px solid var(--ink)}
+.cs-loop{position:relative}
+.cs-loop video{display:block;width:100%;height:auto;border:2px solid var(--ink);cursor:pointer}
+.cs-loop .bt{position:absolute;left:10px;bottom:10px}
+.cs-end{display:flex;flex-wrap:wrap;gap:8px;margin-top:28px}
+
+.cs-nogl .cs-hero{top:46%;width:min(78%,calc((100% - 120px) * 1.6));height:auto;aspect-ratio:16/10;border:2px solid var(--ink);background:var(--bg2)}
+
+@media (max-width:900px){
+  .cs-grid{grid-template-columns:minmax(0,1fr)}
+  .cs-panel{min-height:0}
+}
+@media (max-width:720px){
+  .cs-nav .bt{min-height:44px}
+  .cs-nav .cs-pn{flex:1 1 40%}
+  .cs-meta .bignum{display:none}
+  .cs-ui .bt,.cs-chips .chip,.cs-end .bt,.cs-lay .bt,.cs-loop .bt{min-height:44px}
+  /* 44 px to tap, the look stays 32 */
+  .cs-lb::after{content:"";position:absolute;inset:-6px 0}
+  .cs-row{flex-wrap:wrap;gap:8px 12px}
+  .cs-txt{flex-basis:100%}
+}

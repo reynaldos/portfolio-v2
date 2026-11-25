@@ -2,9 +2,13 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Suspense, ViewTransition } from "react";
+import { Suspense } from "react";
+import { CaseStage, Loop, type CaseData } from "@/components/case/case";
+import { exitDraft } from "@/lib/actions/draft";
 import { SECTION_KINDS } from "@/lib/admin-schemas";
-import { getProject, getProjects } from "@/lib/data";
+import { getMachineText, getProject, getProjects } from "@/lib/data";
+import { pad } from "@/lib/machine/math";
+import { fill } from "@/lib/machine/text";
 import { mediaUrl, years } from "@/lib/site";
 
 export const ensureStatic = "navigation";
@@ -19,16 +23,18 @@ export async function generateMetadata({ params }: PageProps<"/work/[slug]">): P
 }
 
 type Section = { kind: string; heading: string; body: string; mediaKey?: string; mediaAlt?: string };
+type Text = Awaited<ReturnType<typeof getMachineText>>["case"];
 
 const paras = (t: string) => t.split(/\n{2,}/).map((p) => p.trim()).filter(Boolean);
 const kindLabel = (k: string) => SECTION_KINDS.find(([x]) => x === k)?.[1] ?? k;
-const isVideo = (key: string) => /\.(mp4|webm)$/i.test(key);
+const host = (url: string) => url.replace(/^https?:\/\//, "").replace(/\/$/, "");
 
-function Media({ k, alt }: { k: string; alt: string }) {
-  return isVideo(k) ? (
-    <video src={mediaUrl(k)} aria-label={alt} controls muted loop playsInline preload="metadata" className="w-full border-2 border-ink" />
+// a loop plays muted while on screen; an image stays next/image
+function Media({ k, alt, text }: { k: string; alt: string; text: Text }) {
+  return /\.(mp4|webm)$/i.test(k) ? (
+    <Loop src={mediaUrl(k)} alt={alt} text={text} />
   ) : (
-    <Image src={mediaUrl(k)} alt={alt} width={1280} height={800} sizes="(max-width: 720px) 100vw, 60vw" className="h-auto w-full border-2 border-ink" />
+    <Image src={mediaUrl(k)} alt={alt} width={1280} height={800} sizes="(max-width: 720px) 100vw, 68ch" className="cs-media" />
   );
 }
 
@@ -40,130 +46,158 @@ export default function CasePage({ params }: PageProps<"/work/[slug]">) {
   );
 }
 
-// Plain case study: every field that is set, nothing for one that is not. The 3D layers join in Phase 7.
+// the one data read of the page (getProject also finds drafts in draft mode)
 async function Case({ params }: { params: PageProps<"/work/[slug]">["params"] }) {
-  const found = await getProject((await params).slug);
+  const [found, all] = await Promise.all([getProject((await params).slug), getMachineText()]);
   if (!found) notFound();
-  const { project: p, prev, next } = found;
+  return <CaseView {...found} text={all.case} />;
+}
+
+type Found = NonNullable<Awaited<ReturnType<typeof getProject>>>;
+
+// The case study: header, the 3D object with its layer panel, parts list, proof, the written sections, media, the way on.
+function CaseView({ project: p, prev, next, n, total, drafts, text }: Found & { text: Text }) {
   const sections = (Array.isArray(p.sections) ? p.sections : []) as Section[];
-  const facts = [
-    ["TYPE", p.type.toUpperCase()],
-    ["ROLE", p.role],
-    ["COMPANY", p.company],
-    ["YEAR", years(p.yearStart, p.yearEnd)],
-  ].filter((f): f is [string, string] => !!f[1]);
-  const layers = [
-    ["10 IDEA", p.summary],
-    ["20 DESIGN", p.designNote],
-    ["30 BUILD", p.stack.join(" · ")],
-    ["40 TEST", p.testNote],
-    ["50 SHIP", p.liveUrl && `${p.linkStatus.toUpperCase()} · ${p.liveUrl.replace(/^https?:\/\//, "")}`],
-  ].filter((l): l is [string, string] => !!l[1]);
+  const more = total > 1;
+  const prevLabel = fill(text.prev, { n: pad(((n + total - 2) % total) + 1), name: prev.title.toUpperCase() });
+  const nextLabel = fill(text.next, { n: pad((n % total) + 1), name: next.title.toUpperCase() });
+  const visit = p.liveUrl && p.linkStatus !== "offline" ? p.liveUrl : null;
+  const live = !p.liveUrl ? "" : p.linkStatus === "offline" ? text.offline : p.linkStatus === "archived" ? `${host(p.liveUrl)} · ${text.archived}` : host(p.liveUrl);
+  const year = years(p.yearStart, p.yearEnd);
+  const data: CaseData = {
+    slug: p.slug,
+    cover: mediaUrl(p.coverKey),
+    coverAlt: p.coverAlt,
+    summary: p.summary,
+    designNote: p.designNote,
+    testNote: p.testNote,
+    stack: p.stack,
+    type: p.type,
+    live,
+    year,
+    visit,
+    repo: p.repoUrl,
+    prev: more ? prev.slug : null,
+    next: more ? next.slug : null,
+  };
+  const parts = [
+    [text.type, p.type],
+    [text.role, p.role],
+    [text.company, p.company],
+    [text.stack, p.stack.join(" · ")],
+    [text.live, live],
+    [text.repoRow, p.repoUrl && host(p.repoUrl)],
+    [text.year, year],
+  ].filter((r): r is [string, string] => !!r[1]);
 
   return (
-    <article className="wrap grid gap-10 py-12">
-      <Link href="/work" className="nav w-fit">
-        ← ALL WORK
-      </Link>
-      <header className="grid gap-3">
-        <p className="cap">FIG. 3 — {p.title.toUpperCase()}</p>
-        <h1 className="h1">{p.title}</h1>
-        <p className="text-lg">{p.subtitle}</p>
-      </header>
-      {/* the work page's inspection-table cover zooms into this box (same name, one per page) */}
-      <ViewTransition name={`cover-${p.slug}`} share="zoom" default="none">
-        <div data-hero className="pt flat">
-          <Image src={mediaUrl(p.coverKey)} alt={p.coverAlt} width={1440} height={900} sizes="(max-width: 1440px) 100vw, 1440px" fetchPriority="high" className="block h-auto w-full" />
-        </div>
-      </ViewTransition>
-      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]">
-        <div className="grid content-start gap-8">
-          {layers.length > 0 && (
-            <dl className="grid gap-px border-2 border-ink bg-ink sm:grid-cols-2">
-              {layers.map(([k, t]) => (
-                <div key={k} className="grid content-start gap-1 bg-bg p-3">
-                  <dt className="lbl">{k}</dt>
-                  <dd className="text-sm break-words">{t}</dd>
-                </div>
-              ))}
-            </dl>
+    <article>
+      {drafts && (
+        <form action={exitDraft} className="wrap flex flex-wrap items-center gap-3 pt-4">
+          <span className="warn">DRAFT PREVIEW · {p.status.toUpperCase()} · ONLY YOU SEE THIS</span>
+          <button type="submit" className="bt sm">EXIT PREVIEW</button>
+        </form>
+      )}
+      <div className="wrap cs-top">
+        <nav className="cs-nav" aria-label="Case study">
+          <Link href="/work" className="bt sm">
+            {text.allWork}
+          </Link>
+          <span className="grow" />
+          {more && (
+            <>
+              <Link href={`/work/${prev.slug}`} className="bt sm cs-pn" rel="prev">
+                {prevLabel}
+              </Link>
+              <Link href={`/work/${next.slug}`} className="bt sm cs-pn" rel="next">
+                {nextLabel}
+              </Link>
+            </>
           )}
-          {sections.map((s, i) => (
-            <section key={i} className="grid max-w-[68ch] gap-2">
-              <p className="lbl">{kindLabel(s.kind)}</p>
-              <h2 className="h2">{s.heading}</h2>
-              {paras(s.body).map((t, j) => (
-                <p key={j}>{t}</p>
-              ))}
-              {s.mediaKey && <Media k={s.mediaKey} alt={s.mediaAlt ?? ""} />}
-            </section>
-          ))}
-          {p.media.length > 0 && (
-            <div className="grid gap-3 sm:grid-cols-2">
-              {p.media.map((m) => (
-                <Media key={m.id} k={m.key} alt={m.alt} />
-              ))}
-            </div>
-          )}
-        </div>
-        <aside className="grid content-start gap-6">
-          {facts.length > 0 && (
-            <dl className="facts">
-              {facts.map(([k, v]) => (
-                <div key={k}>
-                  <dt className="lbl">{k}</dt>
-                  <dd className="mono text-sm">{v}</dd>
-                </div>
-              ))}
-            </dl>
-          )}
-          {p.stack.length > 0 && (
-            <div className="grid gap-2">
-              <p className="lbl">PARTS LIST</p>
-              <ul className="flex flex-wrap gap-2">
-                {p.stack.map((s) => (
-                  <li key={s} className="chip">
-                    {s}
-                  </li>
+        </nav>
+        <header className="cs-head">
+          <div>
+            <p className="cap">{fill(text.path, { slug: p.slug })}</p>
+            <p className="lbl cs-fig">{fill(text.caption, { name: p.title.toUpperCase() })}</p>
+            <h1 className="h1">{p.title}</h1>
+            <p className="cs-line">{p.subtitle}</p>
+          </div>
+          <div className="cs-meta">
+            <span className="bignum cs-num">{text.number}</span>
+            <span className="stamp">{text.stamp}</span>
+            <span className="lbl">{fill(text.count, { n: pad(n), total: pad(total), type: p.type.toUpperCase() })}</span>
+          </div>
+        </header>
+        <CaseStage p={data} text={text}>
+          {parts.length > 0 && (
+            <div className="pt cs-parts">
+              <p className="lbl">{text.parts}</p>
+              <dl className="cs-dl">
+                {parts.map(([k, v]) => (
+                  <div key={k} className="contents">
+                    <dt>{k}</dt>
+                    <dd>{v}</dd>
+                  </div>
                 ))}
-              </ul>
+              </dl>
             </div>
-          )}
-          {(p.liveUrl || p.repoUrl) && (
-            <p className="flex flex-wrap gap-2">
-              {p.liveUrl && p.linkStatus !== "offline" && (
-                <a className="bt go" href={p.liveUrl} target="_blank" rel="noopener">
-                  VISIT{p.linkStatus === "archived" && " (ARCHIVED)"} ↗
-                </a>
-              )}
-              {p.repoUrl && (
-                <a className="bt" href={p.repoUrl} target="_blank" rel="noopener">
-                  REPO ↗
-                </a>
-              )}
-            </p>
           )}
           {p.proof.length > 0 && (
-            <ul className="grid gap-2">
+            <ul className="cs-proof">
               {p.proof.map((t) => (
-                <li key={t} className="warn w-fit">
+                <li key={t} className="warn">
                   {t}
                 </li>
               ))}
             </ul>
           )}
-        </aside>
+        </CaseStage>
       </div>
-      {prev.slug !== p.slug && (
-        <nav aria-label="More work" className="flex flex-wrap justify-between gap-4 border-t-2 border-ink pt-6">
-          <Link href={`/work/${prev.slug}`} className="bt">
-            ← PREVIOUS · {prev.title}
-          </Link>
-          <Link href={`/work/${next.slug}`} className="bt">
-            NEXT · {next.title} →
-          </Link>
-        </nav>
-      )}
+      <div className="wrap cs-doc">
+        <div className="cs-col">
+          {sections.length > 0 && (
+            <div className="cs-run">
+              {sections.map((s, i) => (
+                <section key={i} className="cs-row">
+                  <span className="co">
+                    <b>{pad(i + 1)}</b>
+                  </span>
+                  <span className="cs-nm stn">{kindLabel(s.kind)}</span>
+                  <div className="cs-txt">
+                    <h2 className="cs-h">{s.heading}</h2>
+                    {paras(s.body).map((t, j) => (
+                      <p key={j}>{t}</p>
+                    ))}
+                    {s.mediaKey && <Media k={s.mediaKey} alt={s.mediaAlt ?? ""} text={text} />}
+                  </div>
+                </section>
+              ))}
+            </div>
+          )}
+          {p.media.length > 0 && (
+            <div className="cs-gal">
+              {p.media.map((m) => (
+                <Media key={m.id} k={m.key} alt={m.alt} text={text} />
+              ))}
+            </div>
+          )}
+          <nav className="cs-end" aria-label="More work">
+            <Link href="/work" className="bt">
+              {text.allWork}
+            </Link>
+            {visit && (
+              <a className="bt" href={visit} target="_blank" rel="noopener">
+                {text.visit}
+              </a>
+            )}
+            {more && (
+              <Link href={`/work/${next.slug}`} className="bt go">
+                {nextLabel}
+              </Link>
+            )}
+          </nav>
+        </div>
+      </div>
     </article>
   );
 }

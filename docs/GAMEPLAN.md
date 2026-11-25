@@ -275,7 +275,7 @@ Update the boxes after each task. Each task names the user story it serves, so c
 **Tests:** passed · **Result (6.9):** 18/18 unit + 21/21 e2e on the prod build · **Last run:** 2026-11-25 (after 6.9) · **Notes (6.9):** new e2e checks: TYPE and STACK plates do not overlap, ALL after TYPE has no plates, no `NEXT.JS 16` plate, the list selector rests on the first pick, moves on a row click with an overshoot and rests on the new row, phone chips = desktop chips, `?tech=react` → 3 rows on the phone list; screenshots `phase6/fix-*.png` looked at (TYPE and STACK settled, like the prototype). Fixed on the way: bays travelled on load with `?group=`. The repeated plate on a section that needs two shelves (`WORK · 5`) is kept, as in the prototype. **Earlier run:** passed · **Result:** 17/17 unit (`tmp-phase6-layout.tsx`: 8, 25, 50 projects × ALL/TYPE/STACK, open bays, experiments, tech rule, arrows, URL state) + 18/18 e2e on the prod build (`tmp-phase6-e2e.tsx`, headless Chrome over CDP) · **Last run:** 2026-11-25 · **Notes:** screenshot pairs prototype vs build (ALL, TYPE, STACK, tech, list, lever, idea × bp/pp/mt at 1440) in the scratchpad `phase6/`. Decided differences from the prototype: compact bays after the first 8 (YOUR PROJECT stays large, so a mixed row puts the open-bay row under the rack when the free end is short); YEAR row and column; REPO ↗; link status in the LIVE row and the VISIT slot; URL state (`view`, `group`, `tech`, `bay`, plus `lever=1` for the command hand-off); bay picks use `replaceState`, view/group/tech/lever push. First-load JS /work 211.8 KB gzip (/about 209.9; the island chunk is 7.6 KB). `tsc`, `eslint`, `build` clean. Open: the zoom morph is checked only as "startViewTransition ran" (headless cannot show the pairing); Rey to eyeball it; `lever` from another page needs `?lever=1` in the URL.
 
 ## Phase 7 — Case study
-- [ ] 7.1 **Kickoff Q&A.** Ask about:
+- [x] 7.1 **Kickoff Q&A.** Ask about:
   - `FIG. 3 — <NAME>`, name, one line; stage height `min(64vh, 620px)`
   - the halftone print sweep once on enter (≈ 0.9 s)
   - PULL APART / PUT BACK and the drag on the object; five layers `10 IDEA · 20 DESIGN · 30 BUILD · 40 TEST · 50 SHIP`; hover grow + spot outline; layer labels as buttons
@@ -283,14 +283,32 @@ Update the boxes after each task. Each task names the user story it serves, so c
   - empty fields: hide the layer content, or show `Placeholder …` text?
   - parts list (stack) in the right column under the panel; proof lines; media gallery and loops
   - written sections column (max ≈ 68 characters); ← ALL WORK; PREVIOUS / NEXT with the belt
-- [ ] 7.2 Static cover `<img>` in the `data-hero` box (LCP and fallback), the zoom morph target (US-09, US-15)
-- [ ] 7.3 3D layers on the shared canvas (lazy), print sweep, raycast hover and click (US-09)
-- [ ] 7.4 Panels, parts list, sections, proof, media, prev/next; minimal project view (US-09)
-- [ ] 7.5 No WebGL: cover image + a row of five layer buttons (US-18)
-- [ ] 7.5b Draft preview (from the Phase 2 kickoff): the admin opens a draft project page; `draftMode()` from an admin-only route handler, uncached read of drafts (US-21)
-- [ ] 7.6 Checks: 3 views, 375/1440, reduced motion, a 2-section and a 6-section project, a minimal project
 
-**Tests:** not run · **Result:** — · **Last run:** — · **Notes:** —
+  **Kickoff answers (2026-11-25):**
+  - Header: as the prototype: top row ← ALL WORK + ◀ PREV / NEXT ▶, path line `reysanchez.dev / work / <slug>`, `FIG. 3 — <NAME>`, name, one line; right: `1.00` + SHIPPED stamp + `PROJECT n OF N · TYPE` (real count).
+  - Print sweep: every visit (also after PREV / NEXT), waits for the zoom morph.
+  - Stage: as the prototype: PULL APART / PUT BACK, drag up / down, hint with `separation 0.00`, pointer tilt while apart. 3D on phones too (touch: button, labels and taps; a vertical drag stays page scroll).
+  - Layers: as prototype round 2: 3D label buttons, hover grow ≈ 1.04 + spot outline, click selects, the selected layer steps out, chip row in the panel.
+  - Panel: as the prototype: at-rest text; IDEA = summary in quotes; DESIGN = generic wireframe + design note; BUILD = stack chain `Sketch from the stack list` on every project (no custom diagram, no SQL); TEST = three lamps `2 pass · 1 trade-off` + test note; SHIP = stamp, type, live, year, VISIT ↗.
+  - Empty fields: the layer stays (always 5), its missing text hides; no placeholder copy.
+  - Right column: PARTS LIST (TYPE, ROLE, COMPANY, STACK, LIVE, REPO, YEAR; empty rows hide; HOST cut), then proof lines as warning tags.
+  - Written column: the case sections only. A project with no sections shows nothing there (no auto THE RUN rows).
+  - Loops: autoplay muted while on screen, click = pause / play; reduced motion = paused with a PLAY button.
+  - PREVIOUS / NEXT: both rows, wrap around Rey's order; plain navigation until the belt (Phase 11).
+  - Commands: `apart`, `together`, `layer <idea|design|build|test|ship>` (Tab complete), `next`, `prev`, `visit`.
+  - Copy: all case copy editable in a CASE group on the admin Machine text page (same `Profile.machine` JSON, no SQL) (task 7.7).
+  - No WebGL: cover `<img>` + a row of five layer buttons + the panel.
+  - Reduced motion: no print sweep, apart / together instant, no hover grow, no tilt, loops paused.
+- [x] 7.2 Static cover `<img>` in the `data-hero` box (LCP and fallback), the zoom morph target (US-09, US-15)
+- [x] 7.3 3D layers on the shared canvas (lazy), print sweep, raycast hover and click (US-09)
+- [x] 7.4 Panels, parts list, sections, proof, media, prev/next; minimal project view (US-09)
+- [x] 7.5 No WebGL: cover image + a row of five layer buttons (US-18)
+- [x] 7.5b Draft preview (from the Phase 2 kickoff): the admin opens a draft project page; `draftMode()` from an admin-only route handler, uncached read of drafts (US-21)
+- [x] 7.6 Checks: 3 views, 375/1440, reduced motion, a 2-section and a 6-section project, a minimal project
+- [x] 7.7 Case copy in `lib/machine/text.json` + a CASE group on the admin Machine page (from kickoff 7.1) (US-20)
+- [x] 7.8 Case prompt commands `apart together layer next prev visit` (from kickoff 7.1) (US-07)
+
+**Tests:** passed, with open items · **Result:** 5/5 unit + 32/33 UI (prod, after review fixes) + 32/32 UI (dev, before them) + 7/7 draft (prod) · **Last run:** 2026-11-25 · **Notes (review fixes):** a second model reviewed the diff (no blockers); fixed: a chip picked while three.js loads now opens the 3D object too (new check passes); logout and log-out-everywhere also end the draft preview (not run: server-action POST); the cover loads with CORS, so an R2 image without CORS falls back to the flat view instead of a broken texture; PLAY calls `play()` (autoplay may be blocked); the 3D labels lose their inline style on unmount; no `aria-pressed` on PULL APART / PUT BACK (its label says the state). Not fixed (low): a `router.refresh` of an open case rebuilds the 3D object. **Notes:** `tmp-phase7-math` (CSS rest rect = projected 3D cover within 0.5 px at 4 stage sizes; prev/next numbers wrap). `tmp-phase7-ui` headless Chrome: canvas mounts, static cover hides when the 3D cover is drawn, `data-hero` box on the rest rect, PULL APART / PUT BACK + `aria-pressed`, separation 1.00, labels, chips, label and canvas click, hover cursor (raycast), mouse drag both ways, put back clears the layer, commands `together apart layer next prev visit` + Tab complete, focus ring, no sideways scroll and 44 px targets at 375, 3D on phones, reduced motion instant; the one prod fail is `?dbg=nogl` (dbg is dev only; passes on dev). Zoom from `/work` OPEN PROJECT: static cover → wireframe → print sweep; no canvas left after going back. `tmp-phase7-draft` on prod: `/admin/draft` → login without a session, 404 on an unknown id, admin → redirect + draft cookie; banner only in draft mode; a forged cookie shows nothing; the public cache has no banner after draft requests. Screenshots prototype vs build (rest, apart, 5 layers, hover, no GL × bp/pp/mt × 1440/375) in the scratchpad `phase7/`, looked at. three.js not in the first-load chunks. `tsc`, `eslint`, `next build` clean. Decided differences: `data-hero` box placed by CSS (exact before three.js loads); cover texture from the loaded `/_next/image`; written column = sections as numbered rows; REPO ↗ in the SHIP panel; `PCFShadowMap` (three removed the soft one); no hover grow or tilt with reduced motion. Draft preview: `getProject` reads `draftMode()` inside its cache scope (fresh per request in draft mode), the admin form links drafts to `/admin/draft?id=`, the case page shows `DRAFT PREVIEW … EXIT PREVIEW`. **Open:** a draft-only project not tested (no draft row in the DB; no DB write by me); a draft with no cover shows a broken cover; loops not tested with real media (seed has no mp4/webm); zoom morph not seen by eye mid-flight; Safari and Firefox (13.5); the Machine page CASE save not run (no DB write).
 
 ## Phase 8 — About
 - [ ] 8.1 **Kickoff Q&A.** Ask about:

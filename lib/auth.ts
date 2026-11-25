@@ -1,5 +1,5 @@
 import "server-only";
-import { cookies } from "next/headers";
+import { cookies, draftMode } from "next/headers";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { db } from "@/lib/db";
@@ -23,6 +23,8 @@ export async function startSession(version: number) {
   (await cookies()).set(COOKIE, makeSession(version), { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/admin", maxAge: SESSION_DAYS * 86400 });
 }
 
+// also ends a draft preview in this browser
 export async function endSession() {
   (await cookies()).delete({ name: COOKIE, path: "/admin" });
+  (await draftMode()).disable();
 }

@@ -130,6 +130,11 @@ export const MachineInput = z.object({
   patent: z.object({ title: line, fig: line, caption: line, send: label, download: label, back: label, status: label, stoppedAt: label, noteA: line, noteB: line, stamp: label, statusLabel: label, stoppedLabel: label, dateLabel: label, saved: line, failed: line }),
   detail: z.object({ caption: line, mark: label, scale: label }),
   banner: z.object({ estop: line, jam: line, reset: label, clear: label }),
+  warehouse: z.object({
+    caption: line, title: label, count: line, groupBy: label, lightUp: label, lampsOn: line, rack: label, list: label, listCaption: line, openBays: line, rackTag: label, tableTag: label,
+    plateClient: label, plateWork: label, platePersonal: label, plateYours: label, plateExperiments: label, emptyCrate: label, leverTag: label, leverLabel: label, shelfOpen: line,
+    shipped: label, open: label, yourBay: label, yourLine: line, yourType: label, filed: label, filedLine: line, send: label, order: label, openProject: label, visit: label, repo: label,
+  }),
 });
 
 export const Ids = z.array(z.string().min(1)).max(500).refine((ids) => new Set(ids).size === ids.length, "An id is in the list two times.");

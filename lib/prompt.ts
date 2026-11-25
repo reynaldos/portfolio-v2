@@ -4,10 +4,14 @@ export type Command = { help: string; run: (arg: string) => Reply; args?: () => 
 
 const CMDS = new Map<string, Command>();
 
+// a page command may shadow a global one; the global comes back when the page goes
 export function register(name: string, cmd: Command) {
+  const prev = CMDS.get(name);
   CMDS.set(name, cmd);
   return () => {
-    if (CMDS.get(name) === cmd) CMDS.delete(name);
+    if (CMDS.get(name) !== cmd) return;
+    if (prev) CMDS.set(name, prev);
+    else CMDS.delete(name);
   };
 }
 

@@ -1,48 +1,66 @@
+import { getImageProps } from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
-import { getProjects } from "@/lib/data";
-import { years } from "@/lib/site";
+import { Warehouse } from "@/components/work/warehouse";
+import { getMachineText, getProfile, getProjects } from "@/lib/data";
+import { pad } from "@/lib/machine/math";
+import { fill } from "@/lib/machine/text";
+import { mediaUrl, years } from "@/lib/site";
+import { type Bay, CAPACITY, YOU, lit } from "@/lib/warehouse";
 
 export const metadata = { title: "Work" };
 
 type Project = Awaited<ReturnType<typeof getProjects>>[number];
-type Filter = { type?: string; stack?: string };
+type Filter = { type?: string; tech?: string };
 
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v)?.toLowerCase() || undefined;
 const href = (f: Filter) => {
   const q = new URLSearchParams(Object.entries(f).filter((e): e is [string, string] => !!e[1])).toString();
   return q ? `/work?${q}` : "/work";
 };
+// the 640 px cover from the image optimizer (the first srcSet entry)
+const cover640 = (src: string, alt: string) => getImageProps({ src, alt, width: 640, height: 400 }).props.srcSet?.split(" ")[0] ?? src;
+const bay = (p: Project, n: string): Bay => ({ slug: p.slug, n, name: p.title, line: p.subtitle, stack: p.stack, type: p.type, cover: cover640(mediaUrl(p.coverKey), p.coverAlt), alt: p.coverAlt, live: p.liveUrl, repo: p.repoUrl, status: p.linkStatus, year: years(p.yearStart, p.yearEnd) });
 
-// Plain parts list: the keyboard and no-JS path. The warehouse rack joins it in Phase 6.
+// The warehouse on desktop (client island over the rack data); the plain parts list is the phone, keyboard and no-JS path.
 export default async function Work({ searchParams }: PageProps<"/work">) {
-  const projects = await getProjects();
+  const [projects, profile, text] = await Promise.all([getProjects(), getProfile(), getMachineText()]);
+  const t = text.warehouse;
+  const rack = projects.filter((p) => p.type !== "experiment");
+  const items: Bay[] = rack.map((p, i) => bay(p, pad(i + 1)));
+  items.push({ slug: YOU, n: pad(Math.max(CAPACITY, rack.length) + 1), name: t.yourBay, line: t.yourLine, stack: [], type: "yours", cover: "", alt: "", live: null, repo: null, status: "live", year: "" });
+  const experiments = projects.filter((p) => p.type === "experiment").map((p, i) => bay(p, `X${i + 1}`));
   return (
-    <div className="wrap grid gap-6 py-12">
-      <header className="grid gap-3">
-        <p className="cap">FIG. 6 — WAREHOUSE. ONE BAY FOR EACH PRODUCT.</p>
-        <h1 className="h1">ALL WORK</h1>
-        <p className="lbl">{projects.length} SHIPPED</p>
+    <div className="wrap w-pg">
+      <header className="w-hd">
+        <div>
+          <p className="cap">{t.caption}</p>
+          <h1 className="h1">{t.title}</h1>
+        </div>
+        <p className="mono w-sum">{fill(t.count, { n: rack.length })}</p>
       </header>
-      {/* the static page holds the full list; a filtered URL streams its own */}
-      <Suspense fallback={<Parts projects={projects} filter={{}} />}>
-        <Filtered projects={projects} searchParams={searchParams} />
-      </Suspense>
+      <Warehouse items={items} experiments={experiments} techs={profile.skills} text={t} />
+      <div className="w-srv">
+        {/* the static page holds the full list; a filtered URL streams its own */}
+        <Suspense fallback={<Parts projects={projects} techs={profile.skills} filter={{}} />}>
+          <Filtered projects={projects} techs={profile.skills} searchParams={searchParams} />
+        </Suspense>
+      </div>
     </div>
   );
 }
 
-async function Filtered({ projects, searchParams }: { projects: Project[]; searchParams: PageProps<"/work">["searchParams"] }) {
+async function Filtered({ projects, techs, searchParams }: { projects: Project[]; techs: string[]; searchParams: PageProps<"/work">["searchParams"] }) {
   const sp = await searchParams;
-  return <Parts projects={projects} filter={{ type: one(sp.type), stack: one(sp.stack) }} />;
+  return <Parts projects={projects} techs={techs} filter={{ type: one(sp.type), tech: one(sp.tech) }} />;
 }
 
-function Parts({ projects, filter }: { projects: Project[]; filter: Filter }) {
+// the tech chips are the same 8 profile skills as the rack, with the same match rule
+function Parts({ projects, techs, filter }: { projects: Project[]; techs: string[]; filter: Filter }) {
   const types = [...new Set(projects.map((p) => p.type))];
-  const count = new Map<string, number>();
-  for (const s of projects.flatMap((p) => p.stack)) count.set(s, (count.get(s) ?? 0) + 1);
-  const stacks = [...count.keys()].sort((a, b) => count.get(b)! - count.get(a)! || a.localeCompare(b));
-  const rows = projects.filter((p) => (!filter.type || p.type === filter.type) && (!filter.stack || p.stack.some((s) => s.toLowerCase() === filter.stack)));
+  const tech = techs.find((t) => t.toLowerCase() === filter.tech);
+  const on = tech ? lit(projects, tech) : null;
+  const rows = projects.filter((p) => (!filter.type || p.type === filter.type) && (!on || on.has(p.slug)));
   const chip = (label: string, f: Filter, on: boolean) => (
     <Link key={label} className="chip" href={href(f)} scroll={false} aria-current={on || undefined}>
       {label}
@@ -53,14 +71,14 @@ function Parts({ projects, filter }: { projects: Project[]; filter: Filter }) {
     <div className="grid gap-4">
       <nav aria-label="Filter by type" className="flex flex-wrap items-center gap-2">
         <span className="lbl mr-1">TYPE</span>
-        {chip("ALL", { stack: filter.stack }, !filter.type)}
+        {chip("ALL", { tech: filter.tech }, !filter.type)}
         {types.map((t) => chip(t, { ...filter, type: filter.type === t ? undefined : t }, filter.type === t))}
       </nav>
       <nav aria-label="Filter by stack" className="flex flex-wrap items-center gap-2">
         <span className="lbl mr-1">STACK</span>
-        {stacks.map((s) => {
-          const on = filter.stack === s.toLowerCase();
-          return chip(s, { ...filter, stack: on ? undefined : s.toLowerCase() }, on);
+        {techs.map((t) => {
+          const sel = t === tech;
+          return chip(`${t} ${lit(projects, t).size}`, { ...filter, tech: sel ? undefined : t.toLowerCase() }, sel);
         })}
       </nav>
       {rows.length ? (

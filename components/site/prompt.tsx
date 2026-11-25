@@ -56,6 +56,8 @@ export function Prompt({ projects, email, resume }: Props) {
         },
       }),
       register("hire", { help: "send Rey a work order", run: hire }),
+      // the work page takes this one over while it shows
+      register("lever", { help: "pull the maintenance lever on the rack", run: () => (router.push("/work?lever=1"), "to the warehouse") }),
       register("sudo", { help: "try it", run: (a) => (/^hire( rey)?$/i.test(a) ? hire() : "nice try. this incident will be reported.") }),
       register("clear", { help: "clear the output", run: () => {} }),
     ];

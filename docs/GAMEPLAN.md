@@ -234,7 +234,7 @@ Update the boxes after each task. Each task names the user story it serves, so c
 **Tests:** passed (headless), real Chrome not run · **Result:** 43/44 e2e + 1 timing re-check passed · **Last run:** 2026-11-20 (after the 3D framing change) · **Notes (framing):** Rey picked a closer 3D framing so the hatched sides read: about 2.25 stations across (the lab's "+" step), capped so the tops stay under the balloon row (`frame3()`); checked at 1440×900 and 1280×720 against Rey's reference shot. e2e run by me: 43 passed; "patent sheet out" failed on the 9 s wait; re-checked alone: sheet out after 7.6 s, 3D still on, no errors (slow software frames). `tsc`, `eslint` clean. **Notes (5.8):** run once by the Fable agent: settled 2D vs 3D at 1440×900 and 1280×720, balloon row and name block within 3 px (measured 0.0 px), also after toggling back; fed idea while settled in 3D gives the tour back; DETAIL A off in 3D; Space toggles Pause with body focus, not in the idea field. Plotter chains fixed (the instanced links were all at the station origin). Side-face hatching now drawn on top and at screen size (≈ 7 px period), but at the tour framing a post's end face is only ~7 px wide, so it reads as a thin strip; Rey's reference shots are at the lab's "+" zoom step. Settled 3D: lab yaw, tilt lowered to ≈ 8° and weaker perspective so the whole line fits the bottom band (agent's call). `tsc`, `eslint` clean (re-run by me). **Earlier run (5.2–5.5):** `tmp-phase5-e2e` on dev, headless Chrome with software WebGL (run by the Fable agent, 3 clean runs; one earlier run had 2 timing failures, not seen again): the swing starts on the 2D drawing (0.00 px), no three.js before the click and loaded on use, SIDE VIEW back, drag orbit eases back, gear cover and finished-sheet clicks in 3D, Feed It stays in 3D, settled → 3D gives the tour back, border drawn after the first ship, reduced motion instant and still, 1280×720 / 1366×768 / 1100×700 / 760×900 with no overflow, view change in 3D, return to `/` = side view, no WebGL = no button. Prod (`tmp-phase5-chunks`): 14 first-load chunks, 232.4 KB gzip, no three.js chunk (three.js is 144 KB gzip, lazy). Draw calls 60–82 per frame. Headless frame time ~109 ms median (software GL; proves nothing for 60 fps). Rasterising the art at first use: ~0.8 s headless, async. Fixed on the way: a key press on a part after a drag was ignored (2D too); canvas class clash with the SVG ground hatch; 8-digit hex grid token. Different from the lab: framing ≈ 10 % larger (taller hero zone); small idle motions static in 3D (press shake, idlers, chain dash, fan, feed rollers); a view change or e-stop re-rasters (short hitch possible). `tsc`, `eslint` clean. Open: 5.6 real-Chrome session with Rey, 5.7 Safari and Firefox.
 
 ## Phase 6 — Work (warehouse)
-- [ ] 6.1 **Kickoff Q&A.** Ask about:
+- [x] 6.1 **Kickoff Q&A.** Ask about:
   - heading: `FIG. 6 — WAREHOUSE. ONE BAY FOR EACH PRODUCT.`, `ALL WORK`, `8 SHIPPED · 1 BAY FOR YOU`
   - the rack with 25–50 projects: are all bays large, or the first rows large and the rest small? The `17 OPEN BAYS` row: keep, or drop once there are many projects?
   - the YOUR PROJECT bay (dashed, spot colour) and the fed idea in it (`FILED · NEEDS REY`, SEND IT TO REY)
@@ -245,14 +245,34 @@ Update the boxes after each task. Each task names the user story it serves, so c
   - RACK / PARTS LIST toggle, sort by header, `1.00 SHIPPED` / `0.00 OPEN` state column
   - maintenance lever `PULL: EXPERIMENTS SHELF`: show real `experiment` projects instead of three placeholders?
   - prompt `ls`, `lever`
-- [ ] 6.2 Rack layout as a pure function of the project list and the grouping; temp test with 8, 25 and 50 items (US-08)
-- [ ] 6.3 Rack, bays, crane, rotary switch, tech chips, inspection table (client island) (US-08)
-- [ ] 6.4 Parts list in server HTML (the keyboard and screen-reader path), sort, filters (US-08, US-16)
-- [ ] 6.5 Lever + experiments shelf; YOUR PROJECT bay with the idea (US-07, US-05)
-- [ ] 6.6 OPEN PROJECT with the zoom morph name on the table cover (US-09)
-- [ ] 6.7 Checks: 3 views, 375/1440, reduced motion (no crane travel), no JS (parts list only)
 
-**Tests:** not run · **Result:** — · **Last run:** — · **Notes:** —
+  **Kickoff answers (2026-11-25):**
+  - Heading: as the prototype with the real count (`n SHIPPED · 1 BAY FOR YOU`). All warehouse copy is editable in the admin: a WAREHOUSE group on the Machine text page, same `Profile.machine` JSON, no new SQL (task 6.8).
+  - Rack: the first 8 projects in Rey's order are large bays (cover ≈ 200×125); the rest are compact bays (small cover + name), several per row. Changed in 6.9: all bays large.
+  - Open bays: real count against a capacity of 25 (`n OPEN BAYS`), hidden at 25+.
+  - YOUR PROJECT bay: as the prototype (dashed, spot; fed idea + `FILED · NEEDS REY`, table `SEND IT TO REY →`; else `START A WORK ORDER`; both go to `/contact`).
+  - Rotary switch: as the prototype (dial steps + ALL · TYPE · STACK buttons; the same bays travel, staggered; stencil plates with counts; divider posts). Reduced motion: instant.
+  - Groups: TYPE = CLIENT, WORK, PERSONAL, YOURS; STACK = one section per main framework (`stack[0]`), no SEE BAY cards.
+  - LIGHT UP BY TECH: the 8 profile skills with counts; match exact stack value first, then contains; lamps on, others dim, crane to the first lit bay, `LAMPS ON: n OF N`.
+  - Crane: as the prototype (rail, then mast, ≈ 0.5 s each; cover drops on the table after travel). Reduced motion: no travel.
+  - Inspection table: as the prototype + a YEAR row and `REPO ↗` when a repo exists; VISIT hides with no live URL.
+  - Link status: not live → the LIVE row and the VISIT slot show `ARCHIVED` / `OFFLINE`, bay lamp dim grey; STATE stays `1.00 SHIPPED`.
+  - RACK / PARTS LIST: rack is the default; view, group, tech and picked bay live in the URL (`?view=list&group=type&tech=react&bay=<slug>`). Parts list adds a YEAR column.
+  - Lever: real published `experiment` projects (kept off the main rack); 0 experiments → one crate `NOTHING ON THE BENCH YET`.
+  - Bays: click / Enter picks (crane + table); OPEN PROJECT goes to the case; arrow keys move between bays.
+  - Commands: `lever`, `group all|type|stack`, `light <tech>` / `light off`, with Tab complete. `ls` stays global.
+  - OPEN PROJECT: the table cover zooms into the case cover now (6.6), shared `cover-<slug>` name; Phase 11 reuses it.
+  - Phones (< 720 px) until Phase 12: the server parts list only; rack and table hidden.
+- [x] 6.2 Rack layout as a pure function of the project list and the grouping; temp test with 8, 25 and 50 items (US-08) — `lib/warehouse.ts`
+- [x] 6.3 Rack, bays, crane, rotary switch, tech chips, inspection table (client island) (US-08) — `components/work/warehouse.tsx` + `.css`
+- [x] 6.4 Parts list in server HTML (the keyboard and screen-reader path), sort, filters (US-08, US-16) — server list stays for phones and no JS; the island has its own sortable list; state in the URL
+- [x] 6.5 Lever + experiments shelf; YOUR PROJECT bay with the idea (US-07, US-05) — `lever`, `group`, `light` commands while /work shows; `lever` elsewhere goes to `/work?lever=1`
+- [x] 6.6 OPEN PROJECT with the zoom morph name on the table cover (US-09) — React `<ViewTransition name="cover-<slug>" share="zoom">` on the table cover and the case `data-hero` box
+- [x] 6.8 Warehouse copy in `lib/machine/text.json` + a WAREHOUSE group on the admin Machine page (from kickoff 6.1) (US-20)
+- [x] 6.7 Checks: 3 views, 375/1440, reduced motion (no crane travel), no JS (parts list only)
+- [x] 6.9 Edits after Rey's first look (2026-11-25): (a) duplicate React key on a plate that repeats on a second shelf (`WORK · 5`) left old plates behind, also in ALL; keys are now the plate position; (b) all bays the same large size (no compact bays); (c) a section that fits on one shelf starts a new shelf instead of splitting, and STACK groups ignore versions (`Next.js 16` = `Next.js`); (d) the parts list selector slides to the picked row with a small overshoot (≈ 0.4 s; none with reduced motion); (e) the phone list uses the same 8 skill chips and match rule as the rack (`?tech=`); (f) a page load with URL state no longer shows the bays travelling from ALL (US-08)
+
+**Tests:** passed · **Result (6.9):** 18/18 unit + 21/21 e2e on the prod build · **Last run:** 2026-11-25 (after 6.9) · **Notes (6.9):** new e2e checks: TYPE and STACK plates do not overlap, ALL after TYPE has no plates, no `NEXT.JS 16` plate, the list selector rests on the first pick, moves on a row click with an overshoot and rests on the new row, phone chips = desktop chips, `?tech=react` → 3 rows on the phone list; screenshots `phase6/fix-*.png` looked at (TYPE and STACK settled, like the prototype). Fixed on the way: bays travelled on load with `?group=`. The repeated plate on a section that needs two shelves (`WORK · 5`) is kept, as in the prototype. **Earlier run:** passed · **Result:** 17/17 unit (`tmp-phase6-layout.tsx`: 8, 25, 50 projects × ALL/TYPE/STACK, open bays, experiments, tech rule, arrows, URL state) + 18/18 e2e on the prod build (`tmp-phase6-e2e.tsx`, headless Chrome over CDP) · **Last run:** 2026-11-25 · **Notes:** screenshot pairs prototype vs build (ALL, TYPE, STACK, tech, list, lever, idea × bp/pp/mt at 1440) in the scratchpad `phase6/`. Decided differences from the prototype: compact bays after the first 8 (YOUR PROJECT stays large, so a mixed row puts the open-bay row under the rack when the free end is short); YEAR row and column; REPO ↗; link status in the LIVE row and the VISIT slot; URL state (`view`, `group`, `tech`, `bay`, plus `lever=1` for the command hand-off); bay picks use `replaceState`, view/group/tech/lever push. First-load JS /work 211.8 KB gzip (/about 209.9; the island chunk is 7.6 KB). `tsc`, `eslint`, `build` clean. Open: the zoom morph is checked only as "startViewTransition ran" (headless cannot show the pairing); Rey to eyeball it; `lever` from another page needs `?lever=1` in the URL.
 
 ## Phase 7 — Case study
 - [ ] 7.1 **Kickoff Q&A.** Ask about:

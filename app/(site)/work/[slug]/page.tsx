@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Suspense } from "react";
+import { Suspense, ViewTransition } from "react";
 import { SECTION_KINDS } from "@/lib/admin-schemas";
 import { getProject, getProjects } from "@/lib/data";
 import { mediaUrl, years } from "@/lib/site";
@@ -70,9 +70,12 @@ async function Case({ params }: { params: PageProps<"/work/[slug]">["params"] })
         <h1 className="h1">{p.title}</h1>
         <p className="text-lg">{p.subtitle}</p>
       </header>
-      <div data-hero className="pt flat">
-        <Image src={mediaUrl(p.coverKey)} alt={p.coverAlt} width={1440} height={900} sizes="(max-width: 1440px) 100vw, 1440px" fetchPriority="high" className="block h-auto w-full" />
-      </div>
+      {/* the work page's inspection-table cover zooms into this box (same name, one per page) */}
+      <ViewTransition name={`cover-${p.slug}`} share="zoom" default="none">
+        <div data-hero className="pt flat">
+          <Image src={mediaUrl(p.coverKey)} alt={p.coverAlt} width={1440} height={900} sizes="(max-width: 1440px) 100vw, 1440px" fetchPriority="high" className="block h-auto w-full" />
+        </div>
+      </ViewTransition>
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]">
         <div className="grid content-start gap-8">
           {layers.length > 0 && (

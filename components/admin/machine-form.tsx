@@ -38,7 +38,7 @@ export function MachineForm({ initial, ready }: Props) {
   const F = (path: string[], label: string) => (
     <Field key={path.join(".")} label={label}>{(id) => <Input id={id} value={get(text, path)} onChange={(e) => set(path, e.target.value)} />}</Field>
   );
-  const group = (key: "parts" | "strip" | "card" | "readout" | "feed" | "patent" | "detail" | "banner") =>
+  const group = (key: "parts" | "strip" | "card" | "readout" | "feed" | "patent" | "detail" | "banner" | "warehouse") =>
     Object.keys(text[key]).map((k) => F([key, k], k));
 
   return (
@@ -64,6 +64,10 @@ export function MachineForm({ initial, ready }: Props) {
       <Section title="Patent sheet">{group("patent")}</Section>
       <Section title="Detail window">{group("detail")}</Section>
       <Section title="Banners">{group("banner")}</Section>
+      <Section title="Warehouse">
+        <p className={hint}>The work page: heading, switch and lamp labels, shelf plates, lever, inspection table and the YOUR PROJECT bay. <code>{"{n}"}</code> is a count, <code>{"{from}"}</code> and <code>{"{to}"}</code> the open bay numbers.</p>
+        {group("warehouse")}
+      </Section>
       <Section title="Other">
         {F(["stamp"], "Stamp")}
         {F(["reverse"], "Reverse tag")}

@@ -46,8 +46,10 @@
   .pt{--field:var(--p-field);--ink:var(--p-ink);--dim:var(--p-dim);--bg:var(--p-fill);--bg2:var(--p-bg2);--fill:var(--p-fill);--spot:var(--p-spot);--onspot:var(--p-onspot);--ok:var(--p-ok);--grid:var(--p-grid);border:2px solid var(--ink);background:var(--fill);color:var(--ink);box-shadow:var(--p-sh)}
   .pt.sp{background:var(--spot);color:var(--onspot)}
   .pt.flat{box-shadow:none}
+  /* tape in every view: masking tape on the mat, clear blue-grey film on blueprint, near-white clear film on paper */
   .tape{position:absolute;width:64px;height:20px;background:rgba(240,226,150,.82);box-shadow:1px 2px 0 rgba(0,0,0,.18);transform:rotate(-8deg);pointer-events:none}
-  :root:not([data-view="mt"]) .tape{display:none}
+  :root:not([data-view="mt"]) .tape{background:rgba(205,220,235,.38);box-shadow:inset 0 0 0 1px rgba(235,245,255,.55),1px 1px 0 rgba(0,0,0,.08)}
+  :root[data-view="pp"] .tape{background:rgba(255,255,255,.7);box-shadow:inset 0 0 0 1px rgba(150,165,185,.45),1px 1px 0 rgba(0,0,0,.08)}
   .co{display:inline-flex;align-items:center;gap:8px;white-space:nowrap;font:600 11px/1 var(--f-mono);letter-spacing:.06em;color:var(--dim)}
   .co b{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;border:2px solid var(--ink);color:var(--ink);font-weight:700;background:var(--bg)}
   .co.on{color:var(--ink)}

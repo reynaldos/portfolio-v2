@@ -431,9 +431,9 @@ export function Bench({ days: real, end: realEnd, counters, text }: { days: numb
                     30
                   </b>
                 )}
-                <i className="ab-tp ab-tpl" />
-                <i className="ab-tp ab-tpr" />
-                {s.h >= 40 && <i className="ab-tp ab-tpt" />}
+                <i className="tape ab-tp ab-tpl" />
+                <i className="tape ab-tp ab-tpr" />
+                {s.h >= 40 && <i className="tape ab-tp ab-tpt" />}
               </span>
             ))}
             <svg ref={svg} viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true">

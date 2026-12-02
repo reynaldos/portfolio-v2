@@ -140,6 +140,15 @@ export const MachineInput = z.object({
     panel: label, restLabel: line, restTitle: line, restBody: line, idea: label, design: label, build: label, test: label, ship: label, buildCaption: line, testLamps: line,
     parts: label, type: label, role: label, company: label, stack: label, live: label, repoRow: label, year: label, archived: label, offline: label, visit: label, repo: label, play: label, pause: label,
   }),
+  about: z.object({
+    caption: line, label: line, title: label, quick: label, resume: label, figCaption: line, explode: label, portrait: line, part: line,
+    notes: fixed(z.object({ no: label, name: label, lines: z.string().trim().max(300), skills: z.string().trim().max(200) }), 4),
+    specs: label, specName: label, specRole: label, specLocation: label, specEducation: label, specAvailability: label, specInput: label, specInputValue: label, specOutput: label, specOutputValue: label, specEmail: label, specGithub: label, specLinkedin: label,
+    warnings: label, caution: label, warning: label, warnHint: line, trouble: label, symptom: label, cause: label, remedy: label,
+    rows: fixed(z.object({ symptom: line, cause: line, remedy: line, link: z.string().trim().max(200).refine((v) => !v || /^\/(?![/\\])/.test(v) || /^https:\/\//.test(v), "A link starts with / or https://.") }), 2),
+    replySymptom: line, nightCause: line, nightRemedy: line, dayCause: line, dayRemedy: line, orderSymptom: line, orderCause: line, orderRemedy: label,
+    instruments: label, gauges: z.string().trim().min(1).max(200), report: label, reportOne: line, reportMany: line, reportNone: line, chart: line, extension: label, chartAlt: line, shipped: label, slots: label, years: label,
+  }),
 });
 
 export const Ids = z.array(z.string().min(1)).max(500).refine((ids) => new Set(ids).size === ids.length, "An id is in the list two times.");

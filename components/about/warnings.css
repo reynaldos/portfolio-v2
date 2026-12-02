@@ -1,0 +1,42 @@
+/* warning labels (canvas board W1): a safety sign with a split-flap message panel, in the view colours.
+   CAUTION = spot band with onspot text. WARNING: blueprint = CAUTION's colours swapped, paper = black band, mat = the mat green; white text on both */
+.ab-man{--pg-bg:var(--bg);--pg-ink:var(--ink)} /* the page colours, kept before a .pt page swaps them */
+.ab-wls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:10px}
+.ab-wl{--sc:var(--spot);--son:var(--onspot);--tri:var(--onspot);--hz:var(--spot);position:relative;display:block;width:100%;height:132px;padding:0;border:2px solid var(--ink);background:var(--ink);color:var(--ink)}
+.ab-war{--sc:var(--onspot);--son:var(--spot);--tri:var(--spot)}
+:root[data-view="pp"] .ab-war{--sc:var(--ink);--son:var(--fill);--tri:var(--fill)}
+:root[data-view="mt"] .ab-war{--sc:var(--pg-bg);--son:var(--pg-ink);--tri:var(--pg-ink)}
+.ab-wl:hover{outline:2px solid var(--ink);outline-offset:3px}
+.ab-wl:active{translate:0 1px}
+.ab-whd{position:absolute;left:0;right:0;top:0;height:36px;display:flex;align-items:center;gap:8px;padding:0 10px;background:var(--sc);color:var(--son);border-bottom:2px solid var(--ink)}
+.ab-whd svg{display:block;flex-shrink:0}
+.ab-wtr{fill:var(--tri);stroke:var(--tri);stroke-width:2}
+.ab-wex{fill:none;stroke:var(--sc);stroke-width:2.6}
+.ab-wdt{fill:var(--sc)}
+.ab-wsg{font:900 21px/1 var(--f-any);font-stretch:125%;letter-spacing:.05em}
+.ab-wno{margin-left:auto;font:700 10px/1 var(--f-mono);letter-spacing:.06em}
+.ab-whz{position:absolute;left:0;top:36px;bottom:0;width:14px;border-right:2px solid var(--ink);background:repeating-linear-gradient(135deg,var(--ink) 0 6px,var(--hz) 6px 12px)}
+
+/* the message panel: two halves with a 2 px hinge. The old top half falls, the new bottom half lands with a small bounce */
+.ab-wfp{position:absolute;left:14px;right:0;top:36px;height:92px;overflow:hidden;background:var(--ink);perspective:420px}
+.ab-wh{position:absolute;left:0;right:0;z-index:1;height:45px;display:flex;justify-content:center;overflow:hidden;background:var(--fill);color:var(--ink);font:700 17px/1 var(--f-mono);letter-spacing:.03em;text-transform:uppercase;white-space:nowrap}
+.ab-wht,.ab-wft{top:0;align-items:flex-end;padding-bottom:4px;transform-origin:50% 100%}
+.ab-whb,.ab-wfb{top:47px;align-items:flex-start;padding-top:4px;transform-origin:50% 0}
+.ab-wft{z-index:3;transform:rotateX(-90deg)}
+.ab-wfb{z-index:3}
+.ab-wpn{position:absolute;top:41px;z-index:4;width:6px;height:10px;background:var(--dim)}
+.ab-wpn:first-of-type{left:0}
+.ab-wpn:last-of-type{right:0}
+.ab-wfp.go .ab-wft{animation:ab-wt .85s both}
+.ab-wfp.go .ab-wfb{animation:ab-wb .85s both}
+@keyframes ab-wt{0%{transform:rotateX(0);filter:brightness(1);animation-timing-function:cubic-bezier(.55,0,.9,.6)}46%,100%{transform:rotateX(-90deg);filter:brightness(.55)}}
+@keyframes ab-wb{0%,46%{transform:rotateX(90deg);filter:brightness(.55);animation-timing-function:cubic-bezier(.3,.5,.6,1)}78%{transform:rotateX(0);filter:brightness(1);animation-timing-function:ease-out}88%{transform:rotateX(18deg);filter:brightness(.9);animation-timing-function:ease-in}100%{transform:rotateX(0);filter:brightness(1)}}
+
+/* reduced motion: no flap, the new line fades in over the old one */
+@keyframes ab-wx{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){
+  .ab-wft{z-index:0;transform:none}
+  .ab-wfp.go .ab-wft{animation:none!important}
+  .ab-wfp.go .ab-wfb,.ab-wfp.go .ab-wht{animation:ab-wx .5s linear both!important}
+}
+@media (max-width:720px){.ab-wls{grid-template-columns:1fr}}

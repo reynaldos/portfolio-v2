@@ -72,6 +72,20 @@ export function MachineForm({ initial, ready }: Props) {
         <p className={hint}>The project page: header, PULL APART, layer panel and parts list. <code>{"{name}"}</code> project name, <code>{"{slug}"}</code> its URL part, <code>{"{n}"}</code> its number, <code>{"{total}"}</code> project count, <code>{"{type}"}</code> project type.</p>
         {group("case")}
       </Section>
+      <Section title="About">
+        <p className={hint}>The about page: headings, portrait notes, specs labels, warnings, troubleshooting and instruments. In a note, split lines with <code>|</code>; skills are profile skills split with commas (shown with their project count). A row link starts with <code>/</code> or <code>https://</code>. <code>{"{city}"}</code> is the city of the profile location.</p>
+        {Object.keys(text.about).filter((k) => typeof text.about[k as keyof MachineText["about"]] === "string").map((k) => F(["about", k], k))}
+        {text.about.notes.map((_, i) => (
+          <div key={i} className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            {(["no", "name", "lines", "skills"] as const).map((k) => F(["about", "notes", String(i), k], `Note ${i + 1} · ${k}`))}
+          </div>
+        ))}
+        {text.about.rows.map((_, i) => (
+          <div key={i} className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            {(["symptom", "cause", "remedy", "link"] as const).map((k) => F(["about", "rows", String(i), k], `Row ${i + 1} · ${k}`))}
+          </div>
+        ))}
+      </Section>
       <Section title="Other">
         {F(["stamp"], "Stamp")}
         {F(["reverse"], "Reverse tag")}

@@ -1,59 +1,182 @@
-import Image from "next/image";
-import { getProfile } from "@/lib/data";
+import { getImageProps } from "next/image";
+import Link from "next/link";
+import { Bench, type Counter, Gauges, type Note, Portrait, ReplyRow, type Skill } from "@/components/about/about";
+import { Warnings } from "@/components/about/warnings";
+import { CopyEmail } from "@/components/site/copy-email";
+import { city, githubLogin, scaleOf, splitLines, yearsRunning } from "@/lib/about";
+import { getMachineText, getProfile, getProjects } from "@/lib/data";
+import { getBench } from "@/lib/github";
+import { pad } from "@/lib/machine/math";
+import { fill } from "@/lib/machine/text";
 import { mediaUrl } from "@/lib/site";
+import { CAPACITY, lit } from "@/lib/warehouse";
 
 export const metadata = { title: "About" };
 
-// Plain about: portrait, bio, specs, résumé. The exploded view and gauges join in Phase 8.
+const thumb = (src: string) => getImageProps({ src, alt: "", width: 64, height: 40 }).props.src;
+const host = (url: string) => url.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
+const paras = (t: string) => t.split(/\n{2,}/).map((p) => p.trim()).filter(Boolean);
+
+// The operator's manual: bio, exploded portrait, specs, warnings, troubleshooting, skill gauges and the test bench.
 export default async function About() {
-  const p = await getProfile();
-  const specs = [
-    ["NAME", p.name],
-    ["ROLE", p.role],
-    ["LOCATION", p.location],
-    ["EDUCATION", p.education],
-    ["AVAILABILITY", p.availability],
-    ["INPUT", "IDEAS"],
-    ["OUTPUT", "SHIPPED PRODUCTS"],
-  ].filter((s) => s[1]);
+  const [p, projects, all] = await Promise.all([getProfile(), getProjects(), getMachineText()]);
+  const t = all.about;
+  const bench = await getBench(githubLogin(p.githubUrl));
+
+  const skills: Skill[] = p.skills.map((name) => {
+    const on = lit(projects, name);
+    return { name, count: on.size, projects: projects.flatMap((q, i) => (on.has(q.slug) ? [{ slug: q.slug, n: pad(i + 1), title: q.title, cover: thumb(mediaUrl(q.coverKey)) }] : [])) };
+  });
+  const scale = scaleOf(skills.map((s) => s.count));
+  const skillLine = (list: string) =>
+    list.split(",").map((s) => s.trim()).filter(Boolean).map((s) => `${s} × ${lit(projects, s).size}`).join(" · ");
+  const notes: Note[] = t.notes.map((n) => ({ no: n.no, name: n.name, lines: splitLines(n.lines), skills: skillLine(n.skills) }));
+
+  const shipped = projects.filter((q) => q.type !== "experiment").length;
+  // from the earliest of the first project year and the GitHub account year
+  const years = yearsRunning([...projects.map((q) => q.yearStart), bench.since], bench.year);
+  const counters: Counter[] = [{ label: t.shipped, value: shipped, len: 4 }];
+  if (CAPACITY > shipped) counters.push({ label: t.slots, value: CAPACITY - shipped, len: 4 });
+  if (years !== null) counters.push({ label: t.years, value: years, len: 2 });
+
+  const specs: [string, React.ReactNode][] = [
+    [t.specName, p.name],
+    [t.specRole, p.role],
+    [t.specLocation, p.location],
+    [t.specEducation, p.education],
+    [t.specAvailability, p.availability],
+    [t.specInput, t.specInputValue],
+    [t.specOutput, t.specOutputValue],
+    [t.specEmail, p.email && (<><span>{p.email}</span><CopyEmail email={p.email} /></>)],
+    [t.specGithub, p.githubUrl && <a href={p.githubUrl} target="_blank" rel="noopener">{host(p.githubUrl)} ↗</a>],
+    [t.specLinkedin, p.linkedinUrl && <a href={p.linkedinUrl} target="_blank" rel="noopener">{host(p.linkedinUrl)} ↗</a>],
+  ];
+
   return (
-    <div className="wrap grid gap-10 py-12">
-      <header className="grid gap-3">
-        <p className="cap">FIG. 2 — THE OPERATOR, EXPLODED VIEW</p>
-        <h1 className="h1">OPERATOR&apos;S MANUAL · MODEL RS</h1>
+    <div className="wrap ab">
+      <header className="ab-hd">
+        <p className="cap">{t.caption}</p>
+        <p className="lbl">{t.label}</p>
+        <h1 className="h1">{t.title}</h1>
+        <p className="ab-role mono">
+          {p.role} · {p.location}
+        </p>
       </header>
-      <div className="grid gap-10 md:grid-cols-[minmax(0,20rem)_minmax(0,1fr)]">
-        {p.portraitKey && (
-          <div className="pt flat h-fit">
-            <Image src={mediaUrl(p.portraitKey)} alt={p.portraitAlt ?? p.name} width={640} height={800} sizes="(max-width: 768px) 100vw, 20rem" className="block h-auto w-full" />
-          </div>
-        )}
-        <div className="grid content-start gap-8">
-          <p className="max-w-[68ch] text-lg">{p.bio}</p>
-          <dl className="facts">
-            {specs.map(([k, v]) => (
-              <div key={k}>
-                <dt className="lbl">{k}</dt>
-                <dd className="mono text-sm">{v}</dd>
-              </div>
+
+      <div className="ab-top">
+        <div className="ab-side">
+          <h2 className="ab-sh">
+            <i aria-hidden="true" />
+            {t.quick}
+          </h2>
+          <div className="ab-bio">
+            {paras(p.bio).map((x, i) => (
+              <p key={i}>{x}</p>
             ))}
-          </dl>
-          {p.skills.length > 0 && (
-            <ul aria-label="Skills" className="flex flex-wrap gap-2">
-              {p.skills.map((s) => (
-                <li key={s} className="chip">
-                  {s}
-                </li>
-              ))}
-            </ul>
-          )}
+          </div>
           {p.resumeKey && (
-            <a className="bt go w-fit" href={mediaUrl(p.resumeKey)} target="_blank" rel="noopener">
-              RÉSUMÉ (PDF) ↗
+            <a className="bt go" href={mediaUrl(p.resumeKey)} target="_blank" rel="noopener">
+              {t.resume}
             </a>
           )}
         </div>
+        {p.portraitKey && <Portrait src={mediaUrl(p.portraitKey)} name={p.name} notes={notes} text={t} />}
       </div>
+
+      <div className="ab-man">
+        <section className="pt ab-pg">
+          <h2 className="ab-sh">
+            <i aria-hidden="true" />
+            {t.specs}
+          </h2>
+          <dl className="ab-spec">
+            {specs
+              .filter((s) => s[1])
+              .map(([k, v], i) => (
+                <div key={i} className="contents">
+                  <dt>{k}</dt>
+                  <dd>{v}</dd>
+                </div>
+              ))}
+          </dl>
+          <p className="ab-pno mono" aria-hidden="true">
+            — 2 —
+          </p>
+        </section>
+
+        <section className="pt ab-pg">
+          {p.taglines.length > 0 && (
+            <>
+              <h2 className="ab-sh">
+                <i aria-hidden="true" />
+                {t.warnings}
+              </h2>
+              {/* a new tagline count starts the labels again */}
+              <Warnings key={p.taglines.length} lines={p.taglines} text={t} />
+              <p className="cap">{t.warnHint}</p>
+            </>
+          )}
+          <h2 className="ab-sh">
+            <i aria-hidden="true" />
+            {t.trouble}
+          </h2>
+          <table className="ab-ts">
+            <thead>
+              <tr>
+                <th scope="col">{t.symptom}</th>
+                <th scope="col">{t.cause}</th>
+                <th scope="col">{t.remedy}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {t.rows.map((r, i) => (
+                <tr key={i}>
+                  <td>{r.symptom}</td>
+                  <td className="ab-dim">{r.cause}</td>
+                  <td>
+                    {!r.link ? (
+                      r.remedy
+                    ) : r.link.startsWith("/") ? (
+                      <Link href={r.link}>{r.remedy}</Link>
+                    ) : (
+                      <a href={r.link} target="_blank" rel="noopener">
+                        {r.remedy}
+                      </a>
+                    )}
+                  </td>
+                </tr>
+              ))}
+              <ReplyRow tz={p.timezone} place={city(p.location)} text={t} />
+              <tr className="ab-fix">
+                <td>{t.orderSymptom}</td>
+                <td className="ab-dim">{t.orderCause}</td>
+                <td>
+                  <Link className="bt go sm" href="/contact">
+                    {t.orderRemedy}
+                  </Link>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+          <p className="ab-pno mono" aria-hidden="true">
+            — 3 —
+          </p>
+        </section>
+      </div>
+
+      <section className="ab-ins">
+        <h2 className="ab-sh">
+          <i aria-hidden="true" />
+          {t.instruments}
+        </h2>
+        {skills.length > 0 && (
+          <>
+            <p className="cap">{fill(t.gauges, { n: scale })}</p>
+            <Gauges skills={skills} scale={scale} text={t} />
+          </>
+        )}
+        <Bench days={bench.days} end={bench.end} counters={counters} text={t} />
+      </section>
     </div>
   );
 }

@@ -1,0 +1,180 @@
+/* about: the operator's manual */
+@property --p{syntax:"<number>";inherits:true;initial-value:0}
+
+.ab{padding-top:28px;padding-bottom:64px}
+.ab-hd{display:grid;gap:8px}
+.ab-hd .h1{margin-top:6px}
+.ab-role{font-size:13px;color:var(--dim)}
+.ab-sh{display:flex;align-items:center;gap:10px;margin:0 0 14px;font:800 18px/1 var(--f-any);font-stretch:115%;letter-spacing:.02em}
+.ab-sh i{width:10px;height:22px;background:var(--spot);border:2px solid var(--ink)}
+
+/* top: bio column + exploded portrait */
+.ab-top{display:grid;grid-template-columns:minmax(280px,380px) minmax(0,1fr);gap:24px 40px;align-items:start;margin-top:28px}
+.ab-side{display:grid;gap:14px;justify-items:start;padding-top:12px}
+.ab-bio{display:grid;gap:12px;font-size:17px;line-height:1.6;max-width:60ch}
+.ab-fig{margin:0;min-width:0;container-type:inline-size}
+.ab-fig figcaption{text-align:center;margin-top:6px}
+@media (min-width:981px){
+  .ab-top:has(.ab-fig){min-height:1000px} /* the scroll runway for the explode */
+  .ab-side,.ab-fig{position:sticky;top:calc(var(--top) + 16px)}
+}
+
+/* the drawing: 800 × 600 (440 wide on a phone); four 400 × 100 strips of one 400 px portrait.
+   --e (0 whole … 1 apart) is set by scroll; every position below is a function of it */
+.ab-fit{position:relative;overflow:hidden;height:min(600px,75cqw)}
+.ab-dw{--e:0;--W:800px;--cx:400px;--g:calc(36px * var(--e));--hh:calc(400px + 3 * var(--g));--t0:calc(314px - var(--hh) / 2);position:absolute;top:0;left:max(0px,calc(50% - var(--W) / 2));width:var(--W);height:600px;transform-origin:0 0}
+.ab-part{--x:calc(var(--cx) - 200px + var(--s) * 20px * var(--e));--y:calc(var(--t0) + var(--k) * (100px + var(--g)))}
+.ab-part[data-side="l"]{--s:-1}
+.ab-part[data-side="r"]{--s:1}
+.ab-ax{position:absolute;left:calc(var(--cx) - 1px);top:calc(var(--t0) - 24px);height:calc(var(--hh) + 48px);border-left:2px dashed var(--dim);transition:top .15s linear,height .15s linear}
+.ab-pct{position:absolute;left:calc(var(--cx) - 60px);top:calc(var(--t0) - 50px);width:120px;text-align:center;transition:top .15s linear}
+
+/* a part: the note under a photo strip that peels off sideways like tape (10 and 30 from the left, 20 and 40 from the right).
+   --p 0 → 1 moves the fold (--f) across; the peeled part lies folded back over the strip (--L long) and ends as a tab at the far end */
+.ab-pp{--f:calc(var(--p) * 370px);--n:min(var(--p) * 370,84,400 - var(--p) * 370);--L:calc(var(--n) * 1px);position:absolute;left:0;top:0;z-index:2;width:400px;height:100px;padding:0;border:0;background:none;transform:translate(var(--x),var(--y));transition:transform .15s linear,--p .8s cubic-bezier(.5,0,.25,1)}
+.ab-pp[aria-expanded="true"]{--p:1;z-index:3}
+.ab-pp:focus-visible{outline:3px solid var(--spot);outline-offset:4px}
+.ab-nt{position:absolute;inset:0;display:grid;grid-template-columns:110px 1fr;align-items:center;gap:12px;padding:10px 14px;box-shadow:none}
+.ab-part[data-side="l"] .ab-nt{padding-right:42px}
+.ab-part[data-side="r"] .ab-nt{padding-left:44px}
+.ab-ul{display:grid;gap:2px;font:400 12.5px/1.4 var(--f-mono)}
+.ab-ul span::before{content:'— ';color:var(--dim)}
+.ab-sl{--cut:calc(var(--f) - max(0px,12px - var(--p) * 600px));position:absolute;inset:0;border:2px solid var(--ink);background:var(--bg2)}
+.ab-im{position:absolute;inset:0;overflow:hidden}
+.ab-im img{position:absolute;left:-2px;width:400px;height:400px;max-width:none;object-fit:cover}
+.ab-pp:hover .ab-sl{outline:3px solid var(--spot)}
+/* the photo is cut at the fold; the flap (paper back up) starts there and lifts toward its free end */
+.ab-part[data-side="l"] .ab-sl{clip-path:inset(-12px -12px -12px var(--cut))}
+.ab-part[data-side="r"] .ab-sl{clip-path:inset(-12px var(--cut) -12px -12px)}
+.ab-rl{--sx:1;position:absolute;top:0;bottom:0;width:var(--L);opacity:min(1,calc(var(--p) * 60));border:0;background:none;box-shadow:none;filter:drop-shadow(calc(var(--sx) * (2px + var(--L) * .05)) calc(3px + var(--L) * .04) 0 rgb(0 0 0 / .3));pointer-events:none}
+.ab-part[data-side="l"] .ab-rl{left:var(--f)}
+.ab-part[data-side="r"] .ab-rl{--sx:-1;right:var(--f);transform:scaleX(-1)}
+.ab-bk{position:absolute;inset:0;border:2px solid var(--ink);border-left:0;background:var(--spot);transform-origin:0 50%;transform:perspective(200px) rotateY(calc(var(--n) * -.1deg - 4deg)) skewY(-3deg)}
+.ab-bk::after{content:'';position:absolute;top:6px;bottom:6px;right:6px;border-left:2px solid var(--onspot)}
+.ab-cu{position:absolute;left:-1px;top:-2px;bottom:-2px;width:min(var(--L),9px);border:solid var(--ink);border-width:0 2px;background:var(--dim)}
+
+/* callouts at the sides with leader lines (on the strips on a phone) */
+.ab-co{position:absolute;left:0;top:0;z-index:1;width:140px;transform:translate(var(--cox),calc(var(--y) + 37px));transition:transform .15s linear;color:var(--ink)}
+.ab-part[data-side="l"] .ab-co{--cox:0px;flex-direction:row-reverse}
+.ab-part[data-side="r"] .ab-co{--cox:calc(var(--W) - 140px)}
+.ab-ll{position:absolute;left:0;top:0;z-index:1;height:2px;background:var(--ink);transition:transform .15s linear,width .15s linear}
+.ab-part[data-side="l"] .ab-ll{transform:translate(148px,calc(var(--y) + 49px));width:max(0px,calc(var(--x) - 156px))}
+.ab-part[data-side="r"] .ab-ll{transform:translate(calc(var(--x) + 408px),calc(var(--y) + 49px));width:max(0px,calc(var(--W) - 556px - var(--x)))}
+
+/* manual pages */
+.ab-man{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px;align-items:start;margin-top:48px}
+.ab-pg{position:relative;padding:22px 26px 40px;background:var(--bg2)}
+.ab-pno{position:absolute;left:0;right:0;bottom:12px;text-align:center;font-size:11px;color:var(--dim)}
+.ab-spec{display:grid;grid-template-columns:max-content minmax(0,1fr);margin:0;border-top:2px solid var(--ink)}
+.ab-spec dt,.ab-spec dd{margin:0;padding:8px 0;border-bottom:1px solid var(--dim)}
+.ab-spec dt{padding-right:20px;font:600 11px/1.6 var(--f-mono);letter-spacing:.08em;color:var(--dim)}
+.ab-spec dd{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;font-size:15px;line-height:1.35;overflow-wrap:anywhere}
+.ab-spec a{color:var(--ink)}
+.ab-spec a:hover{color:var(--spot);opacity:1}
+.ab-pg .cap{margin-bottom:26px}
+.ab-ts{width:100%;border-collapse:collapse;font-size:14px;line-height:1.35}
+.ab-ts th{text-align:left;padding:0 10px 6px 0;border-bottom:2px solid var(--ink);font:600 11px/1 var(--f-mono);letter-spacing:.08em;color:var(--dim)}
+.ab-ts td{padding:8px 10px 8px 0;border-bottom:1px solid var(--dim);vertical-align:top}
+.ab-ts a:not(.bt){color:var(--ink);text-decoration:underline;text-decoration-color:var(--spot);text-underline-offset:3px}
+.ab-dim{color:var(--dim)}
+.ab-fix td{border-bottom:2px solid var(--ink);font-weight:600}
+
+/* instruments: gauges, test report, test bench */
+.ab-ins{margin-top:48px}
+.ab-ins>.cap{margin:-4px 0 16px}
+.ab-ggs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.ab-gg{display:grid;gap:6px;justify-self:center;width:min(100%,220px);padding:10px 12px;border:2px solid transparent}
+.ab-gg:hover{border-color:var(--dim)}
+.ab-gg.on{border-color:var(--spot)}
+.ab-gg svg{width:100%;max-width:170px;justify-self:center}
+.ab-dl{fill:var(--fill);stroke:var(--ink);stroke-width:2}
+.ab-tk,.ab-nd{fill:none;stroke:var(--ink);stroke-width:2}
+.ab-nd{stroke-width:3}
+.ab-hb{fill:var(--spot);stroke:var(--ink);stroke-width:2}
+.ab-sc{fill:var(--dim);font:600 9px var(--f-mono)}
+.ab-mk{fill:none;stroke:var(--spot);stroke-width:4}
+.ab-gg[data-g="off"] .ab-hb{fill:var(--fill)}
+.ab-gg[data-g="off"] .ab-mk,.ab-gg[data-g="run"] .ab-mk{visibility:hidden}
+.ab-gg[data-g="off"] .any{color:var(--dim)}
+.ab-gg[data-g="hit"] .ab-mk{animation:ab-ghit .3s steps(3,end)}
+.ab-gg[data-g="hit"] .ab-hb{transform-box:fill-box;transform-origin:center;animation:ab-ghub .3s ease-out}
+@keyframes ab-ghit{from{stroke-width:12}}
+@keyframes ab-ghub{from{transform:scale(1.7)}}
+.ab-gn{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.ab-gn .mono{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.ab-gn .any{font-weight:900;font-size:28px;line-height:1;font-stretch:125%}
+.ab-proof{display:grid;gap:10px;margin-top:16px;padding:16px 18px}
+.ab-proof[hidden]{display:none}
+.ab-pr{font-size:15px}
+.ab-pl{display:flex;flex-wrap:wrap;gap:8px}
+.ab-pl i{width:28px;height:18px;border:1px solid var(--ink)}
+.ab-bench{--up:0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px 32px;align-items:end;margin-top:calc(32px + var(--up) * 1.3px)} /* room for the extension sheets */
+.ab-chart{display:grid;gap:6px;margin:0;min-width:0}
+/* axes: values on the left (square-root scale), month starts under the paper */
+.ab-plot{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 8px}
+.ab-yax{position:relative;min-width:24px}
+.ab-yax span,.ab-xax span{position:absolute;font:600 10px/1 var(--f-mono);letter-spacing:.04em;color:var(--dim);white-space:nowrap}
+.ab-yax span{right:0;transform:translateY(-50%)}
+.ab-xax{grid-column:2;position:relative;height:14px}
+.ab-xax span{top:0;padding-left:3px;border-left:1px solid var(--dim)}
+.ab-rec{position:relative;height:130px;overflow:visible;background-color:var(--bg2);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:17px 17px}
+.ab-rec svg{position:absolute;inset:0;z-index:1;width:100%;height:100%;overflow:visible}
+/* extension sheet: a strip of the same chart paper taped on above the frame where a peak runs off the scale */
+.ab-ext{position:absolute;bottom:calc(100% - 2px);border-bottom:0;background-color:var(--bg2);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:17px 17px;opacity:0;box-shadow:none;transform:translateY(-10px) rotate(-1.5deg);transition:opacity .25s,transform .35s cubic-bezier(.3,1.4,.5,1)}
+.ab-ext.on{opacity:1;transform:none}
+.ab-etg{position:absolute;left:5px;bottom:8px;writing-mode:vertical-rl;transform:rotate(180deg);font:700 7px/1 var(--f-mono);letter-spacing:.1em;color:var(--dim);white-space:nowrap}
+.ab-e30{position:absolute;right:4px;transform:translateY(50%);padding-right:9px;font:600 8px/1 var(--f-mono);color:var(--dim)}
+.ab-e30::after{content:"";position:absolute;right:0;top:50%;width:6px;height:2px;margin-top:-1px;background:var(--dim)}
+/* masking tape, in every view */
+.ab-tp{position:absolute;z-index:2;width:34px;height:12px;background:rgba(240,226,150,.82);box-shadow:1px 2px 0 rgba(0,0,0,.18);pointer-events:none}
+/* blueprint and paper: clear tape, a light blue-grey film with a brighter edge; the mat keeps masking tape */
+:root:not([data-view="mt"]) .ab-tp{background:rgba(205,220,235,.38);box-shadow:inset 0 0 0 1px rgba(235,245,255,.55),1px 1px 0 rgba(0,0,0,.08)}
+:root[data-view="pp"] .ab-tp{background:rgba(255,255,255,.7);box-shadow:inset 0 0 0 1px rgba(150,165,185,.45),1px 1px 0 rgba(0,0,0,.08)}
+.ab-tpl{left:-14px;bottom:-6px;transform:rotate(-36deg)}
+.ab-tpr{right:-14px;bottom:-6px;transform:rotate(34deg)}
+.ab-tpt{left:14%;top:-6px;transform:rotate(-5deg)}
+.ab-tr{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.ab-arm{position:absolute;top:0;width:2px;margin-left:-1px;background:var(--ink)}
+.ab-pen{position:absolute;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:var(--spot);border:2px solid var(--ink)}
+.ab-ctr{display:grid;gap:12px 32px;margin:0}
+.ab-bench:not(:has(.ab-chart)) .ab-ctr{grid-auto-flow:column;justify-content:start}
+.ab-ctr dd{display:flex;gap:3px;margin:5px 0 0}
+.ab-dg{display:inline-block;width:28px;height:34px;overflow:hidden;border:2px solid var(--ink);background:var(--fill);font:700 18px/30px var(--f-mono);text-align:center}
+.ab-dgr{display:grid;transform:translateY(calc(var(--d) * -30px));transition:transform 1.4s cubic-bezier(.3,1.15,.4,1) calc(var(--i) * 120ms)}
+.ab-dgr b{height:30px;font-weight:700}
+.ab-armed .ab-dgr{transform:none;transition:none}
+
+@media (prefers-reduced-motion:reduce){.ab-top:has(.ab-fig){min-height:0}}
+
+@media (max-width:980px){
+  .ab-top{grid-template-columns:1fr}
+  .ab-side{order:2}
+  .ab-man{grid-template-columns:1fr}
+}
+@media (max-width:720px){
+  .ab-fit{height:min(600px,136.36cqw)}
+  .ab-dw{--W:440px;--cx:220px}
+  .ab-ll{display:none}
+  .ab-part .ab-co{z-index:3;width:auto;padding:0 8px 0 0;flex-direction:row;border:2px solid var(--ink);background:var(--bg);transform:translate(calc(var(--x) + 8px),calc(var(--y) + 8px))}
+  .ab-co.on{visibility:hidden}
+  .ab-gg{min-height:44px}
+  .ab-pg{padding:18px 16px 40px}
+  .ab-ts thead{display:none}
+  .ab-ts tr{display:grid;padding:8px 0;border-bottom:1px solid var(--dim)}
+  .ab-ts td{border:0;padding:2px 0}
+  .ab-ggs{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ab-bench{grid-template-columns:1fr}
+  .ab-rec{height:110px}
+  .ab-bench{margin-top:32px}
+  .ab-plot{padding-top:calc(var(--up) * 1.1px)} /* the label stays above the sheets */
+  .ab-etg{display:none}
+  .ab-tp{width:20px;height:8px}
+  .ab-tpl{left:-8px;bottom:-4px}
+  .ab-tpr{right:-8px;bottom:-4px}
+  .ab-tpt{top:-4px}
+  .ab-xax span:nth-child(even){display:none}
+  .ab-ctr{grid-template-columns:repeat(auto-fit,minmax(130px,auto));justify-content:start}
+}
+
+/* no code ligatures, so "===" stays three signs; last in the file, after every font shorthand */
+.ab *{font-variant-ligatures:no-contextual}

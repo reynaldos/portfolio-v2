@@ -1,16 +1,94 @@
 "use client";
 
 import { useActionState, useState, useTransition } from "react";
-import { Field, Section, Status, hint } from "@/components/admin/fields";
+import { Field, FolderTabs, Status, hint } from "@/components/admin/fields";
 import { Dialog, DialogClose, DialogContent, DialogTrigger } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { resetMachine, saveMachine } from "@/lib/actions/machine";
 import type { SaveResult } from "@/lib/actions/profile";
 import { DEFAULT_TEXT, type MachineText } from "@/lib/machine/text";
 
 type Props = { initial: MachineText; ready: boolean };
+// a dotted path to one node ("about.notes"), or the string keys of one group from one key to another
+type Part = string | readonly [group: string, from: string, to: string];
+type Tab = { title: string; hint?: React.ReactNode; parts: Part[] };
+type Page = { id: string; title: string; hint: React.ReactNode; tabs: Tab[] };
 
-const get = (o: unknown, path: string[]) => path.reduce<unknown>((v, k) => (v as Record<string, unknown>)[k], o) as string;
+const PAGE_TAB = "bt data-[state=active]:bg-ink data-[state=active]:text-bg";
+const v = (k: string) => <code>{`{${k}}`}</code>;
+
+// One page per site page, one tab per part of that page. Every machine word sits in exactly one tab.
+export const PAGES: Page[] = [
+  {
+    id: "hero", title: "Hero machine",
+    hint: <>{v("n")} item number, {v("total")} item count, {v("name")} project name, {v("type")} project type, {v("idea")} the visitor idea, {v("no")} station number, {v("label")} station name, {v("z")} zoom factor.</>,
+    tabs: [
+      { title: "Stations", hint: "Seven stations. The order is fixed. The plate is the small label on the machine; it may be empty.", parts: ["stations"] },
+      { title: "Lists", parts: ["xray", "signs", "tags"] },
+      { title: "Parts", parts: ["parts", "strip"] },
+      { title: "Card", parts: ["card", "readout"] },
+      { title: "Feed It", parts: ["feed"] },
+      { title: "Patent", parts: ["patent"] },
+      { title: "Detail", parts: ["detail", "banner"] },
+      { title: "Other", parts: ["stamp", "reverse", "hint"] },
+    ],
+  },
+  {
+    id: "work", title: "Work",
+    hint: <>The warehouse page. {v("n")} is a count, {v("total")} the item count, {v("from")} and {v("to")} the open bay numbers.</>,
+    tabs: [
+      { title: "Header", parts: [["warehouse", "caption", "listCaption"]] },
+      { title: "Shelves", parts: [["warehouse", "openBays", "shelfOpen"]] },
+      { title: "Bays", parts: [["warehouse", "shipped", "repo"]] },
+    ],
+  },
+  {
+    id: "case", title: "Case study",
+    hint: <>The project page. {v("name")} project name, {v("slug")} its URL part, {v("n")} its number, {v("total")} project count, {v("type")} project type.</>,
+    tabs: [
+      { title: "Header", parts: [["case", "caption", "count"]] },
+      { title: "Layers", parts: [["case", "apart", "testLamps"]] },
+      { title: "Parts list", parts: [["case", "parts", "pause"]] },
+    ],
+  },
+  {
+    id: "about", title: "About",
+    hint: <>The about page. {v("city")} is the city of the profile location, {v("n")} a number, {v("name")} the profile name.</>,
+    tabs: [
+      { title: "Header", parts: [["about", "caption", "part"]] },
+      { title: "Notes", hint: <>The portrait notes. Split lines with <code>|</code>. Skills are profile skills split with commas.</>, parts: ["about.notes"] },
+      { title: "Specs", parts: [["about", "specs", "specLinkedin"]] },
+      { title: "Warnings", parts: [["about", "warnings", "warnHint"]] },
+      { title: "Trouble", hint: <>A row link starts with <code>/</code> or <code>https://</code>.</>, parts: [["about", "trouble", "remedy"], "about.rows", ["about", "replySymptom", "orderRemedy"]] },
+      { title: "Instruments", parts: [["about", "instruments", "years"]] },
+    ],
+  },
+  {
+    id: "contact", title: "Contact",
+    hint: <>The contact page. {v("n")} a number, {v("min")} the message minimum, {v("no")} the order number, {v("idea")} the visitor idea, {v("name")} the profile name.</>,
+    tabs: [
+      { title: "Header", parts: [["contact", "caption", "plain"]] },
+      { title: "Work order", hint: <><code>job1</code>–<code>job4</code> are the chip labels.</>, parts: [["contact", "order", "copies"]] },
+      { title: "Errors", parts: [["contact", "errName", "rate"]] },
+      { title: "Ticket", hint: <><code>phrase1</code>–<code>phrase4</code> are the ticket line for each job.</>, parts: [["contact", "ticket", "newOrder"]] },
+      { title: "Tube", hint: <>In the note, split lines with <code>|</code>.</>, parts: [["contact", "noBell", "face"]] },
+    ],
+  },
+];
+
+const get = (o: unknown, path: string[]) => path.reduce<unknown>((x, k) => (x as Record<string, unknown>)[k], o);
+const leaves = (node: unknown, path: string[]): string[][] =>
+  typeof node === "string" ? [path] : Object.entries(node as object).flatMap(([k, x]) => leaves(x, [...path, k]));
+
+// every leaf path one part covers
+export function partPaths(text: MachineText, part: Part): string[][] {
+  if (typeof part === "string") return leaves(get(text, part.split(".")), part.split("."));
+  const [g, from, to] = part;
+  const group = get(text, [g]) as Record<string, unknown>;
+  const keys = Object.keys(group);
+  return keys.slice(keys.indexOf(from), keys.indexOf(to) + 1).filter((k) => typeof group[k] === "string").map((k) => [g, k]);
+}
 
 export function MachineForm({ initial, ready }: Props) {
   const [text, setText] = useState(initial);
@@ -30,73 +108,63 @@ export function MachineForm({ initial, ready }: Props) {
     setText((t) => {
       const next = structuredClone(t);
       const last = path[path.length - 1];
-      const parent = path.slice(0, -1).reduce<Record<string, unknown>>((v, k) => v[k] as Record<string, unknown>, next as unknown as Record<string, unknown>);
+      const parent = path.slice(0, -1).reduce<Record<string, unknown>>((x, k) => x[k] as Record<string, unknown>, next as unknown as Record<string, unknown>);
       parent[last] = value;
       return next;
     });
   // a plain function, not a component, so typing keeps focus
   const F = (path: string[], label: string) => (
-    <Field key={path.join(".")} label={label}>{(id) => <Input id={id} value={get(text, path)} onChange={(e) => set(path, e.target.value)} />}</Field>
+    <Field key={path.join(".")} label={label}>{(id) => <Input id={id} value={get(text, path) as string} onChange={(e) => set(path, e.target.value)} />}</Field>
   );
-  const group = (key: "parts" | "strip" | "card" | "readout" | "feed" | "patent" | "detail" | "banner" | "warehouse" | "case") =>
-    Object.keys(text[key]).map((k) => F([key, k], k));
+  // a list of records shows one row per record; anything else one field per word
+  const part = (p: Part) => {
+    const node = typeof p === "string" ? get(text, p.split(".")) : null;
+    if (Array.isArray(node) && typeof node[0] === "object") {
+      return node.map((item, i) => (
+        <div key={`${p}.${i}`} className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          {Object.keys(item).map((k) => F([...(p as string).split("."), String(i), k], `${i + 1} · ${k}`))}
+        </div>
+      ));
+    }
+    return partPaths(text, p).map((path) => {
+      const last = path[path.length - 1];
+      return F(path, /^\d+$/.test(last) ? `${path[path.length - 2]} ${Number(last) + 1}` : last);
+    });
+  };
 
   return (
     <form action={action} className="grid gap-6 max-w-2xl">
       <input type="hidden" name="data" value={JSON.stringify(text)} />
-      <p className={hint}>Placeholders: <code>{"{n}"}</code> item number, <code>{"{total}"}</code> item count, <code>{"{name}"}</code> project name, <code>{"{type}"}</code> project type, <code>{"{idea}"}</code> the visitor idea, <code>{"{no}"}</code> station number, <code>{"{label}"}</code> station name, <code>{"{z}"}</code> zoom factor. Keep them as typed.</p>
-      <Section title="Stations">
-        <p className={hint}>Seven stations. The order is fixed. The plate is the small label on the machine; it may be empty.</p>
-        {text.stations.map((_, i) => (
-          <div key={i} className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            {(["no", "label", "step", "plate"] as const).map((k) => F(["stations", String(i), k], `${i + 1} · ${k}`))}
-          </div>
+      <Tabs defaultValue={PAGES[0].id} className="grid gap-4">
+        <TabsList aria-label="Site page">
+          {PAGES.map((pg) => <TabsTrigger key={pg.id} value={pg.id} className={PAGE_TAB}>{pg.title}</TabsTrigger>)}
+        </TabsList>
+        {PAGES.map((pg) => (
+          <TabsContent key={pg.id} value={pg.id} className="mt-6 min-w-0">
+            <FolderTabs
+              label={`${pg.title} section`}
+              tabs={pg.tabs.map((t) => ({
+                title: t.title,
+                body: (
+                  <>
+                    {t.hint && <p className={hint}>{t.hint}</p>}
+                    {t.parts.map((p) => (
+                      <div key={String(p)} className="grid gap-3">
+                        {t.parts.length > 1 && typeof p === "string" && <h3 className="lbl mt-2">{p}</h3>}
+                        {part(p)}
+                      </div>
+                    ))}
+                  </>
+                ),
+              }))}
+            >
+              <p className={hint}>Placeholders: {pg.hint} Keep them as typed.</p>
+            </FolderTabs>
+          </TabsContent>
         ))}
-      </Section>
-      <Section title="X-ray findings">{text.xray.map((_, i) => F(["xray", String(i)], `Finding ${i + 1}`))}</Section>
-      <Section title="Signs">{text.signs.map((_, i) => F(["signs", String(i)], `Sign ${i + 1}`))}</Section>
-      <Section title="Tags">{text.tags.map((_, i) => F(["tags", String(i)], `Tag ${i + 1}`))}</Section>
-      <Section title="Part labels">{group("parts")}</Section>
-      <Section title="Output strip">{group("strip")}</Section>
-      <Section title="Card">{group("card")}</Section>
-      <Section title="Readout">{group("readout")}</Section>
-      <Section title="Feed It">{group("feed")}</Section>
-      <Section title="Patent sheet">{group("patent")}</Section>
-      <Section title="Detail window">{group("detail")}</Section>
-      <Section title="Banners">{group("banner")}</Section>
-      <Section title="Warehouse">
-        <p className={hint}>The work page: heading, switch and lamp labels, shelf plates, lever, inspection table and the YOUR PROJECT bay. <code>{"{n}"}</code> is a count, <code>{"{from}"}</code> and <code>{"{to}"}</code> the open bay numbers.</p>
-        {group("warehouse")}
-      </Section>
-      <Section title="Case study">
-        <p className={hint}>The project page: header, PULL APART, layer panel and parts list. <code>{"{name}"}</code> project name, <code>{"{slug}"}</code> its URL part, <code>{"{n}"}</code> its number, <code>{"{total}"}</code> project count, <code>{"{type}"}</code> project type.</p>
-        {group("case")}
-      </Section>
-      <Section title="About">
-        <p className={hint}>The about page: headings, portrait notes, specs labels, warnings, troubleshooting and instruments. In a note, split lines with <code>|</code>; skills are profile skills split with commas (shown with their project count). A row link starts with <code>/</code> or <code>https://</code>. <code>{"{city}"}</code> is the city of the profile location.</p>
-        {Object.keys(text.about).filter((k) => typeof text.about[k as keyof MachineText["about"]] === "string").map((k) => F(["about", k], k))}
-        {text.about.notes.map((_, i) => (
-          <div key={i} className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            {(["no", "name", "lines", "skills"] as const).map((k) => F(["about", "notes", String(i), k], `Note ${i + 1} · ${k}`))}
-          </div>
-        ))}
-        {text.about.rows.map((_, i) => (
-          <div key={i} className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            {(["symptom", "cause", "remedy", "link"] as const).map((k) => F(["about", "rows", String(i), k], `Row ${i + 1} · ${k}`))}
-          </div>
-        ))}
-      </Section>
-      <Section title="Contact">
-        <p className={hint}>The contact page: header, work order, error lines, the send, the punch ticket and the tube drawing. <code>job1</code>–<code>job4</code> are the chip labels; <code>phrase1</code>–<code>phrase4</code> the ticket line for each job. In the note, split lines with <code>|</code>. <code>{"{n}"}</code> a number, <code>{"{min}"}</code> the message minimum, <code>{"{no}"}</code> the order number, <code>{"{idea}"}</code> the visitor idea, <code>{"{name}"}</code> the profile name.</p>
-        {Object.keys(text.contact).map((k) => F(["contact", k], k))}
-      </Section>
-      <Section title="Other">
-        {F(["stamp"], "Stamp")}
-        {F(["reverse"], "Reverse tag")}
-        {F(["hint"], "Hint")}
-      </Section>
+      </Tabs>
       <div className="flex items-center gap-4 flex-wrap">
-        <button type="submit" disabled={pending || !ready} className="bt go">{pending ? "Saving…" : "Save"}</button>
+        <button type="submit" disabled={pending || !ready} className="bt go">{pending ? "Saving…" : "Save all"}</button>
         <Dialog open={open} onOpenChange={setOpen}>
           <DialogTrigger asChild><button type="button" disabled={!ready} className="bt">Reset to default</button></DialogTrigger>
           <DialogContent title="Reset to default?">

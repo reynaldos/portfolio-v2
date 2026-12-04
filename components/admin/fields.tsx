@@ -6,6 +6,7 @@ import { HELP, SortItem, Sortable, reorder } from "@/components/admin/sortable";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { uploadUrl, type UploadKind } from "@/lib/actions/upload";
 import { mediaUrl } from "@/lib/site";
@@ -25,6 +26,29 @@ export function Section({ title, children }: { title: string; children: React.Re
       <h2 className="lbl absolute bottom-full -left-0.5 border-2 border-b-0 border-ink bg-fill px-3 pt-1.5 pb-2 translate-y-0.5">{title}</h2>
       <div className="grid gap-3 p-4">{children}</div>
     </section>
+  );
+}
+
+// One card with folder tabs on its top edge, as on the inbox; the open tab covers the border under it.
+// Every tab stays in the form, so its fields post; a bad field in a closed tab opens that tab.
+const FOLDER = "lbl border-2 border-ink px-3 pt-1.5 pb-2 bg-bg2 hover:text-ink data-[state=active]:translate-y-0.5 data-[state=active]:border-b-0 data-[state=active]:bg-fill data-[state=active]:text-ink";
+export function FolderTabs({ label, tabs, children }: { label: string; tabs: { title: string; body: React.ReactNode }[]; children?: React.ReactNode }) {
+  const [tab, setTab] = useState("0");
+  const onInvalid = (e: React.FormEvent) => {
+    const el = e.target as HTMLInputElement;
+    const at = el.closest("[data-tab]")?.getAttribute("data-tab");
+    if (at && at !== tab) { setTab(at); requestAnimationFrame(() => el.reportValidity()); }
+  };
+  return (
+    <Tabs value={tab} onValueChange={setTab} className="min-w-0" onInvalidCapture={onInvalid}>
+      <TabsList aria-label={label} className="relative z-10 -mb-0.5 items-end">
+        {tabs.map((t, i) => <TabsTrigger key={t.title} value={String(i)} className={FOLDER}>{t.title}</TabsTrigger>)}
+      </TabsList>
+      <div className="pt flat min-w-0 p-4 grid gap-3">
+        {children}
+        {tabs.map((t, i) => <TabsContent key={t.title} value={String(i)} forceMount data-tab={i} className="grid gap-3 data-[state=inactive]:hidden">{t.body}</TabsContent>)}
+      </div>
+    </Tabs>
   );
 }
 

@@ -8,6 +8,7 @@ const NAV = [
   ["/admin/profile", "Profile"],
   ["/admin/projects", "Projects"],
   ["/admin/machine", "Machine"],
+  ["/admin/inbox", "Inbox"],
   ["/admin/password", "Password"],
 ] as const;
 

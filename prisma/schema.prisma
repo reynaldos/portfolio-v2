@@ -79,7 +79,7 @@ model ProjectMedia {
 
 model ContactSubmission {
   id        String      @id @default(cuid())
-  no        Int         @unique @default(autoincrement()) // WO number on the punch ticket
+  no        Int         @unique // WO number on the punch ticket: random 1000–9999, picked by the contact action
   name      String
   email     String
   jobType   String

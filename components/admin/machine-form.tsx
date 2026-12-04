@@ -86,6 +86,10 @@ export function MachineForm({ initial, ready }: Props) {
           </div>
         ))}
       </Section>
+      <Section title="Contact">
+        <p className={hint}>The contact page: header, work order, error lines, the send, the punch ticket and the tube drawing. <code>job1</code>–<code>job4</code> are the chip labels; <code>phrase1</code>–<code>phrase4</code> the ticket line for each job. In the note, split lines with <code>|</code>. <code>{"{n}"}</code> a number, <code>{"{min}"}</code> the message minimum, <code>{"{no}"}</code> the order number, <code>{"{idea}"}</code> the visitor idea, <code>{"{name}"}</code> the profile name.</p>
+        {Object.keys(text.contact).map((k) => F(["contact", k], k))}
+      </Section>
       <Section title="Other">
         {F(["stamp"], "Stamp")}
         {F(["reverse"], "Reverse tag")}

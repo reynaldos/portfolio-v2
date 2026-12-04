@@ -1,0 +1,10 @@
+/* fx: the press layer over the whole page */
+#fx{position:fixed;inset:0;pointer-events:none;z-index:70;overflow:hidden}
+.fx-press{position:absolute;inset:0;display:grid;place-items:center}
+.fx-stamp{opacity:0;padding:.12em .35em;border-width:6px;font-size:clamp(36px,8vw,112px);box-shadow:var(--p-sh)}
+.fx-plat{position:absolute;left:0;right:0;top:0;height:100%;border-width:0 0 3px;transform:translateY(-101%)}
+.fx-plat span{position:absolute;left:var(--gl);bottom:44px;font:700 12px/1 var(--f-mono);letter-spacing:.08em}
+.fx-plat b{position:absolute;left:0;right:0;bottom:0;height:28px;border-top:3px solid var(--onspot);background:repeating-linear-gradient(45deg,var(--onspot) 0 16px,transparent 0 32px)}
+.fx-reduce .fx-plat{display:none}
+/* the stamp die on the face of the platen */
+.fx-die{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%) rotate(-6deg);text-align:center;font:400 clamp(36px,8vw,112px)/1 var(--f-stn);font-style:normal;letter-spacing:.08em;color:var(--onspot)}

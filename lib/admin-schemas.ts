@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { DEFAULT_TEXT, type MachineText } from "@/lib/machine/text";
 import { slugify } from "@/lib/site";
 
 // Form parsers for the admin actions. Plain module: "use server" files may export only async functions.
@@ -149,6 +150,8 @@ export const MachineInput = z.object({
     replySymptom: line, nightCause: line, nightRemedy: line, dayCause: line, dayRemedy: line, orderSymptom: line, orderCause: line, orderRemedy: label,
     instruments: label, gauges: z.string().trim().min(1).max(200), report: label, reportOne: line, reportMany: line, reportNone: line, chart: line, extension: label, chartAlt: line, shipped: label, slots: label, years: label,
   }),
+  // every contact word is one line; the keys match text.json
+  contact: z.object(Object.fromEntries(Object.keys(DEFAULT_TEXT.contact).map((k) => [k, line])) as Record<keyof MachineText["contact"], typeof line>),
 });
 
 export const Ids = z.array(z.string().min(1)).max(500).refine((ids) => new Set(ids).size === ids.length, "An id is in the list two times.");

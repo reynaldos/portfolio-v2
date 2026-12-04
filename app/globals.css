@@ -224,6 +224,10 @@
 :root[data-plot]::view-transition-group(plot),:root[data-plot]::view-transition-group(plotpen){animation:plot-x 1.6s cubic-bezier(.45,.05,.55,.95) both}
 :root[data-plot]::view-transition-new(plot),:root[data-plot]::view-transition-new(vbtn){animation:none}
 :root[data-plot]::view-transition-new(plotpen){animation:plot-y 1.6s linear both}
+/* SEND IT TO REY: the patent sheet grows into the work order (hero → /contact) */
+::view-transition-group(.morph){animation-duration:.7s;animation-timing-function:cubic-bezier(.5,0,.2,1)}
+::view-transition-old(.morph),::view-transition-new(.morph){height:100%;object-fit:fill}
+@media (prefers-reduced-motion:reduce){::view-transition-group(.morph),::view-transition-old(.morph),::view-transition-new(.morph){animation-duration:0s!important}}
 @keyframes plot-in{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
 @keyframes plot-x{from{translate:calc(-100vw - 27px) 0}to{translate:-27px 0}}
 @keyframes plot-y{0%{translate:0 7vh}16%{translate:0 78vh}33%{translate:0 16vh}50%{translate:0 69vh}66%{translate:0 24vh}83%{translate:0 62vh}to{translate:0 42vh}}

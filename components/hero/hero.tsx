@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, ViewTransition } from "react";
 import { Input } from "@/components/ui/input";
 import { ensureGl, hasGl } from "@/lib/gl/kit";
 import { createClock, DRAW_S, IDEA_MAX, SEG } from "@/lib/machine/clock";
@@ -314,6 +314,8 @@ export function Hero({ projects, profile, text }: Props) {
   const send = () => {
     setIdea(snap.idea);
     refocus.current = false;
+    // the sheet stays put; the view transition morphs it into the work order
+    if (!reduce() && "startViewTransition" in document) return router.push("/contact");
     close("send", () => {
       const html = document.documentElement;
       if (!reduce()) {
@@ -443,6 +445,8 @@ export function Hero({ projects, profile, text }: Props) {
           )}
           <i className="hx-ld" aria-hidden="true" />
           <div className="hx-bd" aria-hidden="true" hidden onClick={back} />
+          {/* SEND IT TO REY: the sheet morphs into the work order on /contact */}
+          <ViewTransition name="work-order" share="morph" default="none">
           <div
             ref={patEl}
             className="hx-pat pt"
@@ -476,6 +480,7 @@ export function Hero({ projects, profile, text }: Props) {
               {msg}
             </p>
           </div>
+          </ViewTransition>
           <div className="hx-ctl">
             <form className="hx-feed" noValidate onSubmit={onFeed}>
               <label htmlFor="hx-idea">{text.feed.label}</label>

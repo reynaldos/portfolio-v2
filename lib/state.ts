@@ -22,3 +22,26 @@ export function onIdea(cb: () => void) {
   addEventListener("rs-idea", cb);
   return () => removeEventListener("rs-idea", cb);
 }
+
+// This visitor's last work order number (contact writes it; the booth shows LAST ORDER)
+const ORDER = "rs-order";
+
+export function getOrder(): string | null {
+  try {
+    return sessionStorage.getItem(ORDER);
+  } catch {
+    return null;
+  }
+}
+
+export function setOrder(no: string) {
+  try {
+    sessionStorage.setItem(ORDER, no);
+  } catch {}
+  dispatchEvent(new Event(ORDER));
+}
+
+export function onOrder(cb: () => void) {
+  addEventListener(ORDER, cb);
+  return () => removeEventListener(ORDER, cb);
+}

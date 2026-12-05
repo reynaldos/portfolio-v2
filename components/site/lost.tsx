@@ -4,13 +4,12 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { register } from "@/lib/prompt";
 
-// The dock (footer) arrives in Phase 10; until then its link lands on home
 const ROOMS = [
   { id: "hall", name: "MACHINE HALL", tag: "ROOM 1 · HOME", href: "/" },
   { id: "ware", name: "WAREHOUSE", tag: "ROOM 2 · WORK", href: "/work" },
   { id: "booth", name: "OPERATOR'S BOOTH", tag: "ROOM 3 · ABOUT", href: "/about" },
   { id: "intake", name: "INTAKE", tag: "ROOM 4 · CONTACT", href: "/contact" },
-  { id: "dock", name: "LOADING DOCK", tag: "ROOM 5 · FOOTER", href: "/#dock" },
+  { id: "dock", name: "LOADING DOCK", tag: "ROOM 5 · FOOTER", href: "#dock" },
 ] as const;
 
 // 404: the visitor stands in the yard, outside the plant. A click on a room lights it and offers the way in.

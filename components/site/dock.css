@@ -1,0 +1,170 @@
+/* footer: loading dock + truck + title block; the manifest tickets are fixed on body */
+.ft-foot{position:relative;padding-bottom:var(--bot);border-top:2px solid var(--ink);background:var(--bg);overflow-x:clip}
+.ft{color:var(--ink);padding-top:28px;padding-bottom:28px;display:grid;grid-template-columns:minmax(0,1fr);gap:0}
+.ft-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:12px}
+.ft-count{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.ft-count .any{font-weight:900;font-size:clamp(36px,5vw,64px);line-height:.9;font-stretch:125%}
+.ft-more{text-decoration:none}.ft-more:hover{color:var(--spot)}
+.ft-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,540px);gap:24px;align-items:end}
+
+/* dock: the belt comes in from the top left and drops onto the crates */
+.ft-dock{position:relative;padding-top:110px;min-width:0}
+.ft-belt{position:absolute;left:-20px;top:4px;width:330px;height:34px;transform:rotate(12deg);transform-origin:0 0}
+/* the belt drawing: its run starts at (28, 74), on the belt box corner */
+.ft-bart{position:absolute;left:-48px;top:-70px;width:440px;height:290px;overflow:visible;pointer-events:none;transform-origin:48px 70px}
+.ft-co{position:absolute;left:360px;top:30px}
+.ft-crates{position:relative;display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px;padding:0 0 0 8px}
+.ft-cr{position:relative;display:block;width:140px;height:100px;flex:0 0 auto;transition:transform .18s ease-out;cursor:pointer;color:var(--ink);text-decoration:none}
+.ft-cr:hover{transform:translateY(-8px)}
+.ft-fly{position:fixed;z-index:64;margin:0;pointer-events:none;transform-origin:0 0;transition:none}
+.ft-pk{position:absolute;left:0;right:0;height:2px;background:var(--ink)}
+.ft-ar{position:absolute;left:6px;top:6px;fill:none;stroke:var(--ink);stroke-width:2;background:var(--fill);padding:1px}
+.ft-no{position:absolute;right:6px;top:6px;padding:2px 4px;background:var(--fill);font-size:10px;font-weight:700}
+.ft-lab{position:absolute;left:50%;top:22px;width:58px;height:36px;margin-left:-29px;border:2px solid var(--ink)}
+.ft-nm{position:absolute;left:6px;right:6px;bottom:6px;padding:3px 6px;background:var(--fill);border:1px solid var(--ink);font-size:12px;letter-spacing:.05em;color:var(--spot);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-transform:uppercase}
+.ft-yours{display:flex;flex-direction:column;justify-content:space-between;padding:8px 10px;border:2px dashed var(--dim);background:var(--bg)}
+.ft-yours svg{fill:none;stroke:var(--spot);stroke-width:3}
+.ft-yt{font-size:22px;letter-spacing:.06em;color:var(--spot);line-height:1}
+.ft-yours.ft-has .ft-yt{font:600 12px/1.3 var(--f-mono);color:var(--ink);letter-spacing:0;overflow-wrap:anywhere}
+.ft-go{font-size:11px;font-weight:700;color:var(--spot)}
+.ft-hz{height:18px;border-top:2px solid var(--ink);border-bottom:2px solid var(--ink);background-image:repeating-linear-gradient(45deg,var(--spot) 0 11px,var(--bg) 11px 22px)}
+
+/* truck: line art at 540 x 206 (scaled by RS.fit); the button itself drives */
+.ft-trk{position:relative;min-width:0;padding-top:34px}
+.ft-co2{position:absolute;left:0;top:0}
+.ft-tr{display:block;width:100%;max-width:540px;margin-left:auto;cursor:pointer}
+.ft-tr>div{width:540px;height:206px}
+.ft-lay{position:absolute;left:0;top:0;width:540px;height:206px;overflow:visible}
+.ft-tr:focus-visible{outline-offset:-2px}
+/* line art of the truck and the belt (board V1 Cutaway) */
+.ft-art .pk{--field:var(--p-field);--ink:var(--p-ink);--dim:var(--p-dim);--bg:var(--p-fill);--bg2:var(--p-bg2);--fill:var(--p-fill);--spot:var(--p-spot);--onspot:var(--p-onspot)}
+.ft-art .ln{fill:none;stroke:var(--ink);stroke-width:2}
+.ft-art .l1{fill:none;stroke:var(--ink);stroke-width:1}
+.ft-art .ld{fill:none;stroke:var(--dim);stroke-width:1}
+.ft-art .ds{stroke-dasharray:4 3}
+.ft-art .fl{fill:var(--fill);stroke:var(--ink);stroke-width:2}
+.ft-art .fb{fill:var(--bg);stroke:var(--ink);stroke-width:2}
+.ft-art .fs{fill:var(--spot);stroke:var(--ink);stroke-width:2}
+.ft-art .th{stroke-width:1.5}
+.ft-art .fi{fill:var(--ink)}
+.ft-art .in{fill:var(--field);stroke:none}
+.ft-art .gl{fill:var(--field);stroke:var(--ink);stroke-width:1.5}
+.ft-art .hl{fill:none;stroke:var(--ink);stroke-width:1.5;opacity:.55}
+.ft-art .os{fill:none;stroke:var(--onspot);stroke-width:1}
+.ft-art .cx{fill:none;stroke:var(--dim);stroke-width:1;stroke-dasharray:10 3 2 3}
+.ft-art .rv{fill:none;stroke:var(--dim);stroke-width:2.5;stroke-linecap:round;stroke-dasharray:0 22}
+.ft-art .tx{font:600 9px/1 var(--f-mono);letter-spacing:.06em;fill:var(--dim)}
+.ft-art .tyre{fill:var(--bg);stroke:var(--ink);stroke-width:7}
+.ft-art .trd{fill:none;stroke:var(--bg);stroke-width:2;stroke-dasharray:3 6.42}
+.ft-art .hole{fill:var(--bg);stroke:var(--ink);stroke-width:1.5}
+.ft-art .wf{fill:var(--fill);stroke:none}
+.ft-art .hat{fill:none;stroke:var(--ink);stroke-width:5;stroke-dasharray:1 4}
+.ft-art .sk{transform:skewX(-35deg)}
+.ft-art .an{fill:none;stroke:var(--ink);stroke-width:1.5}
+.ft-art .bt{fill:none;stroke:var(--ink);stroke-width:3.5;stroke-dasharray:44 4}
+.ft-art .vb{fill:none;stroke:var(--ink);stroke-width:1.5;stroke-dasharray:5 3}
+.ft-art .lm{fill:var(--bg);stroke:var(--ink);stroke-width:1.5}
+.ft-art .sl{fill:none;stroke:var(--ink);stroke-width:2;stroke-dasharray:18 8}
+.ft-art .bm{fill:var(--spot)}
+/* roll-up door: slats on one line, wound on the drum when open */
+.ft-art .dr{fill:none;stroke:var(--ink);stroke-width:5;stroke-dasharray:12 2 12 2 12 2 12 2 12 2 12 2 12 2 12 2 12 2 12 300;stroke-dashoffset:-128;transition:stroke-dashoffset .35s cubic-bezier(.5,0,.7,1)}
+.ft-art .dc{fill:var(--fill);stroke:var(--ink);stroke-width:6;transition:stroke-width .35s}
+.ft-art .dsp,.ft-art .lf,.ft-art .bd{transition:transform .35s cubic-bezier(.4,0,.3,1.2)}
+.ft-art .bd{transform-origin:150px 204px}
+.ft-art .mv,.ft-art .bm{opacity:0;transition:opacity .2s}
+/* leaving: lift folds up (ft-rin), door comes down (ft-dc), wheels turn (ft-go) */
+.ft-rin .lf{transform:rotate(90deg)}
+.ft-dc .dr{stroke-dashoffset:0}
+.ft-dc .dc{stroke-width:2}
+.ft-dc .dsp{transform:rotate(-810deg)}
+.ft-go .bd{transform:rotate(-.7deg)}
+.ft-go .mv{opacity:1}
+.ft-go .bm{opacity:.35}
+.ft-go .wr{animation:ft-spin .55s linear infinite}
+.ft-go .sl{animation:ft-slide .35s linear infinite}
+.ft-tr:hover .bm{opacity:.35}
+/* the belt motor runs while a crate rides */
+.ft-run .bt{animation:ft-band .5s linear infinite}
+.ft-run .pu{animation:ft-spin .45s linear infinite}
+.ft-run .mp{animation:ft-spin .22s linear infinite}
+.ft-run .lm{fill:var(--spot)}
+@keyframes ft-spin{to{transform:rotate(360deg)}}
+@keyframes ft-slide{to{stroke-dashoffset:26}}
+@keyframes ft-band{to{stroke-dashoffset:-48}}
+.ft-tn{position:absolute;right:0;top:6px;font-size:11px;font-weight:700;letter-spacing:.08em;text-align:right}
+
+/* sheet: revisions + title block, framed, with the wordmark cut by the frame */
+.ft-sh{position:relative;margin-top:28px;padding:16px;border:2px solid var(--ink);overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,560px);gap:12px 24px;align-items:start}
+.ft-rev table{width:100%;margin-top:8px;border-collapse:collapse;border:2px solid var(--ink);background:var(--bg);font:400 13px/1.3 var(--f-mono)}
+.ft-rev th,.ft-rev td{padding:11px 12px;border:1px solid var(--ink);text-align:left}
+.ft-rev th{font-size:10.5px;letter-spacing:.1em;color:var(--dim);padding-top:8px;padding-bottom:8px}
+.ft-rev em{font-style:normal;font-size:10.5px;color:var(--spot);margin-left:6px}
+.ft-ink{color:var(--ink)}
+.ft-r{font-weight:700;text-align:center!important;width:56px}
+.ft-new{background:var(--spot);color:var(--onspot)}
+.ft-tb{grid-row:span 2;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;background:var(--ink);border:2px solid var(--ink)}
+.ft-tb>div{position:relative;background:var(--bg);padding:7px 10px;min-width:0}
+.ft-tb .ft-w{grid-column:1/-1}
+.ft-fin{font:17px/1.1 var(--f-stn);letter-spacing:.08em;color:var(--spot)}
+.ft-tb i{display:block;font:600 9px/1 var(--f-mono);font-style:normal;letter-spacing:.1em;color:var(--dim);margin-bottom:6px}
+.ft-tb b{display:block;font:700 12.5px/1.25 var(--f-mono);letter-spacing:.03em}
+.ft-tb b.any{font:800 17px/1.15 var(--f-any);font-stretch:125%}
+.ft-tb b.ft-tt{font-size:clamp(18px,2vw,24px);font-weight:900}
+.ft-ck::after{content:'';position:absolute;left:10px;right:10px;bottom:9px;border-bottom:1px dashed var(--dim)}
+.ft-sign{display:inline-flex;align-items:center;min-height:30px;text-decoration:none;font:700 14px/1 var(--f-mono);letter-spacing:.1em;color:var(--spot)}
+.ft-sign:hover::after,.ft-sign:focus-visible::after{content:' ' attr(data-sign);font-size:11px;white-space:pre}
+.ft-pj{display:block;fill:none;stroke:var(--ink);stroke-width:2}
+.ft-pj .ft-cl{stroke-width:1;stroke-dasharray:4 2}
+.ft-links{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.ft-mail{font:600 13px/1.3 var(--f-mono);user-select:all;overflow-wrap:anywhere}
+.ft-end{align-self:end}
+.ft-solo .ft-tb{grid-column:2;grid-row:1}
+.ft-solo .ft-end{grid-column:1;grid-row:1}
+.ft-dt{white-space:nowrap}
+.ft-msg{overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.ft-soc{display:flex;flex-wrap:wrap;gap:8px}
+
+/* manifest ticket: fixed, drops to a peek at the bottom edge, opens in the middle */
+.ft-tk{position:fixed;left:50%;top:100%;width:320px;margin-left:-160px;z-index:65;transform:translate(var(--x,0px),-56px) rotate(var(--r,0deg));transform-origin:50% 0;transition:top .55s cubic-bezier(.3,.7,.3,1),transform .55s cubic-bezier(.3,.7,.3,1)}
+.ft-pkd:hover,.ft-pkd:has(.ft-hd:focus-visible){transform:translate(var(--x,0px),-80px) rotate(var(--r,0deg))}
+.ft-op{top:50%;z-index:67;transform:translateY(-50%)}
+.ft-catch{position:fixed;inset:0;z-index:66}
+.ft-ha{border-bottom:2px dashed var(--ink);font:400 13px/1.35 var(--f-mono)}
+.ft-hd{display:block;width:100%;height:54px;text-align:left;cursor:pointer;padding:10px 14px;font:700 11px/1.35 var(--f-mono);letter-spacing:.06em;text-transform:uppercase}
+.ft-hd .lbl{color:var(--ink)}
+.ft-hn{color:var(--spot)}
+.ft-pkd .ft-hd:hover .ft-hn{text-decoration:underline}
+.ft-op .ft-hd{cursor:default}
+.ft-bd{display:grid;gap:12px;padding:0 14px 14px}
+.ft-bd dl{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;margin:0;border-top:1px solid var(--ink);padding-top:10px}
+.ft-bd dt{font:600 10px/1.6 var(--f-mono);letter-spacing:.08em;color:var(--dim)}
+.ft-bd dd{margin:0;min-width:0;overflow-wrap:anywhere}
+.ft-mt{font-weight:800;font-size:20px;line-height:1.05;font-stretch:115%}
+.ft-tech{display:flex;flex-wrap:wrap;gap:6px}
+.ft-acts{display:flex;flex-wrap:wrap;gap:8px}
+.ft-hb{position:relative;border-top:0;display:flex;align-items:center;gap:12px;padding:12px 14px 12px 46px;-webkit-mask:radial-gradient(circle 9px at 24px 50%,transparent 9px,black 9.5px);mask:radial-gradient(circle 9px at 24px 50%,transparent 9px,black 9.5px)}
+.ft-hole{position:absolute;left:13px;top:50%;width:22px;height:22px;margin-top:-11px;border:2px solid var(--ink);border-radius:50%}
+.ft-bc{display:flex;gap:2px;height:28px}
+.ft-bc i{display:block;background:var(--ink)}
+.ft-bn{font-size:10px;letter-spacing:.08em;color:var(--dim)}
+.ft-torn{pointer-events:none}
+
+@media (max-width:1100px){.ft-row{grid-template-columns:minmax(0,1fr)}.ft-trk{max-width:540px;justify-self:end;width:100%}.ft-dock{padding-bottom:8px}}
+@media (max-width:900px){.ft-sh{grid-template-columns:minmax(0,1fr)}.ft-tb,.ft-solo .ft-tb,.ft-solo .ft-end{grid-row:auto;grid-column:auto}}
+@media (max-width:520px){.ft-tb{grid-template-columns:1fr 1fr;grid-auto-flow:dense}.ft-tb .ft-pjc{grid-column:1/-1}}
+@media (max-width:720px){
+  .ft-dock{padding-top:104px}
+  .ft-belt{width:220px}.ft-bart{transform:scale(.667)}.ft-co{left:auto;right:0;top:0}
+  .ft-trk{padding-top:62px}.ft-tn{top:36px;left:0;text-align:left}
+  .ft-crates{padding:0}
+  .ft-cr{width:calc(50% - 6px)}
+  .ft-count{align-items:flex-start}
+  .ft-tb .bt.sm,.ft-sign{min-height:44px}
+  .ft-tk{width:min(320px,calc(100vw - 24px));margin-left:max(-160px,calc(12px - 50vw))}
+  .ft-sh{padding:12px}
+  .ft-rev th,.ft-rev td{padding:8px}
+  .ft-rev th:last-child,.ft-rev td:last-child{display:none}
+  .ft-dt em{display:block;margin:2px 0 0}
+  .ft-hd{height:54px}
+}
+@media (prefers-reduced-motion:reduce){.ft-cr,.ft-tk,.ft-art *{transition:none!important;animation:none!important}}

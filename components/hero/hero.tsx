@@ -9,8 +9,8 @@ import { createClock, DRAW_S, IDEA_MAX, SEG } from "@/lib/machine/clock";
 import { mountLine, type Dbg, type MachineProject } from "@/lib/machine/line";
 import { clamp, pad } from "@/lib/machine/math";
 import { fill, type MachineText } from "@/lib/machine/text";
-import { register } from "@/lib/prompt";
-import { setIdea } from "@/lib/state";
+import { register, run } from "@/lib/prompt";
+import { setIdea, takeReplay } from "@/lib/state";
 import { isView, onView, reduceMotion as reduce } from "@/lib/view";
 import { createChrome } from "./chrome";
 import "./hero.css";
@@ -248,6 +248,8 @@ export function Hero({ projects, profile, text }: Props) {
       register("jam", { help: "jam the machine at the test gate", run: () => (clock.halt("jam"), "jam at 40. type fix or press CLEAR JAM") }),
       register("fix", { help: "clear a jam or a stop", run: () => (clock.fix(scrollT()) ? "cleared. it still ships" : "nothing to fix") }),
     ];
+    // the footer REPLAY from another page
+    if (takeReplay()) run("replay");
 
     return () => {
       alive = false;

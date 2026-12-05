@@ -45,3 +45,22 @@ export function onOrder(cb: () => void) {
   addEventListener(ORDER, cb);
   return () => removeEventListener(ORDER, cb);
 }
+
+// The footer REPLAY on another page: it asks, goes home, and the hero takes the ask once
+const REPLAY = "rs-replay";
+
+export function askReplay() {
+  try {
+    sessionStorage.setItem(REPLAY, "1");
+  } catch {}
+}
+
+export function takeReplay(): boolean {
+  try {
+    const on = sessionStorage.getItem(REPLAY) === "1";
+    sessionStorage.removeItem(REPLAY);
+    return on;
+  } catch {
+    return false;
+  }
+}

@@ -39,3 +39,24 @@ async function accountYear(login: string) {
     return null;
   }
 }
+
+export type Revision = { sha: string; date: string; msg: string };
+const SITE_REPO = "reynaldos/portfolio-v2";
+
+// The last 3 commits of this site's repo (public REST API, no token), for the footer REVISIONS.
+// null when GitHub fails or the repo is private; the table then hides.
+export async function getRevisions(): Promise<Revision[] | null> {
+  "use cache";
+  // a failure (rate limit, private repo) is kept 15 min, not hours
+  const miss = () => (cacheLife({ stale: 60, revalidate: 900, expire: 3600 }), null);
+  try {
+    const res = await fetch(`https://api.github.com/repos/${SITE_REPO}/commits?per_page=3`, { headers: { "User-Agent": "portfolio-site" }, signal: AbortSignal.timeout(8000) });
+    if (!res.ok) return miss();
+    const rows: { sha: string; commit: { message: string; author: { date: string } } }[] = await res.json();
+    if (!rows.length) return miss();
+    cacheLife("hours");
+    return rows.map((r) => ({ sha: r.sha.slice(0, 7), date: r.commit.author.date, msg: r.commit.message.split("\n")[0] }));
+  } catch {
+    return miss();
+  }
+}

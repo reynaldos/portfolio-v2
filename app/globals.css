@@ -71,6 +71,8 @@
   .bt.go{background:var(--spot);color:var(--onspot)}
   .bt.go:hover{background:var(--spot);color:var(--onspot);opacity:.85}
   .bt.sm{min-height:30px;padding:0 10px;font-size:11px}
+  .bt.ico{width:44px;min-height:44px;padding:0}
+  .bt.ico svg{width:20px;height:20px;fill:currentColor}
   .bt[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
   .bt[aria-selected="true"]{background:var(--spot);color:var(--onspot)}
   .bt:disabled{opacity:.4;cursor:not-allowed}

@@ -7,8 +7,6 @@
 .ct-mail{display:flex;align-items:center;flex-wrap:wrap;gap:12px;font-size:15px;color:var(--ink)}
 .ct-addr{user-select:all;overflow-wrap:anywhere}
 .ct-soc{display:flex;flex-wrap:wrap;gap:8px}
-.ct-ico{width:44px;min-height:44px;padding:0}
-.ct-ico svg{width:20px;height:20px;fill:currentColor}
 .ct-grid{display:grid;grid-template-columns:minmax(0,640px) minmax(0,1fr);gap:48px;margin-top:32px;align-items:start}
 @media (max-width:1060px){.ct-grid{grid-template-columns:minmax(0,1fr)}.ct-left{max-width:680px}}
 

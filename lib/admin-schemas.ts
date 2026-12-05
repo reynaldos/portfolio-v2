@@ -152,6 +152,7 @@ export const MachineInput = z.object({
   }),
   // every contact word is one line; the keys match text.json
   contact: z.object(Object.fromEntries(Object.keys(DEFAULT_TEXT.contact).map((k) => [k, line])) as Record<keyof MachineText["contact"], typeof line>),
+  footer: z.object(Object.fromEntries(Object.keys(DEFAULT_TEXT.footer).map((k) => [k, line])) as Record<keyof MachineText["footer"], typeof line>),
 });
 
 export const Ids = z.array(z.string().min(1)).max(500).refine((ids) => new Set(ids).size === ids.length, "An id is in the list two times.");

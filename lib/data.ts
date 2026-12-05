@@ -63,3 +63,10 @@ export async function getProject(slug: string) {
   const all = i < 0 ? [...list, { slug, title: project.title }] : list;
   return { project, prev: all[(at - 1 + all.length) % all.length], next: all[(at + 1) % all.length], n: at + 1, total: all.length, drafts };
 }
+
+// this year, for the footer DATE and © line (a cached read, so the shell stays static)
+export async function getYear() {
+  "use cache";
+  cacheLife("days");
+  return new Date().getFullYear();
+}

@@ -75,6 +75,16 @@ export const PAGES: Page[] = [
       { title: "Tube", hint: <>In the note, split lines with <code>|</code>.</>, parts: [["contact", "noBell", "face"]] },
     ],
   },
+  {
+    id: "footer", title: "Footer",
+    hint: <>The loading dock under every page. {v("n")} a number, {v("dock")} crates on the dock, {v("loaded")} crates in the truck, {v("name")} a project or profile name, {v("idea")} the visitor idea, {v("ago")} time since the last push, {v("year")} this year.</>,
+    tabs: [
+      { title: "Dock", parts: [["footer", "caption", "ideaLabel"]] },
+      { title: "Manifest", parts: [["footer", "manifest", "tear"]] },
+      { title: "Title block", parts: [["footer", "revisions", "end"]] },
+      { title: "Sheets", hint: "The SHEET cell for each page.", parts: [["footer", "sheetHome", "sheetLost"]] },
+    ],
+  },
 ];
 
 const get = (o: unknown, path: string[]) => path.reduce<unknown>((x, k) => (x as Record<string, unknown>)[k], o);

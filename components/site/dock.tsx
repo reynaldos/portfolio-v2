@@ -5,7 +5,6 @@ import { usePathname, useRouter } from "next/navigation";
 import { type CSSProperties, useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { Ago } from "@/components/site/ago";
-import { CopyEmail } from "@/components/site/copy-email";
 import { IconLinks, type Link as Social } from "@/components/site/social";
 import { BELT as BELT_ART, TRUCK_BACK, TRUCK_FRONT } from "@/components/site/truck-art";
 import { useFit } from "@/components/site/use-fit";
@@ -537,9 +536,7 @@ export function Dock({ text: t, projects, name, email, links, revisions, year }:
             <div className="ft-w">
               <i>{t.links}</i>
               <span className="ft-links">
-                <span className="ft-mail">{email}</span>
-                <CopyEmail email={email} />
-                <IconLinks links={links} className="ft-soc" />
+                <IconLinks links={[{ kind: "mail", url: `mailto:${email}` }, ...links]} className="ft-soc" />
               </span>
             </div>
           </div>

@@ -116,7 +116,6 @@
 .ft-pj{display:block;fill:none;stroke:var(--ink);stroke-width:2}
 .ft-pj .ft-cl{stroke-width:1;stroke-dasharray:4 2}
 .ft-links{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-.ft-mail{font:600 13px/1.3 var(--f-mono);user-select:all;overflow-wrap:anywhere}
 .ft-end{align-self:end}
 .ft-solo .ft-tb{grid-column:2;grid-row:1}
 .ft-solo .ft-end{grid-column:1;grid-row:1}

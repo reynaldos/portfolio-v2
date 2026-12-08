@@ -7,6 +7,7 @@ import { pad } from "@/lib/machine/math";
 import { fill } from "@/lib/machine/text";
 import { mediaUrl, years } from "@/lib/site";
 import { type Bay, CAPACITY, YOU, lit } from "@/lib/warehouse";
+import { Belt, BELT } from "@/components/site/belt";
 
 export const metadata = { title: "Work" };
 
@@ -31,22 +32,24 @@ export default async function Work({ searchParams }: PageProps<"/work">) {
   items.push({ slug: YOU, n: pad(Math.max(CAPACITY, rack.length) + 1), name: t.yourBay, line: t.yourLine, stack: [], type: "yours", cover: "", alt: "", live: null, repo: null, status: "live", year: "" });
   const experiments = projects.filter((p) => p.type === "experiment").map((p, i) => bay(p, `X${i + 1}`));
   return (
-    <div className="wrap w-pg">
-      <header className="w-hd">
-        <div>
-          <p className="cap">{t.caption}</p>
-          <h1 className="h1">{t.title}</h1>
+    <Belt>
+      <div className="wrap w-pg">
+        <header className="w-hd">
+          <div>
+            <p className="cap">{t.caption}</p>
+            <h1 className="h1">{t.title}</h1>
+          </div>
+          <p className="mono w-sum">{fill(t.count, { n: rack.length })}</p>
+        </header>
+        <Warehouse items={items} experiments={experiments} techs={profile.skills} text={t} />
+        <div className="w-srv">
+          {/* the static page holds the full list; a filtered URL streams its own */}
+          <Suspense fallback={<Parts projects={projects} techs={profile.skills} filter={{}} />}>
+            <Filtered projects={projects} techs={profile.skills} searchParams={searchParams} />
+          </Suspense>
         </div>
-        <p className="mono w-sum">{fill(t.count, { n: rack.length })}</p>
-      </header>
-      <Warehouse items={items} experiments={experiments} techs={profile.skills} text={t} />
-      <div className="w-srv">
-        {/* the static page holds the full list; a filtered URL streams its own */}
-        <Suspense fallback={<Parts projects={projects} techs={profile.skills} filter={{}} />}>
-          <Filtered projects={projects} techs={profile.skills} searchParams={searchParams} />
-        </Suspense>
       </div>
-    </div>
+    </Belt>
   );
 }
 
@@ -102,7 +105,7 @@ function Parts({ projects, techs, filter }: { projects: Project[]; techs: string
                 <tr key={p.slug}>
                   <td className="mono">{String(projects.indexOf(p) + 1).padStart(2, "0")}</td>
                   <td>
-                    <Link href={`/work/${p.slug}`} className="name">
+                    <Link href={`/work/${p.slug}`} className="name" transitionTypes={BELT}>
                       {p.title}
                     </Link>
                     <span className="block text-sm text-dim">{p.subtitle}</span>

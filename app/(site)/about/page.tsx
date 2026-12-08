@@ -10,6 +10,7 @@ import { pad } from "@/lib/machine/math";
 import { fill } from "@/lib/machine/text";
 import { mediaUrl } from "@/lib/site";
 import { CAPACITY, lit } from "@/lib/warehouse";
+import { Belt, BELT } from "@/components/site/belt";
 
 export const metadata = { title: "About" };
 
@@ -53,130 +54,132 @@ export default async function About() {
   ];
 
   return (
-    <div className="wrap ab">
-      <header className="ab-hd">
-        <p className="cap">{t.caption}</p>
-        <p className="lbl">{t.label}</p>
-        <h1 className="h1">{t.title}</h1>
-        <p className="ab-role mono">
-          {p.role} · {p.location}
-        </p>
-      </header>
-
-      <div className="ab-top">
-        <div className="ab-side">
-          <h2 className="ab-sh">
-            <i aria-hidden="true" />
-            {t.quick}
-          </h2>
-          <div className="ab-bio">
-            {paras(p.bio).map((x, i) => (
-              <p key={i}>{x}</p>
-            ))}
-          </div>
-          {p.resumeKey && (
-            <a className="bt go" href={mediaUrl(p.resumeKey)} target="_blank" rel="noopener">
-              {t.resume}
-            </a>
-          )}
-        </div>
-        {p.portraitKey && <Portrait src={mediaUrl(p.portraitKey)} name={p.name} notes={notes} text={t} />}
-      </div>
-
-      <div className="ab-man">
-        <section className="pt ab-pg">
-          <h2 className="ab-sh">
-            <i aria-hidden="true" />
-            {t.specs}
-          </h2>
-          <dl className="ab-spec">
-            {specs
-              .filter((s) => s[1])
-              .map(([k, v], i) => (
-                <div key={i} className="contents">
-                  <dt>{k}</dt>
-                  <dd>{v}</dd>
-                </div>
-              ))}
-          </dl>
-          <p className="ab-pno mono" aria-hidden="true">
-            — 2 —
+    <Belt>
+      <div className="wrap ab">
+        <header className="ab-hd">
+          <p className="cap">{t.caption}</p>
+          <p className="lbl">{t.label}</p>
+          <h1 className="h1">{t.title}</h1>
+          <p className="ab-role mono">
+            {p.role} · {p.location}
           </p>
-        </section>
+        </header>
 
-        <section className="pt ab-pg">
-          {p.taglines.length > 0 && (
-            <>
-              <h2 className="ab-sh">
-                <i aria-hidden="true" />
-                {t.warnings}
-              </h2>
-              {/* a new tagline count starts the labels again */}
-              <Warnings key={p.taglines.length} lines={p.taglines} text={t} />
-              <p className="cap">{t.warnHint}</p>
-            </>
-          )}
-          <h2 className="ab-sh">
-            <i aria-hidden="true" />
-            {t.trouble}
-          </h2>
-          <table className="ab-ts">
-            <thead>
-              <tr>
-                <th scope="col">{t.symptom}</th>
-                <th scope="col">{t.cause}</th>
-                <th scope="col">{t.remedy}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {t.rows.map((r, i) => (
-                <tr key={i}>
-                  <td>{r.symptom}</td>
-                  <td className="ab-dim">{r.cause}</td>
+        <div className="ab-top">
+          <div className="ab-side">
+            <h2 className="ab-sh">
+              <i aria-hidden="true" />
+              {t.quick}
+            </h2>
+            <div className="ab-bio">
+              {paras(p.bio).map((x, i) => (
+                <p key={i}>{x}</p>
+              ))}
+            </div>
+            {p.resumeKey && (
+              <a className="bt go" href={mediaUrl(p.resumeKey)} target="_blank" rel="noopener">
+                {t.resume}
+              </a>
+            )}
+          </div>
+          {p.portraitKey && <Portrait src={mediaUrl(p.portraitKey)} name={p.name} notes={notes} text={t} />}
+        </div>
+
+        <div className="ab-man">
+          <section className="pt ab-pg">
+            <h2 className="ab-sh">
+              <i aria-hidden="true" />
+              {t.specs}
+            </h2>
+            <dl className="ab-spec">
+              {specs
+                .filter((s) => s[1])
+                .map(([k, v], i) => (
+                  <div key={i} className="contents">
+                    <dt>{k}</dt>
+                    <dd>{v}</dd>
+                  </div>
+                ))}
+            </dl>
+            <p className="ab-pno mono" aria-hidden="true">
+              — 2 —
+            </p>
+          </section>
+
+          <section className="pt ab-pg">
+            {p.taglines.length > 0 && (
+              <>
+                <h2 className="ab-sh">
+                  <i aria-hidden="true" />
+                  {t.warnings}
+                </h2>
+                {/* a new tagline count starts the labels again */}
+                <Warnings key={p.taglines.length} lines={p.taglines} text={t} />
+                <p className="cap">{t.warnHint}</p>
+              </>
+            )}
+            <h2 className="ab-sh">
+              <i aria-hidden="true" />
+              {t.trouble}
+            </h2>
+            <table className="ab-ts">
+              <thead>
+                <tr>
+                  <th scope="col">{t.symptom}</th>
+                  <th scope="col">{t.cause}</th>
+                  <th scope="col">{t.remedy}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {t.rows.map((r, i) => (
+                  <tr key={i}>
+                    <td>{r.symptom}</td>
+                    <td className="ab-dim">{r.cause}</td>
+                    <td>
+                      {!r.link ? (
+                        r.remedy
+                      ) : r.link.startsWith("/") ? (
+                        <Link href={r.link} transitionTypes={BELT}>{r.remedy}</Link>
+                      ) : (
+                        <a href={r.link} target="_blank" rel="noopener">
+                          {r.remedy}
+                        </a>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+                <ReplyRow tz={p.timezone} place={city(p.location)} text={t} />
+                <tr className="ab-fix">
+                  <td>{t.orderSymptom}</td>
+                  <td className="ab-dim">{t.orderCause}</td>
                   <td>
-                    {!r.link ? (
-                      r.remedy
-                    ) : r.link.startsWith("/") ? (
-                      <Link href={r.link}>{r.remedy}</Link>
-                    ) : (
-                      <a href={r.link} target="_blank" rel="noopener">
-                        {r.remedy}
-                      </a>
-                    )}
+                    <Link className="bt go sm" href="/contact" transitionTypes={BELT}>
+                      {t.orderRemedy}
+                    </Link>
                   </td>
                 </tr>
-              ))}
-              <ReplyRow tz={p.timezone} place={city(p.location)} text={t} />
-              <tr className="ab-fix">
-                <td>{t.orderSymptom}</td>
-                <td className="ab-dim">{t.orderCause}</td>
-                <td>
-                  <Link className="bt go sm" href="/contact">
-                    {t.orderRemedy}
-                  </Link>
-                </td>
-              </tr>
-            </tbody>
-          </table>
-          <p className="ab-pno mono" aria-hidden="true">
-            — 3 —
-          </p>
+              </tbody>
+            </table>
+            <p className="ab-pno mono" aria-hidden="true">
+              — 3 —
+            </p>
+          </section>
+        </div>
+
+        <section className="ab-ins">
+          <h2 className="ab-sh">
+            <i aria-hidden="true" />
+            {t.instruments}
+          </h2>
+          {skills.length > 0 && (
+            <>
+              <p className="cap">{fill(t.gauges, { n: scale })}</p>
+              <Gauges skills={skills} scale={scale} text={t} />
+            </>
+          )}
+          <Bench days={bench.days} end={bench.end} counters={counters} text={t} />
         </section>
       </div>
-
-      <section className="ab-ins">
-        <h2 className="ab-sh">
-          <i aria-hidden="true" />
-          {t.instruments}
-        </h2>
-        {skills.length > 0 && (
-          <>
-            <p className="cap">{fill(t.gauges, { n: scale })}</p>
-            <Gauges skills={skills} scale={scale} text={t} />
-          </>
-        )}
-        <Bench days={bench.days} end={bench.end} counters={counters} text={t} />
-      </section>
-    </div>
+    </Belt>
   );
 }

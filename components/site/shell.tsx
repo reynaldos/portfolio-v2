@@ -1,5 +1,6 @@
 import { getImageProps } from "next/image";
 import { Dock } from "@/components/site/dock";
+import { PlantMap } from "@/components/site/map";
 import { Mat } from "@/components/site/mat";
 import { Prompt } from "@/components/site/prompt";
 import { TopStrip } from "@/components/site/top-strip";
@@ -11,8 +12,7 @@ import { mediaUrl } from "@/lib/site";
 
 const thumb = (src: string) => getImageProps({ src, alt: "", width: 128, height: 80 }).props.src;
 
-// The public shell: mat, top strip, page, footer (loading dock), prompt strip. Used by the site layout and the 404.
-// The map and press layer join in later phases.
+// The public shell: mat, top strip, page, footer (loading dock), prompt strip, map. Used by the site layout and the 404.
 export async function Shell({ children }: { children: React.ReactNode }) {
   const [profile, projects, text, revisions, year] = await Promise.all([getProfile(), getProjects(), getMachineText(), getRevisions(), getYear()]);
   const resume = profile.resumeKey ? mediaUrl(profile.resumeKey) : null;
@@ -37,7 +37,9 @@ export async function Shell({ children }: { children: React.ReactNode }) {
         year={year}
       />
       <Prompt projects={projects.map(({ slug, title }) => ({ slug, title }))} email={profile.email} resume={resume} />
+      <PlantMap text={text.map} count={projects.length} name={profile.name} resume={resume} />
       <PlotBar />
+      <i className="belt-strip" aria-hidden="true" />
     </>
   );
 }

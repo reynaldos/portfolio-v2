@@ -2,12 +2,13 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { type CSSProperties, useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { type CSSProperties, startTransition, useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { Ago } from "@/components/site/ago";
 import { IconLinks, type Link as Social } from "@/components/site/social";
 import { BELT as BELT_ART, TRUCK_BACK, TRUCK_FRONT } from "@/components/site/truck-art";
 import { useFit } from "@/components/site/use-fit";
+import { useZoom, Zoom } from "@/components/site/zoom";
 import type { Revision } from "@/lib/github";
 import { pad } from "@/lib/machine/math";
 import { fill, type MachineText } from "@/lib/machine/text";
@@ -15,6 +16,7 @@ import { names, register, run } from "@/lib/prompt";
 import { askReplay, getIdea, onIdea } from "@/lib/state";
 import { reduceMotion } from "@/lib/view";
 import "./dock.css";
+import { BELT as BELT_GO } from "@/components/site/belt";
 
 export type Crate = { slug: string; name: string; line: string; type: string; stack: string[]; live: string | null; cover: string };
 type Props = { text: MachineText["footer"]; projects: Crate[]; name: string; email: string; links: Social[]; revisions: Revision[] | null; year: number };
@@ -90,6 +92,7 @@ export function Dock({ text: t, projects, name, email, links, revisions, year }:
 
   // tickets
   const [tks, setTks] = useState<Ticket[]>([]);
+  const [zoom, arm] = useZoom();
   const tkEls = useRef(new Map<number, HTMLDivElement>());
   const dropped = useRef(new Set<number>());
   const tid = useRef(0);
@@ -246,6 +249,17 @@ export function Dock({ text: t, projects, name, email, links, revisions, year }:
     };
   };
 
+  // OPEN PROJECT: the ticket leaves in the same commit as the page change, so its zoom pairs with the case cover
+  const openProject = (e: React.MouseEvent, id: number, slug: string) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return;
+    e.preventDefault();
+    arm(String(id));
+    startTransition(() => {
+      setTks((ts) => ts.filter((x) => x.id !== id));
+      router.push(`/work/${slug}`);
+    });
+  };
+
   // the open ticket: focus on TEAR OFF; Esc tears it
   const onEsc = useEffectEvent((e: KeyboardEvent) => {
     if (e.key === "Escape" && open) tear(open.id, true);
@@ -306,7 +320,7 @@ export function Dock({ text: t, projects, name, email, links, revisions, year }:
   const replay = () => {
     if (path !== "/") {
       askReplay();
-      router.push("/");
+      router.push("/", { transitionTypes: BELT_GO });
     } else if (names().includes("replay")) run("replay");
     else scrollTo({ top: 0, behavior: reduceMotion() ? "instant" : "smooth" });
   };
@@ -355,7 +369,7 @@ export function Dock({ text: t, projects, name, email, links, revisions, year }:
           </p>
           <p className="ft-count">
             <span className="any">{fill(t.shipped, { n: N })}</span>
-            <Link className="lbl ft-more" href="/work">
+            <Link className="lbl ft-more" href="/work" transitionTypes={BELT_GO}>
               {fill(t.more, { dock: Math.min(DOCK, N), n: N })}
             </Link>
           </p>
@@ -398,7 +412,7 @@ export function Dock({ text: t, projects, name, email, links, revisions, year }:
                   </button>
                 );
               })}
-              <Link ref={yours} href="/contact" className={`ft-cr ft-yours${ideaText ? " ft-has" : ""}`} aria-label={ideaText ? fill(t.ideaLabel, { idea: ideaText }) : t.yoursLabel}>
+              <Link ref={yours} href="/contact" transitionTypes={BELT_GO} className={`ft-cr ft-yours${ideaText ? " ft-has" : ""}`} aria-label={ideaText ? fill(t.ideaLabel, { idea: ideaText }) : t.yoursLabel}>
                 <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
                   <path d="M9 1V17 M1 9H17" />
                 </svg>
@@ -489,7 +503,7 @@ export function Dock({ text: t, projects, name, email, links, revisions, year }:
             </div>
             <div className="ft-ck">
               <i>{t.checkedBy}</i>
-              <Link className="ft-sign" href="/contact" aria-label={t.signLabel} data-sign={t.sign}>
+              <Link className="ft-sign" href="/contact" transitionTypes={BELT_GO} aria-label={t.signLabel} data-sign={t.sign}>
                 ________
               </Link>
             </div>
@@ -561,49 +575,51 @@ export function Dock({ text: t, projects, name, email, links, revisions, year }:
                   aria-modal={tk.op ? false : undefined}
                   aria-label={tk.op ? `${fill(t.manifest, { n })} ${p.name}` : undefined}
                 >
-                  <div className="pt ft-ha">
-                    <button className="ft-hd" type="button" aria-expanded={tk.op} tabIndex={tk.op ? -1 : 0} aria-label={tk.op ? undefined : `${fill(t.manifest, { n })} ${p.name}. Open it.`} onClick={() => !tk.op && openTicket(tk.id)}>
-                      <span className="lbl">{fill(t.manifest, { n })} </span>
-                      <span className="ft-hn">{p.name}</span>
-                    </button>
-                    <div className="ft-bd" inert={!tk.op}>
-                      <dl>
-                        {p.live && (
-                          <>
-                            <dt>{t.shipTo}</dt>
-                            <dd>{host(p.live)}</dd>
-                          </>
-                        )}
-                        <dt>{t.contents}</dt>
-                        <dd className="any ft-mt">{p.name}</dd>
-                        <dt>{t.note}</dt>
-                        <dd>{p.line}</dd>
-                        <dt>{t.type}</dt>
-                        <dd>{p.type.toUpperCase()}</dd>
-                        <dt>{t.parts}</dt>
-                        <dd className="ft-tech">
-                          {p.stack.map((s) => (
-                            <span key={s} className="chip">
-                              {s}
-                            </span>
-                          ))}
-                        </dd>
-                      </dl>
-                      <div className="ft-acts">
-                        <Link className="bt sm go" href={`/work/${p.slug}`}>
-                          {t.open}
-                        </Link>
-                        {p.live && (
-                          <a className="bt sm" href={p.live} target="_blank" rel="noopener">
-                            {t.visit}
-                          </a>
-                        )}
-                        <button className="bt sm ft-tear" type="button" onClick={() => tear(tk.id, true)}>
-                          {t.tear}
-                        </button>
+                  <Zoom slug={p.slug} on={zoom} k={String(tk.id)}>
+                    <div className="pt ft-ha">
+                      <button className="ft-hd" type="button" aria-expanded={tk.op} tabIndex={tk.op ? -1 : 0} aria-label={tk.op ? undefined : `${fill(t.manifest, { n })} ${p.name}. Open it.`} onClick={() => !tk.op && openTicket(tk.id)}>
+                        <span className="lbl">{fill(t.manifest, { n })} </span>
+                        <span className="ft-hn">{p.name}</span>
+                      </button>
+                      <div className="ft-bd" inert={!tk.op}>
+                        <dl>
+                          {p.live && (
+                            <>
+                              <dt>{t.shipTo}</dt>
+                              <dd>{host(p.live)}</dd>
+                            </>
+                          )}
+                          <dt>{t.contents}</dt>
+                          <dd className="any ft-mt">{p.name}</dd>
+                          <dt>{t.note}</dt>
+                          <dd>{p.line}</dd>
+                          <dt>{t.type}</dt>
+                          <dd>{p.type.toUpperCase()}</dd>
+                          <dt>{t.parts}</dt>
+                          <dd className="ft-tech">
+                            {p.stack.map((s) => (
+                              <span key={s} className="chip">
+                                {s}
+                              </span>
+                            ))}
+                          </dd>
+                        </dl>
+                        <div className="ft-acts">
+                          <Link className="bt sm go" href={`/work/${p.slug}`} onClick={(e) => openProject(e, tk.id, p.slug)}>
+                            {t.open}
+                          </Link>
+                          {p.live && (
+                            <a className="bt sm" href={p.live} target="_blank" rel="noopener">
+                              {t.visit}
+                            </a>
+                          )}
+                          <button className="bt sm ft-tear" type="button" onClick={() => tear(tk.id, true)}>
+                            {t.tear}
+                          </button>
+                        </div>
                       </div>
                     </div>
-                  </div>
+                  </Zoom>
                   <div className="pt ft-hb">
                     <i className="ft-hole" aria-hidden="true" />
                     <Bars n={n.charCodeAt(1)} />

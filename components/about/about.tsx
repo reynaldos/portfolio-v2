@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { type CSSProperties, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { angle, CHART_TOP, digits, hourIn, isNight, months, overflows, penAt, rolling, selfTest, TEST_HIT, TEST_MS, trace, yMarks } from "@/lib/about";
+import { useZoom, Zoom } from "@/components/site/zoom";
 import { clamp } from "@/lib/machine/math";
 import { fill, type MachineText } from "@/lib/machine/text";
 import { register } from "@/lib/prompt";
@@ -190,6 +191,7 @@ const TWITCH_MS = 700;
 // Skill gauges: each time a gauge comes into view it powers on and runs a self-test; settled gauges twitch now and then.
 // A gauge opens its test report.
 export function Gauges({ skills, scale, text }: { skills: Skill[]; scale: number; text: Text }) {
+  const [zoom, arm] = useZoom();
   const [sel, setSel] = useState(-1);
   const grid = useRef<HTMLDivElement>(null);
   const vals = useMemo(() => skills.map((s) => angle(s.count, scale)), [skills, scale]);
@@ -317,8 +319,10 @@ export function Gauges({ skills, scale, text }: { skills: Skill[]; scale: number
             <p className="ab-pr">{s.projects.length ? fill(s.projects.length === 1 ? text.reportOne : text.reportMany, { n: s.projects.length }) : text.reportNone}</p>
             <div className="ab-pl">
               {s.projects.map((p) => (
-                <Link key={p.slug} className="bt sm" href={`/work/${p.slug}`}>
-                  <i className="cv" aria-hidden="true" style={{ backgroundImage: `url("${p.cover}")` }} />
+                <Link key={p.slug} className="bt sm" href={`/work/${p.slug}`} onClick={() => arm(p.slug)}>
+                  <Zoom slug={p.slug} on={zoom}>
+                    <i className="cv" aria-hidden="true" style={{ backgroundImage: `url("${p.cover}")` }} />
+                  </Zoom>
                   {p.n} {p.title} →
                 </Link>
               ))}

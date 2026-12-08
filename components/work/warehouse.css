@@ -96,9 +96,6 @@
 .w-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
 .w-acts .w-no{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border:2px dashed var(--dim);font:700 12px/1 var(--f-mono);letter-spacing:.06em}
 @keyframes w-in{from{transform:translateX(-40px);opacity:0}to{transform:none;opacity:1}}
-/* OPEN PROJECT: the table cover zooms into the case cover */
-::view-transition-group(.zoom){animation-duration:.48s;animation-timing-function:cubic-bezier(.5,0,.2,1)}
-@media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation-duration:0s!important}}
 
 /* parts list */
 .w-lst{position:relative;padding:16px}

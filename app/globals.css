@@ -230,6 +230,34 @@
 ::view-transition-group(.morph){animation-duration:.7s;animation-timing-function:cubic-bezier(.5,0,.2,1)}
 ::view-transition-old(.morph),::view-transition-new(.morph){height:100%;object-fit:fill}
 @media (prefers-reduced-motion:reduce){::view-transition-group(.morph),::view-transition-old(.morph),::view-transition-new(.morph){animation-duration:0s!important}}
+/* page change, belt (450 ms): the page goes out left, a belt runs at the bottom, the next page comes in from the right */
+::view-transition{pointer-events:none}
+::view-transition-old(.belt-out){animation:belt-out .2s cubic-bezier(.6,0,.3,1) both}
+::view-transition-new(.belt-in){animation:belt-in .25s cubic-bezier(.6,0,.3,1) .2s both}
+:root:active-view-transition-type(belt)::view-transition-old(root){display:none}
+:root:active-view-transition-type(belt)::view-transition-new(root){animation:none}
+/* the top strip and the prompt stay still */
+:root:active-view-transition-type(belt) #top{view-transition-name:top}
+:root:active-view-transition-type(belt) #prompt{view-transition-name:prompt}
+::view-transition-group(top),::view-transition-group(prompt),::view-transition-group(belt-strip){animation:none;z-index:100}
+::view-transition-old(top),::view-transition-old(prompt),::view-transition-old(belt-strip){display:none}
+::view-transition-new(top),::view-transition-new(prompt),::view-transition-new(belt-strip){animation:none}
+.belt-strip{display:none;position:fixed;left:-40px;right:0;bottom:var(--bot);z-index:49;height:30px;border-block:2px solid var(--ink);background:repeating-linear-gradient(90deg,var(--ink) 0 14px,transparent 0 40px) 0 50%/40px 4px repeat-x var(--bg2);pointer-events:none}
+:root:active-view-transition-type(belt) .belt-strip{display:block;view-transition-name:belt-strip}
+::view-transition-group(belt-strip){animation:belt-run .15s linear 3}
+@keyframes belt-out{to{translate:-100vw 0}}
+@keyframes belt-in{from{translate:100vw 0}}
+@keyframes belt-run{to{translate:40px 0}}
+/* OPEN PROJECT: the clicked cover zooms into the case cover */
+::view-transition-group(.zoom){animation-duration:.48s;animation-timing-function:cubic-bezier(.5,0,.2,1)}
+/* reduced motion: a 200 ms crossfade, nothing moves */
+@media (prefers-reduced-motion:reduce){
+  ::view-transition-group(.zoom){animation:none}
+  ::view-transition-old(.belt-out),::view-transition-old(.zoom){animation:vt-fade .2s ease reverse both}
+  ::view-transition-new(.belt-in),::view-transition-new(.zoom){animation:vt-fade .2s ease both}
+  :root:active-view-transition-type(belt) .belt-strip{display:none}
+}
+@keyframes vt-fade{from{opacity:0}}
 @keyframes plot-in{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
 @keyframes plot-x{from{translate:calc(-100vw - 27px) 0}to{translate:-27px 0}}
 @keyframes plot-y{0%{translate:0 7vh}16%{translate:0 78vh}33%{translate:0 16vh}50%{translate:0 69vh}66%{translate:0 24vh}83%{translate:0 62vh}to{translate:0 42vh}}

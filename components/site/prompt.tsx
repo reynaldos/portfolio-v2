@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { Input } from "@/components/ui/input";
 import { complete, help, register, run, type Reply } from "@/lib/prompt";
 import { isView, nextView, getView, setView, VIEWS } from "@/lib/view";
+import { BELT } from "@/components/site/belt";
 
 type Props = { projects: { slug: string; title: string }[]; email: string; resume: string | null };
 
@@ -20,8 +21,8 @@ export function Prompt({ projects, email, resume }: Props) {
 
   // global commands; pages add their own the same way
   useEffect(() => {
-    const go = (href: string, say: string) => () => (router.push(href), say);
-    const hire = () => (router.push("/contact"), "[sudo] password for visitor: •••••• · ACCESS GRANTED. opening a work order.");
+    const go = (href: string, say: string) => () => (router.push(href, { transitionTypes: BELT }), say);
+    const hire = () => (router.push("/contact", { transitionTypes: BELT }), "[sudo] password for visitor: •••••• · ACCESS GRANTED. opening a work order.");
     const off = [
       register("help", { help: "list the commands", run: help }),
       ...Object.entries(PAGES).map(([n, href]) => register(n, { help: `go to ${n}`, run: go(href, `open ${n}`) })),
@@ -33,7 +34,7 @@ export function Prompt({ projects, email, resume }: Props) {
           const q = a.toLowerCase();
           const p = q && projects.find((x) => x.slug === q || x.slug.startsWith(q) || x.title.toLowerCase().startsWith(q));
           if (!p) return `open: ${projects.map((x) => x.slug).join(" · ")}`;
-          router.push(`/work/${p.slug}`);
+          router.push(`/work/${p.slug}`, { transitionTypes: BELT });
           return `open ${p.title}`;
         },
       }),
@@ -57,7 +58,7 @@ export function Prompt({ projects, email, resume }: Props) {
       }),
       register("hire", { help: "send Rey a work order", run: hire }),
       // the work page takes this one over while it shows
-      register("lever", { help: "pull the maintenance lever on the rack", run: () => (router.push("/work?lever=1"), "to the warehouse") }),
+      register("lever", { help: "pull the maintenance lever on the rack", run: () => (router.push("/work?lever=1", { transitionTypes: BELT }), "to the warehouse") }),
       register("sudo", { help: "try it", run: (a) => (/^hire( rey)?$/i.test(a) ? hire() : "nice try. this incident will be reported.") }),
       register("clear", { help: "clear the output", run: () => {} }),
     ];

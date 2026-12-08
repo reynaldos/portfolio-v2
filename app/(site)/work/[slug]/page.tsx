@@ -10,6 +10,7 @@ import { getMachineText, getProject, getProjects } from "@/lib/data";
 import { pad } from "@/lib/machine/math";
 import { fill } from "@/lib/machine/text";
 import { mediaUrl, years } from "@/lib/site";
+import { Belt, BELT } from "@/components/site/belt";
 
 export const ensureStatic = "navigation";
 
@@ -50,7 +51,11 @@ export default function CasePage({ params }: PageProps<"/work/[slug]">) {
 async function Case({ params }: { params: PageProps<"/work/[slug]">["params"] }) {
   const [found, all] = await Promise.all([getProject((await params).slug), getMachineText()]);
   if (!found) notFound();
-  return <CaseView {...found} text={all.case} />;
+  return (
+    <Belt key={found.project.slug}>
+      <CaseView {...found} text={all.case} />
+    </Belt>
+  );
 }
 
 type Found = NonNullable<Awaited<ReturnType<typeof getProject>>>;
@@ -100,16 +105,16 @@ function CaseView({ project: p, prev, next, n, total, drafts, text }: Found & { 
       )}
       <div className="wrap cs-top">
         <nav className="cs-nav" aria-label="Case study">
-          <Link href="/work" className="bt sm">
+          <Link href="/work" className="bt sm" transitionTypes={BELT}>
             {text.allWork}
           </Link>
           <span className="grow" />
           {more && (
             <>
-              <Link href={`/work/${prev.slug}`} className="bt sm cs-pn" rel="prev">
+              <Link href={`/work/${prev.slug}`} className="bt sm cs-pn" rel="prev" transitionTypes={BELT}>
                 {prevLabel}
               </Link>
-              <Link href={`/work/${next.slug}`} className="bt sm cs-pn" rel="next">
+              <Link href={`/work/${next.slug}`} className="bt sm cs-pn" rel="next" transitionTypes={BELT}>
                 {nextLabel}
               </Link>
             </>
@@ -182,7 +187,7 @@ function CaseView({ project: p, prev, next, n, total, drafts, text }: Found & { 
             </div>
           )}
           <nav className="cs-end" aria-label="More work">
-            <Link href="/work" className="bt">
+            <Link href="/work" className="bt" transitionTypes={BELT}>
               {text.allWork}
             </Link>
             {visit && (
@@ -191,7 +196,7 @@ function CaseView({ project: p, prev, next, n, total, drafts, text }: Found & { 
               </a>
             )}
             {more && (
-              <Link href={`/work/${next.slug}`} className="bt go">
+              <Link href={`/work/${next.slug}`} className="bt go" transitionTypes={BELT}>
                 {nextLabel}
               </Link>
             )}

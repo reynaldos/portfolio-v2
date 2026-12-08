@@ -85,6 +85,14 @@ export const PAGES: Page[] = [
       { title: "Sheets", hint: "The SHEET cell for each page.", parts: [["footer", "sheetHome", "sheetLost"]] },
     ],
   },
+  {
+    id: "map", title: "Map",
+    hint: <>The floor plan (MAP button, <code>map</code> command). {v("n")} the published projects, {v("name")} the profile name.</>,
+    tabs: [
+      { title: "Plan", parts: [["map", "caption", "hint"]] },
+      { title: "Rooms", parts: [["map", "hallPage", "recLine"]] },
+    ],
+  },
 ];
 
 const get = (o: unknown, path: string[]) => path.reduce<unknown>((x, k) => (x as Record<string, unknown>)[k], o);

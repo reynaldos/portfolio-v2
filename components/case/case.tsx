@@ -9,6 +9,7 @@ import type { MachineText } from "@/lib/machine/text";
 import { register } from "@/lib/prompt";
 import { isView, onView, reduceMotion } from "@/lib/view";
 import "./case.css";
+import { BELT } from "@/components/site/belt";
 
 type Text = MachineText["case"];
 export type CaseData = {
@@ -126,7 +127,7 @@ export function CaseStage({ p, text, children }: Props) {
 
   // prompt commands while the case study shows
   useEffect(() => {
-    const go = (slug: string | null) => (slug ? (router.push(`/work/${slug}`), `opening ${slug}`) : "no other project yet");
+    const go = (slug: string | null) => (slug ? (router.push(`/work/${slug}`, { transitionTypes: BELT }), `opening ${slug}`) : "no other project yet");
     const off = [
       register("apart", { help: "pull the project apart into its layers", run: () => (live.current.apartTo(1), "layers apart") }),
       register("together", { help: "put the layers back together", run: () => (live.current.apartTo(0), "one finished object") }),

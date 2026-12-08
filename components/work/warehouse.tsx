@@ -8,6 +8,7 @@ import { getIdea, onIdea } from "@/lib/state";
 import { reduceMotion as reduce } from "@/lib/view";
 import { type Bay, type Layout, type UrlState, CRANE_MS, MODES, SIZE, W, X0, X1, YOU, firstLit, isExperiment, isYou, layout, lit, parseState, step, toSearch } from "@/lib/warehouse";
 import "./warehouse.css";
+import { BELT } from "@/components/site/belt";
 
 type Text = MachineText["warehouse"];
 type Props = { items: Bay[]; experiments: Bay[]; techs: string[]; text: Text };
@@ -394,7 +395,7 @@ export function Warehouse({ items, experiments, techs, text }: Props) {
           </dl>
           <div className="w-acts">
             {you ? (
-              <Link className="bt go" href="/contact">
+              <Link className="bt go" href="/contact" transitionTypes={BELT}>
                 {filed ? text.send : text.order}
               </Link>
             ) : (

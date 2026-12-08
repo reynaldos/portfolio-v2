@@ -14,6 +14,7 @@ import { setIdea, takeReplay } from "@/lib/state";
 import { isView, onView, reduceMotion as reduce } from "@/lib/view";
 import { createChrome } from "./chrome";
 import "./hero.css";
+import { useZoom, Zoom } from "@/components/site/zoom";
 
 type Profile = { name: string; role: string; location: string; intro: string };
 type Props = { projects: MachineProject[]; profile: Profile; text: MachineText };
@@ -65,6 +66,7 @@ export function Hero({ projects, profile, text }: Props) {
   const wide = useSyncExternalStore(onWide, () => matchMedia(WIDE).matches, () => false);
   const glOk = useSyncExternalStore(noSub, hasGl, () => false);
   const [glBad, setGlBad] = useState(false);
+  const [zoom, arm] = useZoom();
   const root = useRef<HTMLElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const track = useRef<HTMLDivElement>(null);
@@ -392,13 +394,18 @@ export function Hero({ projects, profile, text }: Props) {
                       data-stamp={text.stamp}
                       aria-label={p.name}
                       onClick={(e) => {
-                        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button || !eng.current) return;
+                        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return;
+                        if (!eng.current) return arm(p.slug);
                         e.preventDefault();
                         eng.current.openCard(i);
                       }}
                     >
-                      {/* eslint-disable-next-line @next/next/no-img-element -- the src is already the optimized 640 px URL */}
-                      {p.cover && <img src={p.cover} alt="" loading="lazy" />}
+                      {p.cover && (
+                        <Zoom slug={p.slug} on={zoom}>
+                          {/* eslint-disable-next-line @next/next/no-img-element -- the src is already the optimized 640 px URL */}
+                          <img src={p.cover} alt="" loading="lazy" />
+                        </Zoom>
+                      )}
                       <i aria-hidden="true">{p.n}</i>
                     </Link>
                   ))}
@@ -409,11 +416,13 @@ export function Hero({ projects, profile, text }: Props) {
           <div className="hx-card pt" role="group" aria-label={cp?.name} data-i={cp ? snap.card : undefined} hidden>
             <i className="tape t1" aria-hidden="true" />
             <i className="tape t2" aria-hidden="true" />
-            <div className="pic">
-              {/* eslint-disable-next-line @next/next/no-img-element -- the src is already the optimized 640 px URL */}
-              {cp?.cover && <img src={cp.cover} alt={cp.alt} />}
-              <span className="stamp">{text.stamp}</span>
-            </div>
+            <Zoom slug={cp?.slug ?? ""} on={zoom}>
+              <div className="pic">
+                {/* eslint-disable-next-line @next/next/no-img-element -- the src is already the optimized 640 px URL */}
+                {cp?.cover && <img src={cp.cover} alt={cp.alt} />}
+                <span className="stamp">{text.stamp}</span>
+              </div>
+            </Zoom>
             <div className="cb">
               <button type="button" className="keep" aria-pressed={snap.kept} aria-label="Keep this card open">
                 {text.card.keep}
@@ -426,7 +435,7 @@ export function Hero({ projects, profile, text }: Props) {
             <h2>{cp?.name}</h2>
             <p className="b">{cp?.line}</p>
             {cp && (
-              <Link className="bt go sm open" href={`/work/${cp.slug}`}>
+              <Link className="bt go sm open" href={`/work/${cp.slug}`} onClick={() => arm(cp.slug)}>
                 {text.card.open} →
               </Link>
             )}

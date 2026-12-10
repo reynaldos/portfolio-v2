@@ -353,7 +353,7 @@ export function Warehouse({ items, experiments, techs, text }: Props) {
         <aside className="pt w-tab" aria-label={text.tableTag}>
           <span className="tape" style={{ right: 28, top: -10 }} />
           <div className="co on">
-            <b>70</b>
+            <b>62</b>
             {text.tableTag}
           </div>
           <div className="w-plat">

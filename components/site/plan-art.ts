@@ -18,7 +18,7 @@ const belt = (x: number, y: number, w: number) => r(x, y, w, 14, "fb", RX(7)) + 
 // the dashed box that is open for the visitor
 const yours = (x: number, y: number, w: number, h: number) => r(x, y, w, h, "pa-sp ds") + p(`M${x + w / 2 - 6} ${y + h / 2}h12m-6 -6v12`, "pa-sp");
 
-// ---- HOME: six stations as silhouettes; each is drawn from the belt top (0, 0) of its place
+// ---- HOME: the seven stations as silhouettes; each is drawn from the belt top (0, 0) of its place
 const PORTAL = "M-30 0V-60H30V0H24V-52H-24V0Z";
 const STATIONS: [string, string][] = [
   ["HOPPER", p("M-25 -38V0M25 -38V0", "ln") + p("M-30 -60H30V-44L12 -26H-12L-30 -44Z", "fl")],
@@ -26,9 +26,10 @@ const STATIONS: [string, string][] = [
   ["PRESS", p(PORTAL, "fl") + l(0, -52, 0, -36, "ln") + ch(-17, -36, 34, 16, "fl", 3)],
   ["ARM", p(PORTAL, "fl") + r(-24, -34, 48, 5, "fl") + p("M-5 -29h10l-5 11Z", "fi")],
   ["GATE", p(PORTAL, "fl") + [-12, 0, 12].map((x, i) => c(x, -38, 4, i < 2 ? "pa-ok" : "lm")).join("")],
+  ["SHIP", p(PORTAL, "fl") + r(-14, -20, 28, 20, "fb") + l(-14, -13, 14, -13, "l1") + r(-11, -36, 22, 7, "fl") + l(0, -29, 0, -22, "ln")],
   ["TRAY", [-9, 8].map((a) => r(-18, -46, 36, 40, "fb th", ` transform="rotate(${a} 0 -6)"`)).join("") + ch(-30, -24, 60, 24, "fl", 3)],
 ];
-const hall = () => STATIONS.map((s, i) => g(`translate(${44 + i * 72},194)`, s[1]) + tx(44 + i * 72, 124, s[0])).join("") + belt(-10, 195, 470);
+const hall = () => STATIONS.map((s, i) => g(`translate(${30 + i * 65},194)`, s[1]) + tx(30 + i * 65, 124, s[0])).join("") + belt(-10, 195, 470);
 
 // ---- WORK: the rack; one numbered crate for each project, then the bay that is open for the visitor
 function wh(n: number) {

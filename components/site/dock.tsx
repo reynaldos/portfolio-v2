@@ -427,7 +427,7 @@ export function Dock({ text: t, projects, name, email, links, revisions, year }:
               <b>71</b>
               {t.nextShip}
             </span>
-            <button ref={truck} type="button" className={`fitbox ft-tr ${tr}`} aria-label={fill(t.truckLabel, { n: pad(no), loaded })} onClick={() => send()}>
+            <button ref={truck} type="button" className={`fitbox ft-tr ${tr}`} aria-label={fill(t.truckLabel, { n: pad(no), loaded, cap: CAP })} onClick={() => send()}>
               <div className="ft-art" aria-hidden="true">
                 <svg className="ft-lay" viewBox="0 0 540 206">
                   <g dangerouslySetInnerHTML={{ __html: TRUCK_BACK }} />
@@ -448,7 +448,7 @@ export function Dock({ text: t, projects, name, email, links, revisions, year }:
               </div>
             </button>
             <p className="mono ft-tn" aria-live="polite">
-              {fill(t.truck, { n: pad(no) })} · {fill(t.capacity, { n: pad(loaded) })}
+              {fill(t.truck, { n: pad(no) })} · {fill(t.capacity, { n: pad(loaded), cap: CAP })}
             </p>
           </div>
         </div>

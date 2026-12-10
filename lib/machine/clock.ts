@@ -2,6 +2,8 @@ import { sg } from "./math";
 
 // The machine clock. T counts projects (a real number): T = scroll + auto, so it runs by itself and the page scroll is the crank.
 // One run of one project is f = 0..1.
+// Equipment numbers: the line is 10-60. Off the line, one block for each room:
+// 61-62 warehouse, 70-71 dock, 80-83 intake, 90 the plotter, 00 the plan sheet.
 export const STEPS = [10, 15, 20, 30, 40, 50, 60] as const;
 export const step = (f: number) => (f < 0.13 ? 10 : f < 0.31 ? 15 : f < 0.49 ? 20 : f < 0.69 ? 30 : f < 0.84 ? 40 : f < 0.91 ? 50 : 60);
 

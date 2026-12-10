@@ -24,7 +24,7 @@ export const PAGES: Page[] = [
     id: "hero", title: "Hero machine",
     hint: <>{v("n")} item number, {v("total")} item count, {v("name")} project name, {v("type")} project type, {v("idea")} the visitor idea, {v("no")} station number, {v("label")} station name, {v("z")} zoom factor.</>,
     tabs: [
-      { title: "Stations", hint: "Seven stations. The order is fixed. The plate is the small label on the machine; it may be empty.", parts: ["stations"] },
+      { title: "Stations", hint: "Seven stations. The order is fixed. The plate is the small label on the machine.", parts: ["stations"] },
       { title: "Lists", parts: ["xray", "signs", "tags"] },
       { title: "Parts", parts: ["parts", "strip"] },
       { title: "Card", parts: ["card", "readout"] },
@@ -77,7 +77,7 @@ export const PAGES: Page[] = [
   },
   {
     id: "footer", title: "Footer",
-    hint: <>The loading dock under every page. {v("n")} a number, {v("dock")} crates on the dock, {v("loaded")} crates in the truck, {v("name")} a project or profile name, {v("idea")} the visitor idea, {v("ago")} time since the last push, {v("year")} this year.</>,
+    hint: <>The loading dock under every page. {v("n")} a number, {v("dock")} crates on the dock, {v("loaded")} crates in the truck, {v("cap")} crates one truck holds, {v("name")} a project or profile name, {v("idea")} the visitor idea, {v("ago")} time since the last push, {v("year")} this year.</>,
     tabs: [
       { title: "Dock", parts: [["footer", "caption", "ideaLabel"]] },
       { title: "Manifest", parts: [["footer", "manifest", "tear"]] },

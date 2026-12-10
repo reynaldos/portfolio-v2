@@ -33,7 +33,7 @@ export function setView(v: View) {
   };
   if (reduceMotion() || !document.startViewTransition) return apply();
   const tag = document.querySelector("#plot .rd");
-  if (tag) tag.textContent = `70 · PLOTTING ${VIEWS[v]}`;
+  if (tag) tag.textContent = `90 · PLOTTING ${VIEWS[v]}`;
   clearTimeout(inkTimer);
   document.startViewTransition(() => {
     apply();

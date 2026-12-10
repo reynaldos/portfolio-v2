@@ -633,19 +633,19 @@ export function Contact({ text: t, name, email, location, tz, face, siteKey }: P
                 </g>
               </svg>
               <span className="co" style={{ left: 104, top: 290 }}>
-                <b>70</b>
+                <b>80</b>
                 {t.tube}
               </span>
               <span className="co" style={{ left: 130, top: 500 }}>
-                <b>71</b>
+                <b>81</b>
                 {t.door}
               </span>
               <span className="co" style={{ left: 300, top: 300 }}>
-                <b>72</b>
+                <b>82</b>
                 {t.booth}
               </span>
               <span className="co" style={{ left: 208, top: 561 }}>
-                <b>73</b>
+                <b>83</b>
                 {t.valve}
               </span>
               <p className="lbl ct-note" style={{ left: 300, top: 350 }}>

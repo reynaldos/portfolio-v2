@@ -5,7 +5,7 @@
     { "no": "20", "label": "DESIGN PRESS", "step": "DESIGN", "plate": "DESIGN PRESS · 20 T" },
     { "no": "30", "label": "BUILD", "step": "BUILD", "plate": "BUILD · XY PLOTTER" },
     { "no": "40", "label": "TEST GATE", "step": "TEST", "plate": "TEST GATE · 3 PROBES" },
-    { "no": "50", "label": "SHIP", "step": "SHIP", "plate": "" },
+    { "no": "50", "label": "SHIP", "step": "SHIP", "plate": "SEALER · 50" },
     { "no": "60", "label": "OUTPUT", "step": "SHIPPED", "plate": "OUTPUT TRAY · 60" }
   ],
   "xray": ["WHO IT IS FOR", "WHAT EXISTS", "THE HARD PART"],
@@ -58,7 +58,7 @@
   },
   "patent": {
     "title": "PATENT PENDING · STOPPED AT 0.47",
-    "fig": "FIG. 26 — {idea}",
+    "fig": "FIG. 7 — {idea}",
     "caption": "INVENTOR: YOU · BUILDER NEEDED: REY SANCHEZ",
     "send": "SEND IT TO REY",
     "download": "DOWNLOAD PNG",
@@ -170,10 +170,10 @@
     "portrait": "Portrait of {name}, cut into four parts",
     "part": "Part {no}, {name}. Peel back to read.",
     "notes": [
-      { "no": "10", "name": "IDEAS", "lines": "has a lot of ideas | turns ideas into reality | wrapping up side projects", "skills": "" },
-      { "no": "20", "name": "DESIGN", "lines": "viewports === canvases", "skills": "UI design, Figma" },
-      { "no": "30", "name": "CODE", "lines": "uses comments in code | programming skills > 9000", "skills": "Next.js, React" },
-      { "no": "40", "name": "INTERESTS", "lines": "watches too much anime | likes sci-fi movies | last seen in the metaverse", "skills": "" }
+      { "no": "01", "name": "IDEAS", "lines": "has a lot of ideas | turns ideas into reality | wrapping up side projects", "skills": "" },
+      { "no": "02", "name": "DESIGN", "lines": "viewports === canvases", "skills": "UI design, Figma" },
+      { "no": "03", "name": "CODE", "lines": "uses comments in code | programming skills > 9000", "skills": "Next.js, React" },
+      { "no": "04", "name": "INTERESTS", "lines": "watches too much anime | likes sci-fi movies | last seen in the metaverse", "skills": "" }
     ],
     "specs": "2. SPECIFICATIONS",
     "specName": "NAME",
@@ -289,9 +289,9 @@
     "more": "{dock} ON THE DOCK · ALL {n} IN THE WAREHOUSE →",
     "beltEnd": "END OF THE BELT",
     "nextShip": "NEXT SHIPMENT",
-    "capacity": "LOADED {n} / 25",
+    "capacity": "LOADED {n} / {cap}",
     "truck": "TRUCK {n} AT THE DOCK",
-    "truckLabel": "Truck {n} at the dock, {loaded} of 25 crates loaded. Send it off.",
+    "truckLabel": "Truck {n} at the dock, {loaded} of {cap} crates loaded. Send it off.",
     "crateLabel": "Crate {n}: {name}. Load it on the truck and drop its shipping manifest.",
     "yours": "YOURS?",
     "start": "START A PROJECT →",

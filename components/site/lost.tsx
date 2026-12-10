@@ -6,12 +6,13 @@ import { openMap } from "@/components/site/map";
 import { register } from "@/lib/prompt";
 import { Belt, BELT } from "@/components/site/belt";
 
+// the room ids and figure numbers match the plant map, so both plans read as one building
 const ROOMS = [
-  { id: "hall", name: "MACHINE HALL", tag: "ROOM 1 · HOME", href: "/" },
-  { id: "ware", name: "WAREHOUSE", tag: "ROOM 2 · WORK", href: "/work" },
-  { id: "booth", name: "OPERATOR'S BOOTH", tag: "ROOM 3 · ABOUT", href: "/about" },
-  { id: "intake", name: "INTAKE", tag: "ROOM 4 · CONTACT", href: "/contact" },
-  { id: "dock", name: "LOADING DOCK", tag: "ROOM 5 · FOOTER", href: "#dock" },
+  { id: "hall", name: "MACHINE HALL", tag: "FIG. 1 · HOME", href: "/" },
+  { id: "wh", name: "WAREHOUSE", tag: "FIG. 6 · WORK", href: "/work" },
+  { id: "booth", name: "OPERATOR'S BOOTH", tag: "FIG. 2 · ABOUT", href: "/about" },
+  { id: "int", name: "INTAKE", tag: "FIG. 4 · CONTACT", href: "/contact" },
+  { id: "dock", name: "LOADING DOCK", tag: "FIG. 5 · FOOTER", href: "#dock" },
 ] as const;
 
 // 404: the visitor stands in the yard, outside the plant. A click on a room lights it and offers the way in.

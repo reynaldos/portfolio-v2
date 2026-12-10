@@ -14,7 +14,7 @@ function SelectValue(props: React.ComponentProps<typeof SelectPrimitive.Value>) 
 
 function SelectTrigger({ className, children, ...props }: React.ComponentProps<typeof SelectPrimitive.Trigger>) {
   return (
-    <SelectPrimitive.Trigger data-slot="select-trigger" className={cn("field flex items-center justify-between gap-2 text-left outline-none focus-visible:border-spot disabled:opacity-50 data-[placeholder]:text-dim", className)} {...props}>
+    <SelectPrimitive.Trigger data-slot="select-trigger" className={cn("field flex items-center justify-between gap-2 text-left focus-visible:border-spot disabled:opacity-50 data-[placeholder]:text-dim", className)} {...props}>
       {children}
       <SelectPrimitive.Icon className="text-dim text-xs" aria-hidden>▾</SelectPrimitive.Icon>
     </SelectPrimitive.Trigger>

@@ -103,7 +103,7 @@ export function Prompt({ projects, email, resume }: Props) {
   };
 
   return (
-    <div id="prompt">
+    <div id="prompt" role="region" aria-label="Command line">
       <label htmlFor="cmd">rey@machine %</label>
       <Input id="cmd" ref={input} type="text" autoComplete="off" autoCapitalize="off" spellCheck={false} placeholder="type help" onKeyDown={onKeyDown} />
       <div role="status" aria-live="polite" className="out">

@@ -16,7 +16,7 @@ export type Dbg = Record<string, string>;
 // what the line tells the hero shell each frame (px in the hero); null clears
 export type LineUi = {
   zone(): Zone;
-  readAt(x: number | null, y?: number): void;
+  readAt(x: number | null, y?: number, mid?: boolean): void;
   trayAt(x: number | null, y?: number, w?: number): void;
   ideaAt(x: number | null, y?: number, w?: number): void;
   patZone(x: number | null, y?: number, w?: number, h?: number): void;
@@ -91,6 +91,10 @@ export function mountLine(host: HTMLElement, opt: { P: MachineProject[]; text: M
   // the live copies of the machine; only the ones in view keep their href (each copy is re-cloned on every change)
   const copies = [...sM.querySelectorAll<SVGUseElement>(".vc-cp")].map((n) => ({ n, x: +n.getAttribute("x")!, on: true }));
   const copyHref = copies[0].n.getAttribute("href")!;
+  // the DETAIL loupe is another clone of the whole machine: unlinked until it opens, so it is not re-cloned for nothing
+  const dzHref = E.dz.getAttribute("href")!;
+  E.dz.removeAttribute("href");
+  let dzOff = 0;
   // write only what changed: every write inside the machine re-clones its copies
   const last = new WeakMap<Element, Record<string, string>>();
   const A = (n: Element, k: string, v: string | number) => {
@@ -109,7 +113,9 @@ export function mountLine(host: HTMLElement, opt: { P: MachineProject[]; text: M
     if (n.textContent !== v) n.textContent = v;
   };
 
-  // draw-on: outlines get a pen dash, then fills, then details fade in, slot by slot. The <use> copies mirror it
+  // draw-on: outlines get a pen dash, then fills, then details fade in, slot by slot. The <use> copies mirror it.
+  // CSS runs it (hero.css .vc-pl/.vc-pf/.vc-pd): each slot gets only its start time, once. A per-frame write inside
+  // the machine re-clones every <use> copy, and Safari then redraws the whole machine on every frame of the intro
   const slots = [...host.querySelectorAll<El>("[data-d]")];
   const PEN = ".vc-o,.vc-r,.vc-paper,.vc-belt,.vc-w,.vc-ln,.vc-i,.vc-lamp,.vc-bk line,.vc-fl";
   const FIL = ".vc-o,.vc-r,.vc-paper,.vc-k,.vc-lamp,.vc-stp,.vc-xr";
@@ -117,9 +123,16 @@ export function mountLine(host: HTMLElement, opt: { P: MachineProject[]; text: M
   let drawT = 0;
   let drawing = false;
   function drawStart() {
+    // a replay during the draw: clear it and flush, so the animations start again
+    if (drawing) {
+      drawDone();
+      void host.getBoundingClientRect();
+    }
     drawing = true;
     drawT = 0;
     slots.forEach((n) => {
+      // the slot's start: the pen of slot d starts at d × 0.07 of the 1.5 s draw
+      n.style.setProperty("--vd", `${(+n.getAttribute("data-d")! * 0.07 * 1.5).toFixed(3)}s`);
       n.querySelectorAll(PEN).forEach((e) => {
         e.setAttribute("pathLength", "1");
         e.classList.add("vc-pl");
@@ -130,21 +143,15 @@ export function mountLine(host: HTMLElement, opt: { P: MachineProject[]; text: M
       });
     });
   }
+  // the balloons sit outside the machine, so they can still follow the frame clock
   function drawOn(dp: number) {
-    slots.forEach((n) => {
-      const d = +n.getAttribute("data-d")! * 0.07;
-      const q = sg(dp, d, d + 0.5);
-      const s = n.style;
-      s.setProperty("--vcda", "1 1.02");
-      s.setProperty("--vcs", sg(q, 0, 0.6).toFixed(3));
-      s.setProperty("--vcf", sg(q, 0.45, 0.8).toFixed(3));
-      s.setProperty("--vcdt", sg(q, 0.65, 1).toFixed(3));
-    });
     for (let j = 0; j < 7; j++) E[`bl${j}`].style.opacity = sg(dp, (j + 1) * 0.07 + 0.2, (j + 1) * 0.07 + 0.45).toFixed(3);
   }
   function drawDone() {
     drawing = false;
-    slots.forEach((n) => ["--vcda", "--vcs", "--vcf", "--vcdt"].forEach((v) => n.style.removeProperty(v)));
+    slots.forEach((n) => n.style.removeProperty("--vd"));
+    host.style.removeProperty("--vo");
+    host.classList.remove("vc-freeze");
     host.querySelectorAll(".vc-pl,.vc-pf,.vc-pd").forEach((e) => {
       e.removeAttribute("pathLength");
       e.classList.remove("vc-pl", "vc-pf", "vc-pd");
@@ -152,6 +159,11 @@ export function mountLine(host: HTMLElement, opt: { P: MachineProject[]; text: M
     for (let j = 0; j < 7; j++) E[`bl${j}`].style.opacity = "";
   }
   if ((opt.fresh && !ui.reduce()) || dbg.draw != null) drawStart();
+  // ?dbg=draw:<0..1> holds the draw at that point: the animations stand paused, wound on by the offset
+  if (dbg.draw != null) {
+    host.classList.add("vc-freeze");
+    host.style.setProperty("--vo", `${(-clamp(parseFloat(dbg.draw) || 0, 0, 1) * 1.5).toFixed(3)}s`);
+  }
 
   // gear covers: one open state per station (1..5 = 15..50). cover:1 opens all, cover:20 one
   const cover = STX.map((_, j) => j > 0 && j < 6 && (dbg.cover === "1" || dbg.cover === tx.stations[j].no));
@@ -335,7 +347,7 @@ export function mountLine(host: HTMLElement, opt: { P: MachineProject[]; text: M
   };
   // L: layout and the last written values
   const L = {
-    s: 1, ax: 0, oy: 0, W: 0, H: 0, sw: 1, oyW: 0, ss: 1, oyS: 0, whoY: 0, se: 1, settled: false,
+    s: 1, ax: 0, oy: 0, W: 0, H: 0, sw: 1, oyW: 0, ss: 1, oyS: 0, whoY: 0, se: 1, settled: false, small: false,
     V: null as null | { x: number; y: number; w: number; h: number },
     M: null as null | { x: number; y: number; w: number; h: number },
     idea: null as string | null, wasI: false, fs: "", fo: "", tl: ["", "", "", ""], zv: "",
@@ -409,14 +421,17 @@ export function mountLine(host: HTMLElement, opt: { P: MachineProject[]; text: M
     const mw = dk.y < z.y + z.h ? Math.max(120, Math.min(z.w, dk.x - 16 - z.x)) : z.w;
     const V = (L.V = { x: 0, y: z.y, w, h: z.h - 58 });
     const M = (L.M = { x: z.x, y: z.y + z.h - 46, w: mw, h: 46 });
-    const s = (L.s = +Math.min((V.h - top) / (WB - WT), (V.w * (small ? 0.62 : 0.36)) / SW).toFixed(4));
-    L.oy = V.y + top + Math.max(0, (V.h - top - (WB - WT) * s) / 2) - WT * s;
+    // narrow: the station at work whole, with half of the one before and half of the one after (1200 units across)
+    L.small = small;
+    const s = (L.s = +Math.min((V.h - top) / (WB - WT), small ? V.w / 1200 : (V.w * 0.36) / SW).toFixed(4));
+    L.oy = V.y + top + Math.max(0, (V.h - top - (WB - WT) * s) * (small ? 0.82 : 0.5)) - WT * s;
     L.ax = V.x + V.w * (small ? 0.5 : 0.44);
     L.W = w;
     L.H = h;
     // the wide side view of the first visit: all seven stations, from the belt start to the tray
-    L.sw = Math.min((V.w * 0.94) / LINE_W, (V.h - 46) / (WB - WT));
-    L.oyW = V.y + 46 + Math.max(0, (V.h - 46 - (WB - WT) * L.sw) / 2) - WT * L.sw;
+    // narrow: the whole line would be 46 px tall, so the intro shows stations 10 to 30 (2400 units) and stands where the follow view stands
+    L.sw = Math.min(small ? V.w / 2400 : (V.w * 0.94) / LINE_W, (V.h - 46) / (WB - WT));
+    L.oyW = V.y + 46 + Math.max(0, (V.h - 46 - (WB - WT) * L.sw) * (small ? 0.82 : 0.5)) - WT * L.sw;
     if (opt.settle) {
       // settled: the line 94% of the width, its floor 16px above the output strip; the name (WHO_K × its height)
       // keeps 24px clear above and below between the hero top (16px) and the balloon row with the readout over it (117px over the top)
@@ -722,7 +737,8 @@ export function mountLine(host: HTMLElement, opt: { P: MachineProject[]; text: M
     let sv = 0;
     let iw = 0;
     if (opt.settle) {
-      const stg = settleTarget(st.T, idea);
+      // narrow: never settle, so the machine keeps going through instead of stopping on a title
+      const stg = L.small ? 0 : settleTarget(st.T, idea);
       if (SET < 0) SET = intro ? 0 : stg;
       SET = dbg.settle != null ? clamp(+dbg.settle, 0, 1) : rd ? stg : clamp(SET + ((stg ? dt : -dt) / 1.2), 0, 1);
       sv = mv(SET);
@@ -735,7 +751,7 @@ export function mountLine(host: HTMLElement, opt: { P: MachineProject[]; text: M
       s = s * Math.pow(L.sw / s, iw);
       ax = lerp(ax, L.W / 2, iw);
       oy = lerp(oy, L.oyW, iw);
-      camC = lerp(camC, 1810, iw);
+      camC = lerp(camC, L.small ? 900 : 1810, iw);
     }
     if (sv > 0) {
       s = s * Math.pow(L.ss / s, sv);
@@ -857,7 +873,7 @@ export function mountLine(host: HTMLElement, opt: { P: MachineProject[]; text: M
       const stepNo = STEPS[j];
       const bx2 = bp[j][0];
       // in 3D (and settled) the balloons stand on their stations
-      const zs = Math.max(z, sv);
+      const zs = L.small ? 1 : Math.max(z, sv);
       const by = lerp(V.y + 16, Math.max(V.y + 16, bp[j][1] - 44), zs);
       const nm = !sm && (j === 6 || bx2 + 30 + q.label.length * 7.2 < bp[j + 1][0]);
       const bw = nm ? 24 + q.label.length * 7.2 : 14;
@@ -870,7 +886,8 @@ export function mountLine(host: HTMLElement, opt: { P: MachineProject[]; text: M
       E[`mi${j}`].classList.toggle("on", st.step === stepNo);
       // the readout stands beside the active balloon (settled: above it, between the name and the balloon row)
       if (bstep === stepNo) {
-        if (sv > 0.5) ui.readAt(clamp(bx2 - 13, 8, L.W - 250), by - 13 - 60);
+        if (L.small) ui.readAt(bx2, by - 13 - 60, true);
+        else if (sv > 0.5) ui.readAt(clamp(bx2 - 13, 8, L.W - 250), by - 13 - 60);
         else if (z >= 0.5) ui.readAt(clamp(bx2 - 250, 8, L.W - 250), Math.max(V.y, by - 84));
         else ui.readAt(clamp(bx2 + bw + 12 - iw * (bw + 24), 8, L.W - 250), by - 16 + 50 * iw);
       }
@@ -892,6 +909,11 @@ export function mountLine(host: HTMLElement, opt: { P: MachineProject[]; text: M
     if (!dOk && det != null && document.activeElement !== stns[det]) det = null;
     const dOn = dOk && det != null && placeDetail(det, proj, bp, se);
     E.det.classList.toggle("on", dOn);
+    if (dOn) {
+      clearTimeout(dzOff);
+      dzOff = 0;
+      if (!E.dz.hasAttribute("href")) E.dz.setAttribute("href", dzHref);
+    } else if (E.dz.hasAttribute("href") && !dzOff) dzOff = window.setTimeout(() => (E.dz.removeAttribute("href"), (dzOff = 0)), 250);
 
     // hit buttons: the gear housings and the finished sheets in the tray that are in view
     hitN = 0;
@@ -1077,6 +1099,7 @@ export function mountLine(host: HTMLElement, opt: { P: MachineProject[]; text: M
       host.removeEventListener("pointercancel", onUp);
       host.removeEventListener("pointerleave", onLeave);
       g3?.destroy();
+      clearTimeout(dzOff);
       document.removeEventListener("keydown", onKey);
       host.classList.remove("vc-host", "vc-drag", "vc-halt", "vc-small");
       host.replaceChildren();

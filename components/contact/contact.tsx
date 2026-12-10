@@ -6,7 +6,6 @@ import { type FormEvent, type KeyboardEvent, useEffect, useLayoutEffect, useRef,
 import { press } from "@/components/fx/press";
 import { Clock } from "@/components/site/clock";
 import { CopyEmail } from "@/components/site/copy-email";
-import { IconLinks, type Link } from "@/components/site/social";
 import { useFit } from "@/components/site/use-fit";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -21,7 +20,7 @@ import { isView, reduceMotion } from "@/lib/view";
 import "./contact.css";
 
 type Text = MachineText["contact"];
-type Props = { text: Text; name: string; email: string; location: string; tz: string; face: string | null; links: Link[]; siteKey?: string };
+type Props = { text: Text; name: string; email: string; location: string; tz: string; face: string | null; siteKey?: string };
 type Ticket = { no: string; type: string; name: string; text: string; emailSent: boolean };
 type Status = { text: string; mail?: boolean };
 
@@ -91,7 +90,7 @@ const ROLL = 46; // the roll diameter at the end
 const noIdea = () => null;
 
 // The work order: a sheet that rolls up into a capsule and goes up the tube to Rey; a punch ticket comes back.
-export function Contact({ text: t, name, email, location, tz, face, links, siteKey }: Props) {
+export function Contact({ text: t, name, email, location, tz, face, siteKey }: Props) {
   const [d, setD] = useState<Draft>(EMPTY);
   const [tried, setTried] = useState(false);
   const [srv, setSrv] = useState<Field | null>(null); // a field the server refused
@@ -389,14 +388,6 @@ export function Contact({ text: t, name, email, location, tz, face, links, siteK
           <p className="cap">{t.caption}</p>
           <h1 className="h1 ct-h1">{t.title}</h1>
           <p className="ct-sub">{t.sub}</p>
-        </div>
-        <div className="ct-links mono">
-          <span className="lbl">{t.plain}</span>
-          <span className="ct-mail">
-            <span className="ct-addr">{email}</span>
-            <CopyEmail email={email} />
-          </span>
-          <IconLinks links={links} className="ct-soc" />
         </div>
       </div>
 

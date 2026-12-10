@@ -2,7 +2,6 @@ import { getImageProps } from "next/image";
 import Link from "next/link";
 import { Bench, type Counter, Gauges, type Note, Portrait, ReplyRow, type Skill } from "@/components/about/about";
 import { Warnings } from "@/components/about/warnings";
-import { CopyEmail } from "@/components/site/copy-email";
 import { city, githubLogin, scaleOf, splitLines, yearsRunning } from "@/lib/about";
 import { getMachineText, getProfile, getProjects } from "@/lib/data";
 import { getBench } from "@/lib/github";
@@ -15,7 +14,6 @@ import { Belt, BELT } from "@/components/site/belt";
 export const metadata = { title: "About" };
 
 const thumb = (src: string) => getImageProps({ src, alt: "", width: 64, height: 40 }).props.src;
-const host = (url: string) => url.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
 const paras = (t: string) => t.split(/\n{2,}/).map((p) => p.trim()).filter(Boolean);
 
 // The operator's manual: bio, exploded portrait, specs, warnings, troubleshooting, skill gauges and the test bench.
@@ -48,9 +46,6 @@ export default async function About() {
     [t.specAvailability, p.availability],
     [t.specInput, t.specInputValue],
     [t.specOutput, t.specOutputValue],
-    [t.specEmail, p.email && (<><span>{p.email}</span><CopyEmail email={p.email} /></>)],
-    [t.specGithub, p.githubUrl && <a href={p.githubUrl} target="_blank" rel="noopener">{host(p.githubUrl)} ↗</a>],
-    [t.specLinkedin, p.linkedinUrl && <a href={p.linkedinUrl} target="_blank" rel="noopener">{host(p.linkedinUrl)} ↗</a>],
   ];
 
   return (

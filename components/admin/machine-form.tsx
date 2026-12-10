@@ -58,7 +58,7 @@ export const PAGES: Page[] = [
     tabs: [
       { title: "Header", parts: [["about", "caption", "part"]] },
       { title: "Notes", hint: <>The portrait notes. Split lines with <code>|</code>. Skills are profile skills split with commas.</>, parts: ["about.notes"] },
-      { title: "Specs", parts: [["about", "specs", "specLinkedin"]] },
+      { title: "Specs", parts: [["about", "specs", "specOutputValue"]] },
       { title: "Warnings", parts: [["about", "warnings", "warnHint"]] },
       { title: "Trouble", hint: <>A row link starts with <code>/</code> or <code>https://</code>.</>, parts: [["about", "trouble", "remedy"], "about.rows", ["about", "replySymptom", "orderRemedy"]] },
       { title: "Instruments", parts: [["about", "instruments", "years"]] },
@@ -68,7 +68,7 @@ export const PAGES: Page[] = [
     id: "contact", title: "Contact",
     hint: <>The contact page. {v("n")} a number, {v("min")} the message minimum, {v("no")} the order number, {v("idea")} the visitor idea, {v("name")} the profile name.</>,
     tabs: [
-      { title: "Header", parts: [["contact", "caption", "plain"]] },
+      { title: "Header", parts: [["contact", "caption", "sub"]] },
       { title: "Work order", hint: <><code>job1</code>–<code>job4</code> are the chip labels.</>, parts: [["contact", "order", "copies"]] },
       { title: "Errors", parts: [["contact", "errName", "rate"]] },
       { title: "Ticket", hint: <><code>phrase1</code>–<code>phrase4</code> are the ticket line for each job.</>, parts: [["contact", "ticket", "newOrder"]] },

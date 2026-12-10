@@ -152,7 +152,7 @@
   .ab-fit{height:min(600px,136.36cqw)}
   .ab-dw{--W:440px;--cx:220px}
   .ab-ll{display:none}
-  .ab-part .ab-co{z-index:3;width:auto;padding:0 8px 0 0;flex-direction:row;border:2px solid var(--ink);background:var(--bg);transform:translate(calc(var(--x) + 8px),calc(var(--y) + 8px))}
+  .ab-part[data-side] .ab-co{z-index:3;width:auto;padding:0 8px 0 0;flex-direction:row;border:2px solid var(--ink);background:var(--bg);transform:translate(calc(var(--x) + 8px),calc(var(--y) + 8px))}
   .ab-co.on{visibility:hidden}
   .ab-gg{min-height:44px}
   .ab-pg{padding:18px 16px 40px}

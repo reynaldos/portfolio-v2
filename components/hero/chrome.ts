@@ -344,7 +344,8 @@ export function createChrome(root: HTMLElement, clock: Clock, o: { P: MachinePro
         rdKey = rk;
         rdSz = [r.offsetWidth, r.offsetHeight];
       }
-      const x = clamp(readPos[0], geo.x, geo.x + geo.w - rdSz[0]);
+      // mid: x is the centre, not the left edge
+      const x = clamp(readPos[0] - (readPos[2] ? rdSz[0] / 2 : 0), geo.x, geo.x + geo.w - rdSz[0]);
       const y0 = clamp(readPos[1], 4, geo.y + geo.h - rdSz[1]);
       let y = y0;
       // not on the output strip, not on the card above it, not under the card while it is on the tray
@@ -363,7 +364,7 @@ export function createChrome(root: HTMLElement, clock: Clock, o: { P: MachinePro
 
   const ui: LineUi = {
     zone: () => geo ?? (geo = zone()),
-    readAt: (x, y = 0) => void (readPos = x == null ? null : [x, y]),
+    readAt: (x, y = 0, mid = false) => void (readPos = x == null ? null : [x, y, mid ? 1 : 0]),
     trayAt: (x, y = 0, w = 0) => void (trayPos = x == null ? null : [x, y, w]),
     ideaAt: (x, y = 0, w = 0) => void (ideaPos = x == null ? null : [x, y, w]),
     patZone: (x, y = 0, w = 0, h = 0) => void (patRect = x == null ? null : [x, y, w, h]),

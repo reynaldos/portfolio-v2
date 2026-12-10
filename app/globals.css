@@ -5,12 +5,15 @@
   color-scheme:dark;
   --bg:#0C2A6E;--bg2:#123A8F;--fill:#0F3382;--ink:#EAF2FF;--dim:#9DB7F0;--spot:#FFD23F;--onspot:#0C2A6E;--ok:#5EF0B0;--bad:#FF6B5E;--grid:rgba(234,242,255,.09);--grid2:rgba(234,242,255,.2);--field:#1F4FB0;
   --p-field:#1F4FB0;--p-fill:#0F3382;--p-bg2:#123A8F;--p-ink:#EAF2FF;--p-dim:#9DB7F0;--p-spot:#FFD23F;--p-ok:#5EF0B0;--p-onspot:#0C2A6E;--p-grid:rgba(234,242,255,.09);--p-sh:none;--p-shadow:0;
+  --scrim:#05112B;--sgrid:rgba(157,183,240,.17);--sgrid2:rgba(157,183,240,.3);
   --top:48px;--bot:44px;--gl:max(clamp(16px,3.3vw,48px),env(safe-area-inset-left,0px));--gr:max(clamp(16px,3.3vw,48px),env(safe-area-inset-right,0px));
 }
 :root[data-view="mt"]{--bg:#14382E;--bg2:#1B4A3C;--fill:#184235;--ink:#F2F5E6;--dim:#A8C6AE;--spot:#FF7A3D;--onspot:#1A1206;--ok:#C8F560;--bad:#FF5A4F;--grid:rgba(232,238,150,.10);--grid2:rgba(232,238,150,.26);--field:#0F2C24;
-  --p-field:#E4DCC5;--p-fill:#F1ECDD;--p-bg2:#FBF8EE;--p-ink:#16231D;--p-dim:#4F5F56;--p-spot:#B93C0A;--p-ok:#2E6B14;--p-onspot:#FFF8EE;--p-grid:rgba(22,35,29,.14);--p-sh:5px 6px 0 rgba(0,0,0,.3);--p-shadow:1}
+  --p-field:#E4DCC5;--p-fill:#F1ECDD;--p-bg2:#FBF8EE;--p-ink:#16231D;--p-dim:#4F5F56;--p-spot:#B93C0A;--p-ok:#2E6B14;--p-onspot:#FFF8EE;--p-grid:rgba(22,35,29,.14);--p-sh:5px 6px 0 rgba(0,0,0,.3);--p-shadow:1;
+  --scrim:#07170F;--sgrid:rgba(200,245,96,.13);--sgrid2:rgba(200,245,96,.28)}
 :root[data-view="pp"]{color-scheme:light;--bg:#F3EFE6;--bg2:#FFFFFF;--fill:#FFFFFF;--ink:#15161A;--dim:#5B5F6B;--spot:#2B4BFF;--onspot:#FFFFFF;--ok:#0B7A55;--bad:#C4281C;--grid:rgba(21,22,26,.09);--grid2:rgba(21,22,26,.18);--field:#EEF1FB;
-  --p-field:#EEF1FB;--p-fill:#FFFFFF;--p-bg2:#F3EFE6;--p-ink:#15161A;--p-dim:#5B5F6B;--p-spot:#2B4BFF;--p-ok:#0B7A55;--p-onspot:#FFFFFF;--p-grid:rgba(21,22,26,.09);--p-sh:none;--p-shadow:0}
+  --p-field:#EEF1FB;--p-fill:#FFFFFF;--p-bg2:#F3EFE6;--p-ink:#15161A;--p-dim:#5B5F6B;--p-spot:#2B4BFF;--p-ok:#0B7A55;--p-onspot:#FFFFFF;--p-grid:rgba(21,22,26,.09);--p-sh:none;--p-shadow:0;
+  --scrim:#121318;--sgrid:rgba(234,240,255,.15);--sgrid2:rgba(234,240,255,.26)}
 @media (max-width:720px){:root{--bot:0px}}
 
 @theme inline{
@@ -144,7 +147,45 @@
   .nav{font:600 12px/1 var(--f-mono);letter-spacing:.08em;color:var(--ink);padding:8px 2px;text-decoration:none;text-transform:uppercase}
   .nav:hover,.nav[aria-current="page"]{color:var(--spot);opacity:1}
   @media (max-width:860px){#top .st{display:none}}
-  @media (max-width:720px){#top{gap:10px}}
+  /* a thumb needs 44 px: every button on a phone, wherever it is */
+  @media (max-width:720px){.bt,.bt.sm{min-height:44px}#top{gap:10px}#top .brand{display:flex;align-items:center;min-height:44px}}
+
+  /* the phone menu button: three lines in a 44 px target, no box, so it sits centred in the strip; its lines meet the gutter */
+  .tp-menu{display:flex;align-items:center;justify-content:center;width:44px;height:44px;margin-right:-11px;color:var(--ink)}
+  .tp-menu svg{width:22px;height:16px;fill:none;stroke:currentColor;stroke-width:2}
+
+  /* the phone menu: an index sheet taped over the page, on a ground that keeps the view's own pattern */
+  .ix{width:min(420px,calc(100% - 32px));border-color:var(--p-ink);background:var(--p-fill);color:var(--p-ink);box-shadow:var(--p-sh);rotate:-.6deg;animation:ix-in .3s cubic-bezier(.2,.9,.3,1.05) .06s both}
+  .ix .lbl{color:var(--p-dim)}
+  .ix>div:first-of-type{border-color:var(--p-ink)}
+  .ix [data-slot=dialog-title]{font:400 17px/1 var(--f-stn);letter-spacing:.06em;color:var(--p-spot);text-transform:none}
+  /* the whole angle is written here: .tape's own -8deg is dropped so the corner angle is not two rules added together */
+  .ix>.tape{width:56px;height:18px;transform:none}
+  .ix>.t1{left:-16px;top:-5px;rotate:-46deg}
+  .ix>.t2{right:-16px;top:-5px;rotate:46deg}
+  .ix>.t3{left:-16px;bottom:-5px;rotate:46deg}
+  .ix>.t4{right:-16px;bottom:-5px;rotate:-46deg}
+  .ix-r{display:flex;align-items:baseline;gap:8px;min-height:48px;padding-top:15px;border-bottom:1px solid var(--p-grid);color:var(--p-ink);font:700 15px/1 var(--f-mono);letter-spacing:.04em;text-decoration:none}
+  .ix-r:hover,.ix-r:focus-visible,.ix-r[aria-current="page"]{color:var(--p-spot);opacity:1}
+  .ix-r .f{flex:none;width:52px;font-size:10px;color:var(--p-spot)}
+  .ix-r .d{flex:1;border-bottom:1.5px dotted var(--p-dim);translate:0 -4px}
+  .ix-r .r{font:400 10px/1 var(--f-mono);color:var(--p-dim)}
+  .ix-vl{margin-top:16px}
+  .ix-vw{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:6px;border:2px solid var(--p-ink)}
+  .ix-vw button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:48px;border-left:2px solid var(--p-ink);color:var(--p-ink);font:700 10px/1 var(--f-mono);letter-spacing:.04em}
+  .ix-vw button:first-child{border-left:0}
+  .ix-vw button[aria-pressed="true"]{background:var(--p-spot);color:var(--p-fill)}
+  .ix-sw{flex:none;width:14px;height:14px;border:1.5px solid currentColor}
+  .ix-sw.bp{background:#0C2A6E}
+  .ix-sw.pp{background:#F3EFE6}
+  .ix-sw.mt{background:#14382E}
+  /* the ground covers the page but still reads as this view: square grid, isometric on paper, coarse over fine on the mat */
+  .ix-bd{background-color:var(--scrim);background-image:linear-gradient(var(--sgrid) 1px,transparent 1px),linear-gradient(90deg,var(--sgrid) 1px,transparent 1px);background-size:24px 24px;animation:ix-fade .26s linear both}
+  :root[data-view="pp"] .ix-bd{background-image:linear-gradient(to top right,transparent calc(50% - .9px),var(--sgrid) calc(50% - .3px) calc(50% + .3px),transparent calc(50% + .9px)),linear-gradient(to bottom right,transparent calc(50% - .9px),var(--sgrid) calc(50% - .3px) calc(50% + .3px),transparent calc(50% + .9px)),linear-gradient(90deg,var(--sgrid) 1px,transparent 1px);background-size:48px 27.713px,48px 27.713px,24px 24px}
+  :root[data-view="mt"] .ix-bd{background-image:linear-gradient(var(--sgrid2) 1px,transparent 1px),linear-gradient(90deg,var(--sgrid2) 1px,transparent 1px),linear-gradient(var(--sgrid) 1px,transparent 1px),linear-gradient(90deg,var(--sgrid) 1px,transparent 1px);background-size:120px 120px,120px 120px,24px 24px,24px 24px}
+  @keyframes ix-fade{from{opacity:0}}
+  @keyframes ix-in{from{opacity:0;scale:.97}}
+  @media (prefers-reduced-motion:reduce){.ix,.ix-bd{animation-duration:0s;animation-delay:0s}}
   #prompt{position:fixed;left:0;right:0;bottom:0;z-index:50;display:flex;align-items:center;gap:12px;min-height:var(--bot);padding:0 var(--gr) env(safe-area-inset-bottom,0px) var(--gl);background:var(--bg);border-top:2px solid var(--ink);font:400 13px/1 var(--f-mono)}
   #prompt label{color:var(--spot);white-space:nowrap}
   #cmd{flex:0 1 300px;min-height:28px;height:28px;padding:0 8px;background:var(--bg2);border-width:1px;border-color:var(--dim);font:400 13px/1 var(--f-mono)}
@@ -195,7 +236,8 @@
   .you{position:absolute;right:0;bottom:0;text-align:right;font:400 11px/1.5 var(--f-mono);letter-spacing:.06em;color:var(--dim)}
   .you b{font-size:12px;letter-spacing:.08em;color:var(--bad)}
   @media (max-width:720px){
-    .site-plan{padding-right:40px}.plan{grid-template-columns:1fr 1fr 1fr}.yard{width:40px}.yard .stn{right:10px}.north{right:11px}.dot{right:8px}
+    /* the dot's ping ring is 40 px around a 22 px dot, so it needs 11 px of clearance or the page drags sideways */
+    .site-plan{padding-right:40px}.plan{grid-template-columns:1fr 1fr 1fr}.yard{width:40px}.yard .stn{right:10px}.north{right:11px}.dot{right:14px}
     .rm{padding:6px}.rm .stn{font-size:11px;letter-spacing:.02em}.rm .lamp{right:6px;top:6px;width:10px;height:10px;border-width:1.5px}
   }
   .scale i{display:block;width:240px;max-width:60%;height:8px;margin-bottom:8px;border:2px solid var(--ink);background-image:linear-gradient(90deg,var(--ink) 0 25%,transparent 25% 50%,var(--ink) 50% 75%,transparent 75%)}

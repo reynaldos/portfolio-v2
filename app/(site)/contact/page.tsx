@@ -1,5 +1,4 @@
 import { Contact } from "@/components/contact/contact";
-import { profileLinks } from "@/components/site/social";
 import { getMachineText, getProfile } from "@/lib/data";
 import { mediaUrl } from "@/lib/site";
 import { Belt } from "@/components/site/belt";
@@ -18,7 +17,6 @@ export default async function ContactPage() {
         location={p.location}
         tz={p.timezone}
         face={p.portraitKey ? mediaUrl(p.portraitKey) : null}
-        links={profileLinks(p)}
         siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY}
       />
     </Belt>

@@ -144,7 +144,7 @@ export const MachineInput = z.object({
   about: z.object({
     caption: line, label: line, title: label, quick: label, resume: label, figCaption: line, explode: label, portrait: line, part: line,
     notes: fixed(z.object({ no: label, name: label, lines: z.string().trim().max(300), skills: z.string().trim().max(200) }), 4),
-    specs: label, specName: label, specRole: label, specLocation: label, specEducation: label, specAvailability: label, specInput: label, specInputValue: label, specOutput: label, specOutputValue: label, specEmail: label, specGithub: label, specLinkedin: label,
+    specs: label, specName: label, specRole: label, specLocation: label, specEducation: label, specAvailability: label, specInput: label, specInputValue: label, specOutput: label, specOutputValue: label,
     warnings: label, caution: label, warning: label, warnHint: line, trouble: label, symptom: label, cause: label, remedy: label,
     rows: fixed(z.object({ symptom: line, cause: line, remedy: line, link: z.string().trim().max(200).refine((v) => !v || /^\/(?![/\\])/.test(v) || /^https:\/\//.test(v), "A link starts with / or https://.") }), 2),
     replySymptom: line, nightCause: line, nightRemedy: line, dayCause: line, dayRemedy: line, orderSymptom: line, orderCause: line, orderRemedy: label,

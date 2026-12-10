@@ -22,6 +22,14 @@
   "stamp": "SHIPPED",
   "reverse": "REVERSE",
   "hint": "IT RUNS BY ITSELF · SCROLL TO DRIVE IT",
+  "menu": {
+    "label": "Menu",
+    "title": "INDEX OF FIGURES",
+    "home": "HOME",
+    "resume": "RESUME",
+    "here": "HERE",
+    "view": "DRAWN ON"
+  },
   "strip": {
     "title": "OUTPUT · FEATURED WORK",
     "count": "{n} OF {total} SHIPPED THIS ROUND",
@@ -177,9 +185,6 @@
     "specInputValue": "IDEAS",
     "specOutput": "OUTPUT",
     "specOutputValue": "SHIPPED PRODUCTS",
-    "specEmail": "EMAIL",
-    "specGithub": "GITHUB",
-    "specLinkedin": "LINKEDIN",
     "warnings": "3. WARNINGS",
     "caution": "CAUTION",
     "warning": "WARNING",
@@ -217,7 +222,6 @@
     "caption": "FIG. 4 — WORK ORDER",
     "title": "Start a project.",
     "sub": "Fill in the order. It rolls into a capsule and goes up the tube to Rey.",
-    "plain": "OR THE PLAIN WAY",
     "order": "WORK ORDER",
     "orderSub": "THE NEXT THING THIS MACHINE SHIPS IS YOURS",
     "complete": "ORDER {n} COMPLETE",

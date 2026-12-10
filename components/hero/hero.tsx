@@ -23,18 +23,12 @@ type Engine = { scrollT(): number; openCard(i: number): void; closePat(kind: "ba
 // ?dbg= hooks hold a state for tests: dev builds, or a build made with NEXT_PUBLIC_HERO_DBG=1
 const DBG_ON = process.env.NODE_ENV !== "production" || process.env.NEXT_PUBLIC_HERO_DBG === "1";
 const KEY = "rs-hero";
-const WIDE = "(min-width: 721px)";
 const RATE = 0.65;
 // reduced motion opens settled with a sheet at the plotter
 const STILL_T = 1.56;
 // with no published project the line runs blank sheets
 const BLANK: MachineProject[] = [1, 2, 3, 4].map((i) => ({ n: pad(i), slug: "", name: "", line: "", stack: [], type: "", cover: "", alt: "" }));
 
-const onWide = (f: () => void) => {
-  const m = matchMedia(WIDE);
-  m.addEventListener("change", f);
-  return () => m.removeEventListener("change", f);
-};
 const loadPatent = () => import("@/lib/machine/patent");
 const noSub = () => () => {};
 
@@ -63,7 +57,6 @@ export function Hero({ projects, profile, text }: Props) {
   const N = P.length;
   const [clock] = useState(() => createClock({ n: N, rate: RATE }));
   const snap = useSyncExternalStore(clock.subscribe, clock.snapshot, clock.snapshot);
-  const wide = useSyncExternalStore(onWide, () => matchMedia(WIDE).matches, () => false);
   const glOk = useSyncExternalStore(noSub, hasGl, () => false);
   const [glBad, setGlBad] = useState(false);
   const [zoom, arm] = useZoom();
@@ -86,11 +79,6 @@ export function Hero({ projects, profile, text }: Props) {
   // A layout effect with one frame drawn at once, so the first paint shows the restored state
   useLayoutEffect(() => {
     const html = document.documentElement;
-    if (!wide) {
-      // the hydration pass reads "not wide" first; keep the hold until the real mount
-      if (!matchMedia(WIDE).matches) delete html.dataset.hxHold;
-      return;
-    }
     const rootEl = root.current!;
     const trk = track.current!;
     const dbg = DBG_ON ? readDbg() : {};
@@ -190,7 +178,9 @@ export function Hero({ projects, profile, text }: Props) {
       clock.setAuto(!clock.auto());
     };
     addEventListener("keydown", onKey);
+    // nothing to keep at T = 0; saving it would make the dev double mount (StrictMode) look like a return visit and skip the intro
     const save = () => {
+      if (!clock.st.T) return;
       try {
         sessionStorage.setItem(KEY, JSON.stringify({ T: clock.st.T }));
       } catch {}
@@ -275,7 +265,7 @@ export function Hero({ projects, profile, text }: Props) {
         setTimeout(() => delete html.dataset.hxFade, 600);
       }
     };
-  }, [wide, clock, P, N, text]);
+  }, [clock, P, N, text]);
 
   // the patent figure, once the sheet is out
   useEffect(() => {

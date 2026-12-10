@@ -23,7 +23,24 @@
 .w-srv{margin-top:24px}
 @media (min-width:721px){:root[data-js] .w-srv{display:none}}
 :root:not([data-js]) .w-ui{display:none}
-@media (max-width:720px){.w-ui{display:none}}
+@media (max-width:720px){.w-ui,.w-srv{display:none}}
+
+/* the rack on a phone: one bay per row, held between two posts */
+.w-ph{display:none;position:relative;list-style:none;margin:24px 0 0;padding:0 10px;border-top:3px solid var(--ink);border-bottom:3px solid var(--ink)}
+.w-ph::before,.w-ph::after{content:"";position:absolute;top:0;bottom:0;width:5px;background:var(--ink)}
+.w-ph::before{left:0}
+.w-ph::after{right:0}
+.w-ph li:last-child .w-pb{border-bottom:0}
+.w-pb{display:flex;align-items:center;gap:10px;min-height:74px;padding:8px 6px;border-bottom:3px solid var(--ink);color:var(--ink);text-decoration:none}
+.w-pb:hover,.w-pb:focus-visible{background:var(--bg2);opacity:1}
+.w-pn{flex:none;width:20px;font:700 11px/1 var(--f-mono);color:var(--spot)}
+.w-pc{flex:none;width:72px;height:46px;border:2px solid var(--ink);object-fit:cover;background-color:var(--bg2)}
+.w-pe{border-style:dashed;background-image:repeating-linear-gradient(135deg,transparent 0 7px,var(--grid) 7px 14px)}
+.w-pt{flex:1;min-width:0;display:grid;gap:3px}
+.w-pnm{font:800 15px/1.05 var(--f-any);font-stretch:106%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.w-pb .lamp{flex:none;width:12px;height:12px}
+.w-pxh{margin-top:22px}
+@media (max-width:720px){.w-ph{display:block}}
 
 /* rack drawing (1040 px wide, scaled down) */
 .w-rack *{box-sizing:border-box}

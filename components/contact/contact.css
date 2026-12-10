@@ -3,10 +3,7 @@
 .ct-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:20px 40px}
 .ct-h1{margin-top:8px}
 .ct-sub{margin-top:10px;max-width:52ch;font-size:17px;color:var(--dim)}
-.ct-links{display:flex;flex-direction:column;align-items:flex-start;gap:8px;max-width:440px;font-size:13px}
-.ct-mail{display:flex;align-items:center;flex-wrap:wrap;gap:12px;font-size:15px;color:var(--ink)}
 .ct-addr{user-select:all;overflow-wrap:anywhere}
-.ct-soc{display:flex;flex-wrap:wrap;gap:8px}
 .ct-grid{display:grid;grid-template-columns:minmax(0,640px) minmax(0,1fr);gap:48px;margin-top:32px;align-items:start}
 @media (max-width:1060px){.ct-grid{grid-template-columns:minmax(0,1fr)}.ct-left{max-width:680px}}
 
@@ -136,7 +133,7 @@
 
 @media (max-width:720px){
   .ct-row{grid-template-columns:1fr}
-  .ct-chip,.ct-links .bt,.ct-tkt .bt,.ct-idea .bt,.ct-status .bt,.ct-sheet .field{min-height:44px}
+  .ct-chip,.ct-tkt .bt,.ct-idea .bt,.ct-status .bt,.ct-sheet .field{min-height:44px}
   
   .ct-sheet,.ct-tkt{padding:16px 14px}
   .ct-t2{display:none}

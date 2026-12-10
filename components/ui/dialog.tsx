@@ -17,14 +17,16 @@ function DialogClose(props: React.ComponentProps<typeof DialogPrimitive.Close>) 
 }
 
 // A part on the overlay: a header bar with the title and a close button, then the body. Scrolls inside on a short screen.
-function DialogContent({ className, title, children, ...props }: React.ComponentProps<typeof DialogPrimitive.Content> & { title: React.ReactNode }) {
+// overlayClassName restyles the ground behind it; decor holds trim drawn on the part itself, outside the scrolling body.
+function DialogContent({ className, overlayClassName, decor, title, children, ...props }: React.ComponentProps<typeof DialogPrimitive.Content> & { title: React.ReactNode; overlayClassName?: string; decor?: React.ReactNode }) {
   return (
     <DialogPrimitive.Portal>
-      <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/60" />
+      <DialogPrimitive.Overlay className={cn("fixed inset-0 z-50", overlayClassName ?? "bg-black/60")} />
       <DialogPrimitive.Content data-slot="dialog-content" aria-describedby={undefined} className={cn("pt flat fixed top-1/2 left-1/2 z-50 flex max-h-[88dvh] w-[min(640px,calc(100%-32px))] -translate-x-1/2 -translate-y-1/2 flex-col outline-none", className)} {...props}>
+        {decor}
         <div className="flex shrink-0 items-center justify-between gap-2 border-b-2 border-ink py-1 pr-1 pl-4">
-          <DialogPrimitive.Title className="lbl">{title}</DialogPrimitive.Title>
-          <DialogPrimitive.Close aria-label="Close" className="grid h-10 w-10 place-items-center">✕</DialogPrimitive.Close>
+          <DialogPrimitive.Title data-slot="dialog-title" className="lbl">{title}</DialogPrimitive.Title>
+          <DialogPrimitive.Close aria-label="Close" className="grid h-11 w-11 place-items-center">✕</DialogPrimitive.Close>
         </div>
         <div className="min-h-0 overflow-y-auto p-4">{children}</div>
       </DialogPrimitive.Content>

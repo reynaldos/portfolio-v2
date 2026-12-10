@@ -42,6 +42,14 @@ export default async function Work({ searchParams }: PageProps<"/work">) {
           <p className="mono w-sum">{fill(t.count, { n: rack.length })}</p>
         </header>
         <Warehouse items={items} experiments={experiments} techs={profile.skills} text={t} />
+        {/* the rack on a phone: one bay per row. Server HTML, so it works with no JS. */}
+        <Bays items={items} label={t.rack} yourType={t.yourType} />
+        {experiments.length > 0 && (
+          <>
+            <p className="lbl w-pxh">{t.plateExperiments}</p>
+            <Bays items={experiments} label={t.plateExperiments} yourType={t.yourType} />
+          </>
+        )}
         <div className="w-srv">
           {/* the static page holds the full list; a filtered URL streams its own */}
           <Suspense fallback={<Parts projects={projects} techs={profile.skills} filter={{}} />}>
@@ -50,6 +58,35 @@ export default async function Work({ searchParams }: PageProps<"/work">) {
         </div>
       </div>
     </Belt>
+  );
+}
+
+// One bay per row: number, cover, name, type and the shipped lamp. The open bay goes to the work order.
+function Bays({ items, label, yourType }: { items: Bay[]; label: string; yourType: string }) {
+  return (
+    <ol className="w-ph" aria-label={label}>
+      {items.map((b) => {
+        const you = b.slug === YOU;
+        return (
+          <li key={b.slug}>
+            <Link className="w-pb" href={you ? "/contact" : `/work/${b.slug}`} transitionTypes={BELT}>
+              <span className="w-pn">{b.n}</span>
+              {b.cover ? (
+                // eslint-disable-next-line @next/next/no-img-element -- the src is already the optimized 640 px URL
+                <img className="w-pc" src={b.cover} alt="" loading="lazy" />
+              ) : (
+                <span className="w-pc w-pe" aria-hidden="true" />
+              )}
+              <span className="w-pt">
+                <span className="w-pnm">{b.name}</span>
+                <span className="lbl">{you ? yourType : [b.type.toUpperCase(), b.year].filter(Boolean).join(" · ")}</span>
+              </span>
+              <i className={you ? "lamp" : "lamp on"} aria-hidden="true" />
+            </Link>
+          </li>
+        );
+      })}
+    </ol>
   );
 }
 

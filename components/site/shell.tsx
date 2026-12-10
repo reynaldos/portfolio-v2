@@ -22,7 +22,7 @@ export async function Shell({ children }: { children: React.ReactNode }) {
         Skip to content
       </a>
       <Mat />
-      <TopStrip name={profile.name} location={profile.location} tz={profile.timezone} resume={resume} />
+      <TopStrip name={profile.name} location={profile.location} tz={profile.timezone} resume={resume} menu={text.menu} />
       <main id="main" className="site">
         {children}
       </main>

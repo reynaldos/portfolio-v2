@@ -30,7 +30,7 @@ export function ProfileForm({ values, skills, bank, uploads }: Props) {
               <Text name="education" label="Education" v={values} required />
               <Area name="bio" label="Bio, About page (blank line between paragraphs)" v={values} rows={8} />
               <Area name="bioShort" label="Short bio (meta description, llms.txt)" v={values} rows={3} />
-              <Area name="taglines" label="Taglines, one per line, in order (warning labels, portrait notes, footer, prompt)" v={values} rows={8} />
+              <Area name="taglines" label="Taglines, one per line, in order (About warning labels)" v={values} rows={8} />
               <Chips name="skills" label="Skills (tech chips and About gauges)" initial={skills} bank={bank} max={8} note="Picked from the stack of your projects, so every chip lights up work. Order = display order." />
             </>
           ) },

@@ -24,8 +24,8 @@ export function AdminNav({ children }: { children: React.ReactNode }) {
         </button>
         <span className="lbl">reysanchez.dev · Admin</span>
       </header>
-      {open && <button type="button" onClick={() => setOpen(false)} aria-label="Close menu" className="md:hidden fixed inset-0 top-12 z-10 bg-black/60" />}
-      <aside id="admin-nav" className={`${open ? "translate-x-0" : "-translate-x-full"} md:translate-x-0 transition-transform fixed md:sticky top-12 md:top-0 bottom-0 left-0 md:h-dvh z-10 w-64 md:w-auto bg-bg border-r-2 border-ink p-4 flex flex-col gap-1 min-w-0`}>
+      {open && <button type="button" onClick={() => setOpen(false)} aria-label="Close menu" className="md:hidden fixed inset-0 top-12 z-30 bg-black/60" />}
+      <aside id="admin-nav" className={`${open ? "translate-x-0" : "-translate-x-full"} md:translate-x-0 transition-transform fixed md:sticky top-12 md:top-0 bottom-0 left-0 md:h-dvh z-30 w-64 md:w-auto bg-bg border-r-2 border-ink p-4 flex flex-col gap-1 min-w-0`}>
         <div className="hidden md:block lbl mb-3">reysanchez.dev · Admin</div>
         {NAV.map(([href, name]) => {
           const on = path === href || path.startsWith(`${href}/`);

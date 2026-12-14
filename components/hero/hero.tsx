@@ -406,7 +406,7 @@ export function Hero({ projects, profile, text }: Props) {
           <div className="hx-card pt" role="group" aria-label={cp?.name} data-i={cp ? snap.card : undefined} hidden>
             <i className="tape t1" aria-hidden="true" />
             <i className="tape t2" aria-hidden="true" />
-            <Zoom slug={cp?.slug ?? ""} on={zoom}>
+            <Zoom slug={cp?.slug ?? ""} on={zoom} k="card">
               <div className="pic">
                 {/* eslint-disable-next-line @next/next/no-img-element -- the src is already the optimized 640 px URL */}
                 {cp?.cover && <img src={cp.cover} alt={cp.alt} />}
@@ -425,7 +425,7 @@ export function Hero({ projects, profile, text }: Props) {
             <h2>{cp?.name}</h2>
             <p className="b">{cp?.line}</p>
             {cp && (
-              <Link className="bt go sm open" href={`/work/${cp.slug}`} onClick={() => arm(cp.slug)}>
+              <Link className="bt go sm open" href={`/work/${cp.slug}`} onClick={() => arm("card")}>
                 {text.card.open} →
               </Link>
             )}

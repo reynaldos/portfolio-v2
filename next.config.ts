@@ -8,6 +8,10 @@ const nextConfig: NextConfig = {
   images: {
     remotePatterns: media ? [{ protocol: "https", hostname: media }] : [],
   },
+  // Profile is the first admin screen until the inbox lands there (Phase 9)
+  async redirects() {
+    return [{ source: "/admin", destination: "/admin/profile", permanent: false }];
+  },
   // admin and API answers are never indexed; the rest get the usual hardening headers
   async headers() {
     const base = [

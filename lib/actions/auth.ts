@@ -26,7 +26,7 @@ export async function login(_: LoginResult, form: FormData): Promise<LoginResult
   await db.loginAttempt.create({ data: { ipHash, ok } });
   if (!ok) return { error: "Wrong password." };
   await startSession(admin.sessionVersion);
-  redirect("/admin");
+  redirect("/admin/profile");
 }
 
 export async function logout() {

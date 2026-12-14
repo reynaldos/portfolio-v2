@@ -16,7 +16,7 @@ import { createChrome } from "./chrome";
 import "./hero.css";
 import { useZoom, Zoom } from "@/components/site/zoom";
 
-type Profile = { name: string; role: string; location: string; intro: string };
+type Profile = { name: string; role: string; intro: string };
 type Props = { projects: MachineProject[]; profile: Profile; text: MachineText };
 type Engine = { scrollT(): number; openCard(i: number): void; closePat(kind: "back" | "send", done: () => void): void; view3d(on: boolean): void; warm3d(): void };
 
@@ -354,9 +354,7 @@ export function Hero({ projects, profile, text }: Props) {
         <div className="hx-ov">
           <div className="hx-who">
             <h1 id="hx-name">{profile.name}</h1>
-            <p className="role">
-              {profile.role} · {profile.location}
-            </p>
+            <p className="role">{profile.role}</p>
             <p className="line">{profile.intro}</p>
           </div>
           <p id="hx-fig" className="sr-only">

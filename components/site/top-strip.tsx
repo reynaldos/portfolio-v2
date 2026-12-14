@@ -2,10 +2,11 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Clock } from "@/components/site/clock";
+import { Clock, Shift } from "@/components/site/clock";
 import { openMap } from "@/components/site/map";
 import { useView, ViewToggle } from "@/components/site/view-toggle";
 import { Dialog, DialogClose, DialogContent, DialogTrigger } from "@/components/ui/dialog";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { ORDER, setView, VIEWS } from "@/lib/view";
 import { BELT } from "@/components/site/belt";
 import type { MachineText } from "@/lib/machine/text";
@@ -30,9 +31,23 @@ export function TopStrip({ name, location, tz, resume, menu }: Props) {
       <Link className="brand" href="/" aria-current={current(path, "/")} transitionTypes={BELT}>
         {name.toUpperCase()}
       </Link>
-      <span className="st">
-        <Clock tz={tz} /> {location.toUpperCase()}
-      </span>
+      {/* phones show only the lamp; a tap opens the card. Wider screens show it all, so no card */}
+      <Popover>
+        <PopoverTrigger className="st" aria-label="Status and local time" onClick={(e) => matchMedia("(min-width:861px)").matches && e.preventDefault()}>
+          <Shift />
+          <span className="long">
+            · <Clock tz={tz} /> {location.toUpperCase()}
+          </span>
+        </PopoverTrigger>
+        <PopoverContent className="tp-on mono">
+          <p className="lbl">
+            <Shift dot={false} />
+          </p>
+          <p>
+            <Clock tz={tz} /> {location.toUpperCase()}
+          </p>
+        </PopoverContent>
+      </Popover>
       <span className="grow" />
       <nav aria-label="Main" className="ph-hide">
         {NAV.map((n) => (

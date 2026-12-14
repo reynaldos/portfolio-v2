@@ -516,6 +516,7 @@ Update the boxes after each task. Each task names the user story it serves, so c
 ## Phase 13b — Live parts (from kickoff 3.1)
 - [ ] 13b.1 Planned SQL: `Admin.onlineAt`, `Viewer` (tab id, seen at), `PromptLine` (line, page, tab id, found, time), `Command` (name, reply, link) (US-07)
 - [ ] 13b.2 ONLINE lamp: `/api/presence` with a secret key + SwiftBar plugin script for Rey's Mac; OFF SHIFT after 5 min with no ping (US-01)
+  - v1 done (2026-12-14): top strip lamp from a schedule, ONLINE Mon–Fri 9–5 New York time, else OFF SHIFT (`onShift` in `components/site/clock.tsx`). The ping replaces it.
 - [ ] 13b.3 Others viewing: heartbeat from each visible tab, own and admin tabs not counted, hidden at 0, bottom row right (US-01)
 - [ ] 13b.4 Prompt log (every typed line saved) + admin "Prompt log" page (top commands, not-found lines) (US-07)
 - [ ] 13b.5 Admin "Commands" page: text commands (name → reply and/or link), built-in names blocked, `updateTag('commands')` (US-07)

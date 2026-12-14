@@ -16,7 +16,7 @@ export default async function Home() {
   return (
     <Belt>
       <div data-home>
-        <Hero projects={projects} profile={{ name: profile.name, role: profile.role, location: profile.location, intro: profile.intro }} text={text} />
+        <Hero projects={projects} profile={{ name: profile.name, role: profile.role, intro: profile.intro }} text={text} />
       </div>
     </Belt>
   );

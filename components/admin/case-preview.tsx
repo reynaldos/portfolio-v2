@@ -22,7 +22,7 @@ export function CasePreview({ form }: { form: React.RefObject<HTMLFormElement | 
   const media = json<Media>(data?.get("media") ?? null);
   const years = [g("yearStart"), g("yearEnd") || (g("yearStart") && "now")].filter(Boolean).join("–");
   const meta = [g("type"), g("role"), g("company"), years].filter(Boolean);
-  const layers = [["10 IDEA", g("summary")], ["20 DESIGN", g("designNote")], ["30 BUILD", stack.join(" · ")], ["40 TEST", g("testNote")], ["50 SHIP", g("liveUrl") && `${g("linkStatus").toUpperCase()} · ${g("liveUrl")}`]].filter(([, t]) => t);
+  const layers = [["SUMMARY", g("summary")], ["DESIGN NOTE", g("designNote")], ["STACK", stack.join(" · ")], ["TEST NOTE", g("testNote")], ["LIVE", g("liveUrl") && `${g("linkStatus").toUpperCase()} · ${g("liveUrl")}`]].filter(([, t]) => t);
   const kind = (k: string) => SECTION_KINDS.find(([x]) => x === k)?.[1] ?? k;
 
   return (

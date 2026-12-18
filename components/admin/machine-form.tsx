@@ -48,8 +48,7 @@ export const PAGES: Page[] = [
     hint: <>The project page. {v("name")} project name, {v("slug")} its URL part, {v("n")} its number, {v("total")} project count, {v("type")} project type.</>,
     tabs: [
       { title: "Header", parts: [["case", "caption", "count"]] },
-      { title: "Layers", parts: [["case", "apart", "testLamps"]] },
-      { title: "Parts list", parts: [["case", "parts", "pause"]] },
+      { title: "Parts list", parts: [["case", "parts", "test"]] },
     ],
   },
   {

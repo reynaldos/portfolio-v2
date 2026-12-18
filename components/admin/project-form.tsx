@@ -28,7 +28,7 @@ export function ProjectForm({ id, values, stack, bank, media, sections, uploads 
         <Section title="Project">
           <TitleSlug title={values.title} slug={values.slug} />
           <Text name="subtitle" label="Subtitle (one line)" v={values} />
-          <Area name="summary" label="Summary, 1–3 sentences (also case layer 10 IDEA)" v={values} rows={3} />
+          <Area name="summary" label="Summary, 1–3 sentences (shows below the title)" v={values} rows={3} />
           <div className="grid sm:grid-cols-2 gap-3">
             <Pick name="type" label="Type" options={TYPES} defaultValue={values.type} />
             <Text name="role" label="Role" v={values} />
@@ -58,8 +58,8 @@ export function ProjectForm({ id, values, stack, bank, media, sections, uploads 
           <MediaList initial={media} enabled={uploads} />
         </Section>
         <Section title="Case study">
-          <Area name="designNote" label="Design note (layer 20 DESIGN)" v={values} rows={3} />
-          <Area name="testNote" label="Test note: one bug, limit or trade-off (layer 40 TEST)" v={values} rows={3} />
+          <Area name="designNote" label="Design note (shows beside the media)" v={values} rows={3} />
+          <Area name="testNote" label="Test note: one bug, limit or trade-off (shows beside the media)" v={values} rows={3} />
           <Sections initial={sections} enabled={uploads} />
         </Section>
         <Section title="Publish">

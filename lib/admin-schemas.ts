@@ -137,9 +137,9 @@ export const MachineInput = z.object({
     shipped: label, open: label, yourBay: label, yourLine: line, yourType: label, filed: label, filedLine: line, send: label, order: label, openProject: label, visit: label, repo: label,
   }),
   case: z.object({
-    caption: line, path: line, allWork: label, prev: line, next: line, number: label, stamp: label, count: line, apart: label, together: label, hint: line, noGl: line,
-    panel: label, restLabel: line, restTitle: line, restBody: line, idea: label, design: label, build: label, test: label, ship: label, buildCaption: line, testLamps: line,
+    caption: line, path: line, allWork: label, prev: line, next: line, stamp: label, count: line,
     parts: label, type: label, role: label, company: label, stack: label, live: label, repoRow: label, year: label, archived: label, offline: label, visit: label, repo: label, play: label, pause: label,
+    plate: label, plates: label, enlarge: label, platePrev: label, plateNext: label, design: label, test: label,
   }),
   about: z.object({
     caption: line, label: line, title: label, quick: label, resume: label, figCaption: line, explode: label, portrait: line, part: line,

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Clock, Shift } from "@/components/site/clock";
+import { Logo } from "@/components/site/logo";
 import { openMap } from "@/components/site/map";
 import { useView, ViewToggle } from "@/components/site/view-toggle";
 import { Dialog, DialogClose, DialogContent, DialogTrigger } from "@/components/ui/dialog";
@@ -29,6 +30,7 @@ export function TopStrip({ name, location, tz, resume, menu }: Props) {
   return (
     <header id="top">
       <Link className="brand" href="/" aria-current={current(path, "/")} transitionTypes={BELT}>
+        <Logo />
         {name.toUpperCase()}
       </Link>
       {/* phones show only the lamp; a tap opens the card. Wider screens show it all, so no card */}

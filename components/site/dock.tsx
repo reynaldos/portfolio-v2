@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { type CSSProperties, startTransition, useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { Ago } from "@/components/site/ago";
+import { Logo } from "@/components/site/logo";
 import { IconLinks, type Link as Social } from "@/components/site/social";
 import { BELT as BELT_ART, TRUCK_BACK, TRUCK_FRONT } from "@/components/site/truck-art";
 import { useFit } from "@/components/site/use-fit";
@@ -444,7 +445,13 @@ export function Dock({ text: t, projects, name, email, links, revisions, year }:
                     })}
                   </g>
                 </svg>
-                <svg className="ft-lay" viewBox="0 0 540 206" dangerouslySetInnerHTML={{ __html: TRUCK_FRONT }} />
+                <svg className="ft-lay" viewBox="0 0 540 206">
+                  <g dangerouslySetInnerHTML={{ __html: TRUCK_FRONT }} />
+                  {/* the mark on the cab door */}
+                  <g className="pk bd ft-mk">
+                    <Logo x="417" y="112" width="30" height="30" />
+                  </g>
+                </svg>
               </div>
             </button>
             <p className="mono ft-tn" aria-live="polite">

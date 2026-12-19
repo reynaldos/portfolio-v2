@@ -40,6 +40,7 @@
 .ft-art .pk{--field:var(--p-field);--ink:var(--p-ink);--dim:var(--p-dim);--bg:var(--p-fill);--bg2:var(--p-bg2);--fill:var(--p-fill);--spot:var(--p-spot);--onspot:var(--p-onspot)}
 .ft-art .ln{fill:none;stroke:var(--ink);stroke-width:2}
 .ft-art .l1{fill:none;stroke:var(--ink);stroke-width:1}
+.ft-art .ft-mk{color:var(--ink)}
 .ft-art .ld{fill:none;stroke:var(--dim);stroke-width:1}
 .ft-art .ds{stroke-dasharray:4 3}
 .ft-art .fl{fill:var(--fill);stroke:var(--ink);stroke-width:2}

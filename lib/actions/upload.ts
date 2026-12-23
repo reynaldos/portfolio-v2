@@ -10,6 +10,7 @@ const MB = 1024 * 1024;
 const KINDS = {
   portrait: { folder: "profile", types: IMG },
   resume: { folder: "profile", types: ["application/pdf"] },
+  logo: { folder: "profile", types: IMG },
   cover: { folder: "covers", types: IMG },
   media: { folder: "media", types: [...IMG, ...VIDEO] },
 };

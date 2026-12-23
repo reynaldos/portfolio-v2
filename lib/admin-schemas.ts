@@ -39,6 +39,21 @@ const validZone = (tz: string) => {
   }
 };
 
+// one job on the About page; projects are the slugs of the work done there
+const Experience = z
+  .object({
+    company: z.string().trim().min(1, "Every experience row needs a company."),
+    role: z.string().trim().min(1, "Every experience row needs a role."),
+    dates: z.string().trim().min(1, "Every experience row needs its dates."),
+    url: z.string().trim().pipe(z.url().or(z.literal(""))),
+    logoKey: z.string().optional(),
+    points: text,
+    projects: z.array(z.string()),
+  })
+  // no empty logo field in the saved JSON
+  .transform(({ logoKey, ...x }) => (logoKey ? { ...x, logoKey } : x));
+export type Xp = z.input<typeof Experience>;
+
 export const ProfileInput = z
   .object({
     name: z.string().trim().min(1),
@@ -61,6 +76,7 @@ export const ProfileInput = z
     portraitKey: opt,
     portraitAlt: opt,
     resumeKey: opt,
+    experience: json(z.array(Experience)),
   })
   .refine((p) => !p.portraitKey || p.portraitAlt, { path: ["portraitAlt"], message: "Describe the portrait (alt text)." });
 
@@ -142,7 +158,7 @@ export const MachineInput = z.object({
     plate: label, plates: label, enlarge: label, platePrev: label, plateNext: label, design: label, test: label,
   }),
   about: z.object({
-    caption: line, label: line, title: label, quick: label, resume: label, figCaption: line, explode: label, portrait: line, part: line,
+    caption: line, label: line, title: label, quick: label, resume: label, experience: label, built: label, figCaption: line, explode: label, portrait: line, part: line,
     notes: fixed(z.object({ no: label, name: label, lines: z.string().trim().max(300), skills: z.string().trim().max(200) }), 4),
     specs: label, specName: label, specRole: label, specLocation: label, specEducation: label, specAvailability: label, specInput: label, specInputValue: label, specOutput: label, specOutputValue: label,
     warnings: label, caution: label, warning: label, warnHint: line, trouble: label, symptom: label, cause: label, remedy: label,

@@ -1,9 +1,9 @@
-import { getImageProps } from "next/image";
+import Image, { getImageProps } from "next/image";
 import Link from "next/link";
 import { Bench, type Counter, Gauges, type Note, Portrait, ReplyRow, type Skill } from "@/components/about/about";
 import { Warnings } from "@/components/about/warnings";
 import { city, githubLogin, scaleOf, splitLines, yearsRunning } from "@/lib/about";
-import { getMachineText, getProfile, getProjects } from "@/lib/data";
+import { getExperience, getMachineText, getProfile, getProjects } from "@/lib/data";
 import { getBench } from "@/lib/github";
 import { pad } from "@/lib/machine/math";
 import { fill } from "@/lib/machine/text";
@@ -16,9 +16,9 @@ export const metadata = { title: "About" };
 const thumb = (src: string) => getImageProps({ src, alt: "", width: 64, height: 40 }).props.src;
 const paras = (t: string) => t.split(/\n{2,}/).map((p) => p.trim()).filter(Boolean);
 
-// The operator's manual: bio, exploded portrait, specs, warnings, troubleshooting, skill gauges and the test bench.
+// The operator's manual: bio, exploded portrait, experience, specs, warnings, troubleshooting, skill gauges and the test bench.
 export default async function About() {
-  const [p, projects, all] = await Promise.all([getProfile(), getProjects(), getMachineText()]);
+  const [p, projects, all, xp] = await Promise.all([getProfile(), getProjects(), getMachineText(), getExperience()]);
   const t = all.about;
   const bench = await getBench(githubLogin(p.githubUrl));
 
@@ -79,6 +79,59 @@ export default async function About() {
           </div>
           {p.portraitKey && <Portrait src={mediaUrl(p.portraitKey)} name={p.name} notes={notes} text={t} />}
         </div>
+
+        {xp.length > 0 && (
+          <section className="ab-xp">
+            <h2 className="ab-sh">
+              <i aria-hidden="true" />
+              {t.experience}
+            </h2>
+            <ol className="ab-xl">
+              {xp.map((x, i) => {
+                const points = paras(x.points.replace(/\n/g, "\n\n"));
+                // the published projects of this job, in work-page order
+                const built = projects.flatMap((q, n) => (x.projects.includes(q.slug) ? [{ slug: q.slug, name: `${pad(n + 1)} ${q.title}` }] : []));
+                return (
+                  <li key={i} className="ab-xr">
+                    <span className="ab-xlogo" aria-hidden="true">
+                      {x.logoKey ? <Image src={mediaUrl(x.logoKey)} alt="" width={88} height={88} /> : x.company[0]}
+                    </span>
+                    <p className="ab-xh">
+                      <b>
+                        {x.url ? (
+                          <a href={x.url} target="_blank" rel="noopener">
+                            {x.company}
+                          </a>
+                        ) : (
+                          x.company
+                        )}
+                      </b>
+                      <span className="ab-dim"> / {x.role}</span>
+                    </p>
+                    <p className="ab-xd mono">{x.dates}</p>
+                    {points.length > 0 && (
+                      <ul className="ab-xpts">
+                        {points.map((s, j) => (
+                          <li key={j}>{s}</li>
+                        ))}
+                      </ul>
+                    )}
+                    {built.length > 0 && (
+                      <p className="ab-xbuilt">
+                        <span className="lbl">{t.built}</span>
+                        {built.map((q) => (
+                          <Link key={q.slug} href={`/work/${q.slug}`} className="chip" transitionTypes={BELT}>
+                            {q.name}
+                          </Link>
+                        ))}
+                      </p>
+                    )}
+                  </li>
+                );
+              })}
+            </ol>
+          </section>
+        )}
 
         <div className="ab-man">
           <section className="pt ab-pg">

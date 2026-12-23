@@ -31,6 +31,7 @@ model Profile {
   portraitAlt  String?
   resumeKey    String?
   machine      Json? // hero machine text override; null = lib/machine/text.json
+  experience   Json? // About: [{ company, role, dates, url, logoKey?, points, projects }]
   updatedAt    DateTime @updatedAt
 }
 

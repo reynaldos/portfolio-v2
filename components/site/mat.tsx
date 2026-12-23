@@ -55,12 +55,7 @@ export function Mat() {
           </span>
         ))}
       </div>
-      <span className="mat-lab ph-hide">
-        CUTTING MAT · A1
-        <br />
-        900 × 600 mm · SELF-HEALING
-        <br />1 SQUARE = 1 cm · KEEP FLAT
-      </span>
+     
     </div>
   );
 }

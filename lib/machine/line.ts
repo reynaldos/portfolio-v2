@@ -1,4 +1,4 @@
-import { STEPS, type St } from "./clock";
+import { DRAW_LEN, INTRO_K, STEPS, type St } from "./clock";
 import { buildScene, miniMap, stack } from "./line-draw";
 import { ARM, ARML, CHH, CHR, CHV, GH, GTX, IRA, LINE_MID, LINE_W, NTG, PER, PIV, PSP, RRA, SLOT, STX, STY, SW, TILT, WB, WT, XB0, XT, YAW, armAngle, camBase, camT, carrierArm, carrierS, chainPath, crank, frame3, gearAngle, introWide, lampOn, LAMP_AT, loopPose, LT, needle, plotter, pressTh, probe, pusher, pusherStop, settleTarget, sheetPose, tagX, trayCardX, trayCount, xray } from "./line-pose";
 import { clamp, ez, lerp, mv, R2D, sg, TAU } from "./math";
@@ -130,9 +130,10 @@ export function mountLine(host: HTMLElement, opt: { P: MachineProject[]; text: M
     }
     drawing = true;
     drawT = 0;
+    host.style.setProperty("--vk", `${INTRO_K}`);
     slots.forEach((n) => {
-      // the slot's start: the pen of slot d starts at d × 0.07 of the 1.5 s draw
-      n.style.setProperty("--vd", `${(+n.getAttribute("data-d")! * 0.07 * 1.5).toFixed(3)}s`);
+      // the slot's start: the pen of slot d starts at d × 0.07 of the draw
+      n.style.setProperty("--vd", `${(+n.getAttribute("data-d")! * 0.07 * DRAW_LEN).toFixed(3)}s`);
       n.querySelectorAll(PEN).forEach((e) => {
         e.setAttribute("pathLength", "1");
         e.classList.add("vc-pl");
@@ -151,6 +152,7 @@ export function mountLine(host: HTMLElement, opt: { P: MachineProject[]; text: M
     drawing = false;
     slots.forEach((n) => n.style.removeProperty("--vd"));
     host.style.removeProperty("--vo");
+    host.style.removeProperty("--vk");
     host.classList.remove("vc-freeze");
     host.querySelectorAll(".vc-pl,.vc-pf,.vc-pd").forEach((e) => {
       e.removeAttribute("pathLength");
@@ -162,7 +164,7 @@ export function mountLine(host: HTMLElement, opt: { P: MachineProject[]; text: M
   // ?dbg=draw:<0..1> holds the draw at that point: the animations stand paused, wound on by the offset
   if (dbg.draw != null) {
     host.classList.add("vc-freeze");
-    host.style.setProperty("--vo", `${(-clamp(parseFloat(dbg.draw) || 0, 0, 1) * 1.5).toFixed(3)}s`);
+    host.style.setProperty("--vo", `${(-clamp(parseFloat(dbg.draw) || 0, 0, 1) * DRAW_LEN).toFixed(3)}s`);
   }
 
   // gear covers: one open state per station (1..5 = 15..50). cover:1 opens all, cover:20 one
@@ -539,7 +541,7 @@ export function mountLine(host: HTMLElement, opt: { P: MachineProject[]; text: M
     const kd = f >= 0.93 ? (k + 1) % N : k;
     let dp = 1;
     if (drawing) {
-      dp = dbg.draw != null ? clamp(parseFloat(dbg.draw) || 0, 0, 1) : clamp((drawT += dt) / 1.5, 0, 1);
+      dp = dbg.draw != null ? clamp(parseFloat(dbg.draw) || 0, 0, 1) : clamp((drawT += dt) / DRAW_LEN, 0, 1);
       drawOn(dp);
       if (dp >= 1 && dbg.draw == null) drawDone();
     }

@@ -193,11 +193,11 @@
 .vc-small .vc-sm,.vc-small .vc-bk,.vc-small .vc-cb{display:none}
 /* draw-on: a pen dash on the outlines, then the fills, then the details (vars set per draw slot only while it draws) */
 /* the browser runs it from each slot's start (--vd), so the machine gets no write per frame. Timing per slot:
-   pen 0–.45 s, fill .3375–.6 s, details .4875–.75 s. An outline is also a fill, so that pair takes both animations */
-.vc-pl{stroke-dasharray:1 1.02;animation:vc-pen .45s linear calc(var(--vd,0s) + var(--vo,0s)) both}
-.vc-pf{animation:vc-fil .2625s linear calc(var(--vd,0s) + var(--vo,0s) + .3375s) both}
-.vc-pl.vc-pf{animation:vc-pen .45s linear calc(var(--vd,0s) + var(--vo,0s)) both,vc-fil .2625s linear calc(var(--vd,0s) + var(--vo,0s) + .3375s) both}
-.vc-pd{animation:vc-det .2625s linear calc(var(--vd,0s) + var(--vo,0s) + .4875s) both}
+   pen 0–.45 s, fill .3375–.6 s, details .4875–.75 s, all × --vk (INTRO_K). An outline is also a fill, so that pair takes both animations */
+.vc-pl{stroke-dasharray:1 1.02;animation:vc-pen calc(.45s * var(--vk,1)) linear calc(var(--vd,0s) + var(--vo,0s)) both}
+.vc-pf{animation:vc-fil calc(.2625s * var(--vk,1)) linear calc(var(--vd,0s) + var(--vo,0s) + .3375s * var(--vk,1)) both}
+.vc-pl.vc-pf{animation:vc-pen calc(.45s * var(--vk,1)) linear calc(var(--vd,0s) + var(--vo,0s)) both,vc-fil calc(.2625s * var(--vk,1)) linear calc(var(--vd,0s) + var(--vo,0s) + .3375s * var(--vk,1)) both}
+.vc-pd{animation:vc-det calc(.2625s * var(--vk,1)) linear calc(var(--vd,0s) + var(--vo,0s) + .4875s * var(--vk,1)) both}
 .vc-freeze :is(.vc-pl,.vc-pf,.vc-pd){animation-play-state:paused}
 @keyframes vc-pen{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
 @keyframes vc-fil{from{fill-opacity:0}}

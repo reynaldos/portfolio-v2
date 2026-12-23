@@ -12,8 +12,11 @@ export const IDEA_STOP = 0.52;
 export const IDEA_NUM = 0.47;
 export const CARD_TRAY = 0.02;
 export const CARD_END = 0.22;
-// the clock holds while the machine draws itself (frame time)
-export const DRAW_S = 1.7;
+// intro time scale: 1 = the original speed, 0.9 = 10% faster, 1.2 = 20% slower
+export const INTRO_K = 0.8;
+// the draw-on length, and the clock hold while the machine draws itself (frame time)
+export const DRAW_LEN = 1.5 * INTRO_K;
+export const DRAW_S = 1.7 * INTRO_K;
 // px of page scroll per project
 export const SEG = 1300;
 export const IDEA_MAX = 140;
